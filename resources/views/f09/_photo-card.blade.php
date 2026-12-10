@@ -1,34 +1,29 @@
 @props(['photo'])
 
-<div class="overflow-hidden group">
+@php
+    $vues = ['avant'=>'Avant','arriere'=>'Arrière','cote_gauche'=>'Côté gauche','cote_droit'=>'Côté droit','habitacle'=>'Habitacle','tableau_bord'=>'Tableau de bord','plaque'=>'Plaque','chassis'=>'Châssis','dommage'=>'Dommage / réserve','autre'=>'Autre'];
+    $vue = $vues[$photo->view_type] ?? ucfirst(str_replace('_', ' ', $photo->view_type));
+@endphp
+
+<div class="prima-card overflow-hidden">
     <div class="aspect-square bg-slate-100 overflow-hidden relative">
         <img src="{{ $photo->thumbnail_url ?: $photo->url }}"
-             alt="{{ $photo->view_type }}"
+             alt="{{ $vue }}"
              class="w-full h-full object-cover cursor-zoom-in"
-             @click="$dispatch('lightbox-open', { src: '{{ $photo->url }}', caption: '{{ $photo->view_type }} - {{ $photo->step }}' })">
+             @click="$dispatch('lightbox-open', { src: @js($photo->url), caption: @js($vue) })">
 
         @if($photo->mandatory)
-            <span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full">
-                Obligatoire
-            </span>
+            <x-badge tone="danger" size="sm" class="absolute top-2 left-2">Obligatoire</x-badge>
         @endif
 
         @if($photo->reserve_id)
-            <span class="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full">
-                Réserve
-            </span>
+            <x-badge tone="warning" size="sm" class="absolute top-2 right-2">Réserve</x-badge>
         @endif
     </div>
 
     <div class="p-3">
-        <p class="text-[13px] font-semibold text-slate-900 capitalize">{{ str_replace('_', ' ', $photo->view_type) }}</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">
-            @if($photo->taken_at)
-                {{ $photo->taken_at->format('d/m/Y H:i') }}
-            @else
-                {{ $photo->created_at->format('d/m/Y H:i') }}
-            @endif
-        </p>
+        <p class="text-[13px] font-semibold text-slate-900">{{ $vue }}</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">{{ ($photo->taken_at ?? $photo->created_at)->format('d/m/Y H:i') }}</p>
         @if($photo->photographer_name_snapshot)
             <p class="text-[11px] text-slate-500">par {{ $photo->photographer_name_snapshot }}</p>
         @endif
@@ -43,15 +38,20 @@
         @endif
 
         @can('photos.manage')
-            <form method="POST"
-                  action="{{ route('f09.destroy', ['vehicle' => $photo->vehicle_id, 'photo' => $photo->id]) }}"
-                  class="mt-3"
-                  onsubmit="const m=prompt('Motif de suppression (10+ car.) :'); if(!m||m.length<10){alert('Motif obligatoire >= 10 caractères');return false;} this.querySelector('input[name=motif]').value=m;">
-                @csrf
-                @method('DELETE')
-                <input type="hidden" name="motif" value="">
-                <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-800 underline">Supprimer</button>
-            </form>
+            <x-btn size="sm" variant="danger-outline" icon="delete-02" class="mt-2" :data-modal-open="'suppr-photo-'.$photo->id">Supprimer</x-btn>
+
+            <x-modal :id="'suppr-photo-'.$photo->id" title="Supprimer la photo ?" :subtitle="$vue" size="sm">
+                <form id="form-suppr-{{ $photo->id }}" method="POST"
+                      action="{{ route('f09.destroy', ['vehicle' => $photo->vehicle_id, 'photo' => $photo->id]) }}">
+                    @csrf
+                    @method('DELETE')
+                    <x-textarea name="motif" :id="'motif-'.$photo->id" label="Motif de suppression" rows="3" required minlength="10" maxlength="500" help="10 caractères au minimum." />
+                </form>
+                <x-slot name="footer">
+                    <x-btn variant="outline" data-modal-close>Annuler</x-btn>
+                    <x-btn type="submit" variant="danger" form="form-suppr-{{ $photo->id }}">Supprimer</x-btn>
+                </x-slot>
+            </x-modal>
         @endcan
     </div>
 </div>

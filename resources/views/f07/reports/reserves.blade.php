@@ -1,53 +1,55 @@
 @extends('layouts.app')
-
-@section('title', 'F07 — Réserves')
-
+@section('title', 'Suivi des réserves')
+@section('header', 'Réception conformité')
 @section('content')
-<div class="container-fluid py-4">
-    <nav aria-label="breadcrumb"><ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('f07.index') }}">F07 Réceptions</a></li>
-        <li class="breadcrumb-item active">Reporting — Réserves</li>
-    </ol></nav>
 
-    <h2 class="mb-3">Réserves ouvertes et levées <small class="text-muted">— CDC §États n°2</small></h2>
+<x-page-header title="Suivi des réserves" description="Réserves ouvertes et levées sur les réceptions." :back="route('f07.index')" />
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-3"><div class="card border-danger"><div class="card-body"><h6 class="text-danger">Réserves ouvertes</h6><div class="display-6">{{ $counts['open'] }}</div></div></div></div>
-        <div class="col-md-3"><div class="card border-success"><div class="card-body"><h6 class="text-success">Réserves levées</h6><div class="display-6">{{ $counts['lifted'] }}</div></div></div></div>
-    </div>
+<x-stat-grid :cols="2" class="mb-4">
+    <x-kpi label="Réserves ouvertes" :value="$counts['open']" tone="danger" icon="flag-01" :href="route('f07.reports.reserves', ['status' => 'open'])" />
+    <x-kpi label="Réserves levées" :value="$counts['lifted']" tone="success" icon="checkmark-circle-02" :href="route('f07.reports.reserves', ['status' => 'lifted'])" />
+</x-stat-grid>
 
-    <div class="btn-group mb-3">
-        <a href="?status=open" class="btn btn-sm {{ $status==='open'?'btn-primary':'btn-outline-primary' }}">Ouvertes</a>
-        <a href="?status=lifted" class="btn btn-sm {{ $status==='lifted'?'btn-primary':'btn-outline-primary' }}">Levées</a>
-        <a href="?status=all" class="btn btn-sm {{ $status==='all'?'btn-primary':'btn-outline-primary' }}">Toutes</a>
-    </div>
+<x-filters :keys="['status']">
+    <select name="status" class="filter-input" aria-label="Statut">
+        <option value="open" @selected($status === 'open')>Statut : ouvertes</option>
+        <option value="lifted" @selected($status === 'lifted')>Statut : levées</option>
+        <option value="all" @selected($status === 'all')>Statut : toutes</option>
+    </select>
+</x-filters>
 
-    <div class="table-responsive">
-        <table class="table table-sm table-striped">
-            <thead class="table-dark"><tr>
+@if($reserves->isEmpty())
+    <x-empty-state title="Aucune réserve" description="Aucune réserve ne correspond à ce statut." icon="flag-01" />
+@else
+    @php $severites = ['blocker' => ['Bloquante', 'danger'], 'major' => ['Majeure', 'warning'], 'minor' => ['Mineure', 'info']]; @endphp
+    <x-table>
+        <thead>
+            <tr>
                 <th>Créée le</th><th>Châssis</th><th>Sévérité</th><th>Description</th><th>Statut</th><th>Levée le</th>
-            </tr></thead>
-            <tbody>
+            </tr>
+        </thead>
+        <tbody>
             @foreach($reserves as $r)
+                @php [$libelle, $ton] = $severites[$r->severity] ?? [ucfirst($r->severity), 'neutral']; @endphp
                 <tr>
-                    <td>{{ $r->created_at->format('d/m/Y') }}</td>
-                    <td><code>{{ $r->delivery?->chassis_number }}</code></td>
+                    <td class="whitespace-nowrap">{{ $r->created_at->format('d/m/Y') }}</td>
+                    <td class="font-mono whitespace-nowrap">{{ $r->delivery?->chassis_number ?? '—' }}</td>
+                    <td><x-badge :tone="$ton">{{ $libelle }}</x-badge></td>
+                    <td>{{ \Illuminate\Support\Str::limit($r->description, 120) }}</td>
                     <td>
-                        <span class="badge bg-{{ $r->severity === 'blocker' ? 'danger' : ($r->severity === 'major' ? 'warning text-dark' : 'secondary') }}">
-                            {{ ucfirst($r->severity) }}
-                        </span>
+                        @if($r->status === 'open')
+                            <x-badge tone="warning">Ouverte</x-badge>
+                        @else
+                            <x-badge tone="success">Levée</x-badge>
+                        @endif
                     </td>
-                    <td>{{ Str::limit($r->description, 120) }}</td>
-                    <td>
-                        @if($r->status === 'open')<span class="badge bg-danger">Ouverte</span>
-                        @else<span class="badge bg-success">Levée</span>@endif
-                    </td>
-                    <td>{{ $r->lifted_at ? \Carbon\Carbon::parse($r->lifted_at)->format('d/m/Y') : '—' }}</td>
+                    <td class="whitespace-nowrap">{{ $r->lifted_at ? \Carbon\Carbon::parse($r->lifted_at)->format('d/m/Y') : '—' }}</td>
                 </tr>
             @endforeach
-            </tbody>
-        </table>
-    </div>
-    {{ $reserves->links() }}
-</div>
+        </tbody>
+        @if($reserves->hasPages())
+            <x-slot name="footer">{{ $reserves->links() }}</x-slot>
+        @endif
+    </x-table>
+@endif
 @endsection

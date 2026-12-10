@@ -1,6 +1,10 @@
 {{-- Permissions selector: modules list on left, permissions on right --}}
 {{-- Variables: $permissionsByDomain, $domains, $futureDomains, $selectedPermissions --}}
 
+@php
+    $actionsLibelles = ['view' => 'Consulter', 'create' => 'Créer', 'update' => 'Modifier', 'delete' => 'Supprimer', 'import' => 'Importer', 'export' => 'Exporter', 'manage' => 'Gérer', 'validate' => 'Valider'];
+@endphp
+
 <script>
     window.__permsByDomain = {!! json_encode($permissionsByDomain) !!};
     window.__selectedPerms = {!! json_encode($selectedPermissions ?? []) !!};
@@ -35,21 +39,21 @@
     </template>
 
     {{-- Counter --}}
-    <div class="mb-4">
-        <p class="text-[12px] text-slate-500"><span class="font-semibold text-slate-900" x-text="selected.length"></span> permission(s) selectionnee(s)</p>
+    <div class="mb-3">
+        <p class="text-[12px] text-slate-500"><span class="font-semibold text-slate-900" x-text="selected.length"></span> permission(s) sélectionnée(s)</p>
     </div>
 
     {{-- Two-panel layout --}}
-    <div class="flex gap-0" style="min-height: 380px;">
+    <div class="flex flex-col sm:flex-row gap-3">
 
         {{-- Left: Modules list --}}
-        <div class="w-56 shrink-0 border-r border-slate-200 bg-slate-50/50 overflow-y-auto">
+        <div class="sm:w-56 shrink-0 space-y-1 max-h-[420px] overflow-y-auto">
             @foreach($domains as $domainKey => $domainLabel)
                 @if(isset($permissionsByDomain[$domainKey]))
                 <button type="button"
                     @click="activeDomain = '{{ $domainKey }}'"
-                    :class="activeDomain === '{{ $domainKey }}' ? 'bg-white text-slate-900 border-l-2 border-l-[#2DB56B]' : 'text-slate-500 hover:text-slate-700 hover:bg-white/50 border-l-2 border-l-transparent'"
-                    class="w-full text-left px-3 py-2.5 text-[13px] font-medium transition-all flex items-center justify-between">
+                    :class="activeDomain === '{{ $domainKey }}' ? 'bg-white text-[#009845] font-semibold' : 'text-slate-600 hover:bg-white'"
+                    class="w-full text-left rounded-md px-3 py-2 text-[13px] flex items-center justify-between gap-2 cursor-pointer">
                     <span class="flex items-center gap-2">
                         {{ $domainLabel }}
                         @if(in_array($domainKey, $futureDomains))
@@ -65,7 +69,7 @@
         </div>
 
         {{-- Right: Permissions for active domain --}}
-        <div class="flex-1 p-4 overflow-y-auto">
+        <div class="flex-1 rounded-md bg-white p-3 max-h-[420px] overflow-y-auto">
             @foreach($domains as $domainKey => $domainLabel)
                 @if(isset($permissionsByDomain[$domainKey]))
                 @php $perms = $permissionsByDomain[$domainKey]; $permsJson = json_encode($perms); @endphp
@@ -77,24 +81,23 @@
                         </div>
                         <label class="flex items-center gap-2 cursor-pointer text-[12px] text-slate-500 hover:text-slate-700">
                             <input type="checkbox"
-                                class="h-3.5 w-3.5 border-slate-300 text-[#2DB56B] focus:ring-[#2DB56B] focus:ring-offset-0"
-                                :checked="allSelected({!! $permsJson !!})"
-                                :indeterminate="someSelected({!! $permsJson !!})"
-                                @change="toggleAll({!! $permsJson !!})">
+                                class="h-4 w-4 accent-[#2DB56B]"
+                                :checked="allSelected({{ \Illuminate\Support\Js::from(json_decode($permsJson, true)) }})"
+                                :indeterminate="someSelected({{ \Illuminate\Support\Js::from(json_decode($permsJson, true)) }})"
+                                @change="toggleAll({{ \Illuminate\Support\Js::from(json_decode($permsJson, true)) }})">
                             Tout
                         </label>
                     </div>
-                    <div class="space-y-1">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-3">
                         @foreach($perms as $perm)
-                        @php $permLabel = explode('.', $perm, 2)[1] ?? $perm; @endphp
-                        <label class="flex items-center gap-3 py-2 px-2 hover:bg-slate-50 cursor-pointer transition-colors">
+                        @php $action = explode('.', $perm, 2)[1] ?? $perm; $permLabel = $actionsLibelles[$action] ?? ucfirst(str_replace(['.', '_'], ' ', $action)); @endphp
+                        <label title="{{ $perm }}" class="flex items-center gap-3 py-1.5 px-2 hover:bg-slate-50 cursor-pointer">
                             <input type="checkbox"
-                                class="h-4 w-4 border-slate-300 text-[#2DB56B] focus:ring-[#2DB56B] focus:ring-offset-0"
+                                class="h-4 w-4 accent-[#2DB56B]"
                                 :checked="selected.includes('{{ $perm }}')"
                                 @change="toggle('{{ $perm }}')">
                             <div>
                                 <span class="text-[13px] text-slate-700">{{ $permLabel }}</span>
-                                <span class="text-[11px] text-slate-300 ml-1">({{ $perm }})</span>
                             </div>
                         </label>
                         @endforeach

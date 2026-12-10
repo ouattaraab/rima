@@ -4,8 +4,6 @@
 @section('content')
 
 @php
-    $photos = (array) ($delivery->photos ?? []);
-    $dot = (array) ($delivery->dotation ?? []);
     $variances = $delivery->conformity_variances ?? [];
     $hasVariance = ($variances['has_blocker'] ?? false) || ($variances['has_major'] ?? false) || ($variances['has_minor'] ?? false);
     $openReserves = $delivery->reserves->where('status', 'open')->count();
@@ -13,184 +11,190 @@
     $missingDocs = $missingDocs ?? [];
     $missingPhotos = $missingPhotos ?? [];
     $readyForValidation = empty($missingDocs) && empty($missingPhotos) && $ctf07_04_ok && $delivery->damages->every(fn($d) => !empty($d->photo_paths));
+
+    $severites = ['blocker' => ['Bloquante', 'danger'], 'major' => ['Majeure', 'warning'], 'minor' => ['Mineure', 'info']];
+    $emplacements = ['front'=>'Avant','rear'=>'Arrière','left_side'=>'Gauche','right_side'=>'Droit','roof'=>'Toit','interior'=>'Intérieur','engine'=>'Moteur','wheels'=>'Roues','other'=>'Autre'];
+    $dommages = ['scratch'=>'Rayure','dent'=>'Choc','crack'=>'Fissure','broken'=>'Cassé','missing_part'=>'Pièce manquante','other'=>'Autre'];
 @endphp
 
-<x-page-header title="Fiche de réception" description="BL {{ $delivery->delivery_bl_number }} — {{ optional($delivery->delivery_date)->format('d/m/Y') }}" back="{{ route('f07.index') }}">
+<x-page-header title="Fiche de réception" :description="'BL '.$delivery->delivery_bl_number.' — '.optional($delivery->delivery_date)->format('d/m/Y')" :back="route('f07.index')">
     <x-slot name="actions">
         @if($delivery->status === 'draft')
-            <x-btn variant="secondary" icon="edit-02" href="{{ route('f07.edit', $delivery) }}">Modifier</x-btn>
+            <x-btn variant="secondary" icon="edit-02" :href="route('f07.edit', $delivery)">Modifier</x-btn>
             @if($readyForValidation)
-                <x-btn icon="checkmark-circle-02" href="{{ route('f07.validateForm', $delivery) }}">Valider</x-btn>
+                <x-btn icon="checkmark-circle-02" :href="route('f07.validateForm', $delivery)">Valider</x-btn>
             @else
-                <x-btn variant="secondary" disabled>Valider (prérequis manquants)</x-btn>
+                <x-btn disabled title="Complétez les éléments manquants ci-dessous">Valider (prérequis manquants)</x-btn>
             @endif
         @endif
     </x-slot>
 </x-page-header>
 
-{{-- BANDEAU WORKFLOW CDC --}}
-<div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-6">
-    @php
-        $steps = [
-            ['t'=>'Avis dispo','ok'=>$delivery->availability_notified_date!==null],
-            ['t'=>'Fiche saisie','ok'=>!empty($delivery->chassis_number)],
-            ['t'=>'Docs OK','ok'=>empty($missingDocs)],
-            ['t'=>'Photos F09','ok'=>empty($missingPhotos)],
-            ['t'=>'Validée','ok'=>$delivery->status==='validated'],
-        ];
-    @endphp
+@if($errors->any())
+<x-alert type="danger" class="mb-4">
+    <ul class="list-disc pl-4">
+        @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
+    </ul>
+</x-alert>
+@endif
+
+<div class="space-y-4">
+
+{{-- Avancement --}}
+@php
+    $steps = [
+        ['t'=>'Avis de disponibilité','ok'=>$delivery->availability_notified_date!==null],
+        ['t'=>'Fiche saisie','ok'=>!empty($delivery->chassis_number)],
+        ['t'=>'Documents','ok'=>empty($missingDocs)],
+        ['t'=>'Photos','ok'=>empty($missingPhotos)],
+        ['t'=>'Validation','ok'=>$delivery->status==='validated'],
+    ];
+@endphp
+<div class="flex flex-wrap items-center gap-2">
     @foreach($steps as $i => $s)
-        <div class="p-3 rounded-lg {{ $s['ok']?'bg-emerald-50 border-emerald-200':'bg-slate-50 border-slate-200' }} border">
-            <div class="text-[11px] text-slate-400 uppercase">Étape {{ $i+1 }}</div>
-            <div class="text-[13px] font-semibold text-slate-900">{{ $s['t'] }}</div>
-            <div class="text-[18px]">{{ $s['ok']?'✅':'⚪' }}</div>
-        </div>
+        <x-badge :tone="$s['ok'] ? 'success' : 'neutral'">
+            @if($s['ok'])<x-icon name="tick-02" size="xs" />@endif
+            {{ $i+1 }}. {{ $s['t'] }}
+        </x-badge>
     @endforeach
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-    {{-- Identification & caractéristiques --}}
-    <div class="lg:col-span-2 p-5 bg-white rounded-lg border border-slate-200">
-        <p class="text-[13px] font-semibold text-slate-900 mb-4">Identification & caractéristiques réelles</p>
-        <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-[13px]">
-            <div><dt class="text-[11px] text-slate-400 uppercase">Châssis (VIN)</dt><dd class="font-mono text-slate-900 mt-0.5">{{ $delivery->chassis_number ?: '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Moteur</dt><dd class="font-mono text-slate-900 mt-0.5">{{ $delivery->engine_number ?: '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Version</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->vehicle_version ?: '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Année</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->manufacturing_year ?: '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Couleur</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->color_received ?: '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Énergie</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->energy_type ?: '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Puissance fiscale</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->fiscal_power ? $delivery->fiscal_power.' CV' : '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Boîte</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->transmission_type ?: '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Places</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->seats_count ?: '—' }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">PTAC / Charge utile</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->ptac_kg ?: '—' }} / {{ $delivery->payload_kg ?: '—' }} kg</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Km livraison</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->delivery_mileage ?: 0 }}</dd></div>
-            <div><dt class="text-[11px] text-slate-400 uppercase">Garantie</dt><dd class="text-slate-900 mt-0.5">{{ $delivery->warranty_months ?: '—' }} mois / {{ $delivery->warranty_km ?: '—' }} km</dd></div>
-        </dl>
-    </div>
+<x-card title="Suivi de la fiche">
+    <dl class="prima-dl">
+        <div><dt>Statut</dt><dd>
+            @if($delivery->status === 'validated')<x-badge tone="brand">Validée</x-badge>
+            @elseif($delivery->status === 'reserved')<x-badge tone="warning">Réserves ouvertes</x-badge>
+            @else<x-badge tone="draft">Brouillon</x-badge>@endif
+        </dd></div>
+        <div><dt>Avis de disponibilité</dt><dd>{{ optional($delivery->availability_notified_date)->format('d/m/Y') ?? '—' }}</dd></div>
+        <div><dt>Lieu de livraison</dt><dd>{{ $delivery->delivery_place ?? '—' }}</dd></div>
+        <div><dt>Réceptionné par</dt><dd>{{ optional($delivery->receiver)->name ?? '—' }}</dd></div>
+        <div><dt>Validé par</dt><dd>{{ optional($delivery->validator)->name ?? '—' }}</dd></div>
+        <div><dt>Véhicule créé</dt><dd>
+            @if($delivery->vehicle)
+                <span class="font-mono">{{ $delivery->vehicle->chassis_number }}</span>
+                <x-badge tone="brand">{{ $delivery->vehicle->current_status ?: $delivery->vehicle->status }}</x-badge>
+            @else
+                —
+            @endif
+        </dd></div>
+    </dl>
+</x-card>
 
-    {{-- Statut --}}
-    <div class="p-5 bg-white rounded-lg border border-slate-200 space-y-4 text-[13px]">
-        <div>
-            <p class="text-[11px] text-slate-400 uppercase">Statut fiche</p>
-            <div class="mt-1">
-                @if($delivery->status === 'validated')<x-badge tone="brand">Validée</x-badge>
-                @else<x-badge tone="draft">Brouillon</x-badge>@endif
-            </div>
-        </div>
-        <div><p class="text-[11px] text-slate-400 uppercase">Avis de disponibilité</p><p class="text-slate-900 mt-0.5">{{ optional($delivery->availability_notified_date)->format('d/m/Y') ?? '—' }}</p></div>
-        <div><p class="text-[11px] text-slate-400 uppercase">Lieu de livraison</p><p class="text-slate-900 mt-0.5">{{ $delivery->delivery_place ?? '—' }}</p></div>
-        <div><p class="text-[11px] text-slate-400 uppercase">Réceptionné par</p><p class="text-slate-900 mt-0.5">{{ optional($delivery->receiver)->name ?? '—' }}</p></div>
-        <div><p class="text-[11px] text-slate-400 uppercase">Validé par</p><p class="text-slate-900 mt-0.5">{{ optional($delivery->validator)->name ?? '—' }}</p></div>
-        <div>
-            <p class="text-[11px] text-slate-400 uppercase">Véhicule créé</p>
-            <p class="text-slate-900 mt-0.5">
-                @if($delivery->vehicle)
-                    <span class="font-mono text-[12px]">{{ $delivery->vehicle->chassis_number }}</span>
-                    <x-badge tone="brand">{{ $delivery->vehicle->current_status ?: $delivery->vehicle->status }}</x-badge>
-                @else—@endif
-            </p>
-        </div>
-    </div>
-</div>
+<x-card title="Identification et caractéristiques réelles">
+    <dl class="prima-dl">
+        <div><dt>Châssis (VIN)</dt><dd class="font-mono">{{ $delivery->chassis_number ?: '—' }}</dd></div>
+        <div><dt>Moteur</dt><dd class="font-mono">{{ $delivery->engine_number ?: '—' }}</dd></div>
+        <div><dt>Version</dt><dd>{{ $delivery->vehicle_version ?: '—' }}</dd></div>
+        <div><dt>Année</dt><dd>{{ $delivery->manufacturing_year ?: '—' }}</dd></div>
+        <div><dt>Couleur</dt><dd>{{ $delivery->color_received ?: '—' }}</dd></div>
+        <div><dt>Énergie</dt><dd>{{ $delivery->energy_type ?: '—' }}</dd></div>
+        <div><dt>Puissance fiscale</dt><dd>{{ $delivery->fiscal_power ? $delivery->fiscal_power.' CV' : '—' }}</dd></div>
+        <div><dt>Boîte de vitesses</dt><dd>{{ $delivery->transmission_type ?: '—' }}</dd></div>
+        <div><dt>Places</dt><dd>{{ $delivery->seats_count ?: '—' }}</dd></div>
+        <div><dt>PTAC / Charge utile</dt><dd>{{ $delivery->ptac_kg ?: '—' }} / {{ $delivery->payload_kg ?: '—' }} kg</dd></div>
+        <div><dt>Km à la livraison</dt><dd>{{ $delivery->delivery_mileage ?: 0 }}</dd></div>
+        <div><dt>Garantie</dt><dd>{{ $delivery->warranty_months ?: '—' }} mois / {{ $delivery->warranty_km ?: '—' }} km</dd></div>
+    </dl>
+</x-card>
 
-{{-- Checklist CDC --}}
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="p-5 bg-white rounded-lg border border-slate-200">
-        <p class="text-[13px] font-semibold text-slate-900 mb-3">CT-F07-02 — Documents administratifs</p>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+    <x-card title="Documents">
         @if(empty($missingDocs))
-            <div class="text-[13px] text-emerald-700">✅ Tous les documents obligatoires sont présents.</div>
+            <x-badge tone="success">Complets</x-badge>
         @else
-            <ul class="text-[13px] text-rose-700 space-y-1">
-            @foreach($missingDocs as $label)<li>❌ {{ $label }} manquant</li>@endforeach
+            <ul class="space-y-1.5">
+                @foreach($missingDocs as $label)<li class="flex items-center gap-2 text-[13px]"><x-badge tone="danger" size="sm">Manquant</x-badge>{{ $label }}</li>@endforeach
             </ul>
         @endif
-    </div>
-    <div class="p-5 bg-white rounded-lg border border-slate-200">
-        <p class="text-[13px] font-semibold text-slate-900 mb-3">CT-F07-03 — Vues photographiques F09</p>
+    </x-card>
+    <x-card title="Photos">
         @if(empty($missingPhotos))
-            <div class="text-[13px] text-emerald-700">✅ Les 6 vues obligatoires sont renseignées.</div>
+            <x-badge tone="success">Les 6 vues sont renseignées</x-badge>
         @else
-            <ul class="text-[13px] text-rose-700 space-y-1">
-            @foreach($missingPhotos as $label)<li>❌ {{ $label }} manquant</li>@endforeach
+            <ul class="space-y-1.5">
+                @foreach($missingPhotos as $label)<li class="flex items-center gap-2 text-[13px]"><x-badge tone="danger" size="sm">Manquante</x-badge>{{ $label }}</li>@endforeach
             </ul>
         @endif
-    </div>
-</div>
-
-{{-- Contrôle de conformité --}}
-<div class="mb-8 p-5 bg-white rounded-lg border border-slate-200">
-    <div class="flex items-center justify-between mb-3">
-        <p class="text-[13px] font-semibold text-slate-900">Contrôle de conformité (réel vs commande vs grille)</p>
-        <div class="flex gap-2">
-            @if($variances['has_blocker'] ?? false)<x-badge tone="danger">Bloquant</x-badge>@endif
-            @if($variances['has_major'] ?? false)<x-badge tone="warning">Majeur</x-badge>@endif
-            @if($variances['has_minor'] ?? false)<x-badge tone="info">Mineur</x-badge>@endif
-            @if(!$hasVariance)<x-badge tone="brand">Conforme</x-badge>@endif
+    </x-card>
+    <x-card title="Conformité à la commande">
+        <div class="flex flex-wrap gap-2">
+            @if($variances['has_blocker'] ?? false)<x-badge tone="danger">Écart bloquant</x-badge>@endif
+            @if($variances['has_major'] ?? false)<x-badge tone="warning">Écart majeur</x-badge>@endif
+            @if($variances['has_minor'] ?? false)<x-badge tone="info">Écart mineur</x-badge>@endif
+            @if(!$hasVariance)<x-badge tone="success">Conforme</x-badge>@endif
         </div>
-    </div>
-    @if($hasVariance)
-        <div class="text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2 mb-3">
-            CT-F07-04 : au moins un écart détecté. Vous devez ouvrir une réserve avant de valider.
-        </div>
-    @endif
-</div>
-
-{{-- Réserves --}}
-<div class="mb-8 p-5 bg-white rounded-lg border border-slate-200">
-    <div class="flex items-center justify-between mb-3">
-        <p class="text-[13px] font-semibold text-slate-900">Réserves ({{ $delivery->reserves->count() }})</p>
-        @if($delivery->status === 'draft')
-            <a href="{{ route('f07.reserves.create', $delivery) }}" class="rounded-full text-[12px] bg-amber-500 text-white px-3 py-1 hover:bg-amber-600">+ Nouvelle réserve</a>
+        @if($hasVariance)
+            <p class="text-[12px] text-amber-700 mt-2">Au moins un écart détecté : ouvrez une réserve avant de valider.</p>
         @endif
-    </div>
+    </x-card>
+</div>
+
+<x-card :title="'Réserves ('.$delivery->reserves->count().')'">
+    <x-slot name="actions">
+        @if($delivery->status === 'draft')
+            <x-btn size="sm" variant="outline" icon="plus-sign" :href="route('f07.reserves.create', $delivery)">Nouvelle réserve</x-btn>
+        @endif
+    </x-slot>
     @forelse($delivery->reserves as $r)
-        <div class="border-l-4 {{ $r->severity === 'blocker' ? 'border-rose-500' : ($r->severity === 'major' ? 'border-amber-500' : 'border-slate-300') }} pl-3 py-2 mb-2">
-            <div class="flex items-center gap-2 text-[13px]">
-                <x-badge tone="{{ $r->severity === 'blocker' ? 'danger' : ($r->severity === 'major' ? 'warning' : 'info') }}">{{ ucfirst($r->severity) }}</x-badge>
-                @if($r->status === 'lifted')<x-badge tone="brand">Levée {{ optional($r->lifted_at)->format('d/m/Y') }}</x-badge>@else<x-badge tone="warning">Ouverte</x-badge>@endif
+        @php [$libelle, $ton] = $severites[$r->severity] ?? [ucfirst($r->severity), 'neutral']; @endphp
+        <div class="flex items-start justify-between gap-3 py-2 border-b-2 border-white last:border-b-0">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-badge :tone="$ton">{{ $libelle }}</x-badge>
+                    @if($r->status === 'lifted')
+                        <x-badge tone="success">Levée {{ optional($r->lifted_at)->format('d/m/Y') }}</x-badge>
+                    @else
+                        <x-badge tone="warning">Ouverte</x-badge>
+                    @endif
+                </div>
+                <p class="text-[13px] text-slate-700 mt-1">{{ $r->description }}</p>
             </div>
-            <div class="text-[13px] text-slate-700 mt-1">{{ $r->description }}</div>
+            @if($r->status === 'open')
+                @can('delivery.manage')
+                    <x-btn size="sm" variant="outline" icon="checkmark-circle-02" :href="route('f07.reserves.edit', [$delivery, $r])">Lever</x-btn>
+                @endcan
+            @endif
         </div>
     @empty
         <p class="text-[12px] text-slate-500">Aucune réserve.</p>
     @endforelse
-</div>
+</x-card>
 
-{{-- Dommages --}}
-<div class="mb-8 p-5 bg-white rounded-lg border border-slate-200">
-    <div class="flex items-center justify-between mb-3">
-        <p class="text-[13px] font-semibold text-slate-900">Dommages physiques ({{ $delivery->damages->count() }})</p>
+<x-card :title="'Dommages physiques ('.$delivery->damages->count().')'">
+    <x-slot name="actions">
         @if($delivery->status === 'draft')
-        <form method="POST" action="{{ route('f07.damages.store', $delivery) }}" class="flex gap-2 items-end text-[12px]">
-            @csrf
-            <select name="location" required class="border border-slate-200 rounded px-2 py-1">
-                @foreach(['front'=>'Avant','rear'=>'Arrière','left_side'=>'Gauche','right_side'=>'Droit','roof'=>'Toit','interior'=>'Intérieur','engine'=>'Moteur','wheels'=>'Roues','other'=>'Autre'] as $k=>$v)
-                    <option value="{{ $k }}">{{ $v }}</option>
-                @endforeach
-            </select>
-            <select name="severity" required class="border border-slate-200 rounded px-2 py-1">
-                @foreach(['scratch'=>'Rayure','dent'=>'Choc','crack'=>'Fissure','broken'=>'Cassé','missing_part'=>'Pièce manquante','other'=>'Autre'] as $k=>$v)
-                    <option value="{{ $k }}">{{ $v }}</option>
-                @endforeach
-            </select>
-            <input type="text" name="description" required minlength="5" placeholder="Description…" class="border border-slate-200 rounded px-2 py-1 w-64">
-            <input type="text" name="photo_paths[]" required placeholder="photo.jpg" class="border border-slate-200 rounded px-2 py-1 font-mono">
-            <button class="rounded-full bg-rose-500 text-white px-3 py-1 hover:bg-rose-600">+</button>
-        </form>
+            <x-btn size="sm" variant="outline" icon="plus-sign" data-modal-open="ajout-dommage">Ajouter un dommage</x-btn>
         @endif
-    </div>
+    </x-slot>
     @forelse($delivery->damages as $d)
-        <div class="border border-slate-200 rounded p-3 mb-2 text-[13px]">
-            <div class="flex items-center gap-2">
-                <x-badge tone="danger">{{ ucfirst($d->severity) }}</x-badge>
-                <span class="text-slate-500">{{ $d->location }}</span>
-                <span class="text-slate-500">— {{ count((array)$d->photo_paths) }} photo(s)</span>
+        <div class="py-2 border-b-2 border-white last:border-b-0">
+            <div class="flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
+                <x-badge tone="danger">{{ $dommages[$d->severity] ?? ucfirst($d->severity) }}</x-badge>
+                <span>{{ $emplacements[$d->location] ?? $d->location }}</span>
+                <span>— {{ count((array)$d->photo_paths) }} photo(s)</span>
             </div>
-            <div class="text-slate-700 mt-1">{{ $d->description }}</div>
+            <p class="text-[13px] text-slate-700 mt-1">{{ $d->description }}</p>
         </div>
     @empty
         <p class="text-[12px] text-slate-500">Aucun dommage.</p>
     @endforelse
+</x-card>
 </div>
 
+@if($delivery->status === 'draft')
+<x-modal id="ajout-dommage" title="Ajouter un dommage">
+    <form id="form-dommage" method="POST" action="{{ route('f07.damages.store', $delivery) }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        @csrf
+        <x-select name="location" label="Emplacement" required :options="$emplacements" />
+        <x-select name="severity" label="Type de dommage" required :options="$dommages" />
+        <x-input name="description" label="Description" required minlength="5" class="sm:col-span-2" />
+        <x-input name="photo_paths[]" id="photo_path" label="Photo (chemin du fichier)" required placeholder="photo.jpg" class="sm:col-span-2" />
+    </form>
+    <x-slot name="footer">
+        <x-btn variant="outline" data-modal-close>Annuler</x-btn>
+        <x-btn type="submit" form="form-dommage">Enregistrer le dommage</x-btn>
+    </x-slot>
+</x-modal>
+@endif
 @endsection

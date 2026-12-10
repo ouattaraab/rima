@@ -4,31 +4,36 @@
 @section('header', 'Modifier utilisateur')
 
 @section('content')
-<div class="mx-auto max-w-4xl">
+<div class="mx-auto max-w-5xl">
     <x-page-header title="Modifier utilisateur" :back="route('users.index')" />
 
-    <form action="{{ route('users.update', $user->id) }}" method="POST">
+    <form action="{{ route('users.update', $user->id) }}" method="POST" class="space-y-4">
         @csrf
         @method('PUT')
 
-        <x-form-section title="Identité" description="Nom et prénom de l'utilisateur tels qu'ils apparaîtront dans le système.">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <x-card title="Identité" description="Nom et prénom de l'utilisateur tels qu'ils apparaîtront dans le système.">
+            <div class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 <x-input name="first_name" label="Prénom" required :value="old('first_name', $user->first_name)" />
                 <x-input name="last_name" label="Nom" required :value="old('last_name', $user->last_name)" />
-                <x-input type="tel" name="phone" label="Téléphone" placeholder="+225 XX XX XX XX XX" :value="old('phone', $user->phone)" class="sm:col-span-2" />
+                <x-input type="tel" name="phone" label="Téléphone" placeholder="+225 XX XX XX XX XX" :value="old('phone', $user->phone)" />
             </div>
-        </x-form-section>
+            </div>
+        </x-card>
 
-        <x-form-section title="Compte" description="Identifiants de connexion. Laissez le mot de passe vide pour ne pas le modifier.">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <x-card title="Compte" description="Identifiants de connexion. Laissez le mot de passe vide pour ne pas le modifier.">
+            <div class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 <x-input name="username" label="Nom d'utilisateur" required :value="old('username', $user->username)" />
-                <x-input type="email" name="email" label="Email" required :value="old('email', $user->email)" />
+                <x-input type="email" name="email" label="E-mail" required :value="old('email', $user->email)" />
             </div>
-            <x-input type="password" name="password" label="Nouveau mot de passe" placeholder="Laisser vide pour ne pas modifier" class="sm:max-w-sm" />
-        </x-form-section>
+            <x-input type="password" name="password" label="Nouveau mot de passe" placeholder="Laisser vide pour ne pas modifier" class="md:max-w-sm" />
+            </div>
+        </x-card>
 
-        <x-form-section title="Rôle & affectation" description="Définit les permissions et le périmètre d'action de l'utilisateur dans le système.">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <x-card title="Rôle & affectation" description="Définit les permissions et le périmètre d'action de l'utilisateur dans le système.">
+            <div class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 <x-select name="role" label="Rôle" required placeholder="Sélectionner un rôle" @change="$dispatch('role-changed', { role: $el.value })">
                     @foreach($roles as $r)
                         <option value="{{ $r->name }}" @selected(old('role', $user->role) === $r->name)>{{ $r->name }}</option>
@@ -39,22 +44,24 @@
                     <option value="SODECI" @selected(old('organization', $user->organization) === 'SODECI')>SODECI</option>
                 </x-select>
             </div>
-            <x-input name="region" label="Région" placeholder="Région d'affectation" :value="old('region', $user->region)" class="sm:max-w-sm" />
-        </x-form-section>
+            <x-input name="region" label="Région" required placeholder="Région d'affectation" :value="old('region', $user->region)" class="md:max-w-sm" />
+            </div>
+        </x-card>
 
         @include('users._permissions_section', ['selectedRole' => old('role', $user->role)])
 
-        <x-form-section title="Statut du compte" description="Désactiver le compte empêchera l'utilisateur de se connecter.">
+        <x-card title="Statut du compte" description="Désactiver le compte empêchera l'utilisateur de se connecter.">
+            <div class="space-y-3">
             <input type="hidden" name="is_active" value="0">
-            <label for="is_active" class="relative inline-flex items-center cursor-pointer" x-data="{ checked: {{ old('is_active', $user->is_active) ? 'true' : 'false' }} }">
-                <input type="checkbox" name="is_active" value="1" id="is_active" class="sr-only peer" {{ old('is_active', $user->is_active) ? 'checked' : '' }} @change="checked = $el.checked">
-                <div class="w-9 h-5 bg-slate-200 peer-checked:bg-[#2DB56B] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:w-4 after:h-4 after:transition-all peer-checked:after:translate-x-full"></div>
-                <span class="ml-3 text-[13px] text-slate-600" x-text="checked ? 'Actif' : 'Inactif'"></span>
+            <label for="is_active" class="inline-flex items-center gap-2 cursor-pointer select-none text-[13px] text-slate-700">
+                <input type="checkbox" name="is_active" value="1" id="is_active" class="w-4 h-4 accent-[#2DB56B]" @checked(old('is_active', $user->is_active))>
+                Compte actif
             </label>
-        </x-form-section>
+            </div>
+        </x-card>
 
-        <div class="flex items-center justify-end gap-3 pt-6">
-            <x-btn variant="secondary" href="{{ route('users.index') }}">Annuler</x-btn>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+            <x-btn variant="outline" :href="route('users.index')">Annuler</x-btn>
             <x-btn type="submit" variant="primary">Mettre à jour</x-btn>
         </div>
     </form>

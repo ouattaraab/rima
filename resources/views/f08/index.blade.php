@@ -5,100 +5,91 @@
 
 <x-page-header title="Immatriculations" description="Suivi des plaques provisoires et définitives, vérification DBCG.">
     <x-slot name="actions">
+        <x-btn variant="ghost" icon="clock-01" :href="route('f08.reports.provisionals')">Échéances</x-btn>
+        <x-btn variant="ghost" icon="chart-line-data-01" :href="route('f08.reports.definitives')">Définitives</x-btn>
         @can('registration.manage')
-            <x-btn variant="secondary" icon="plus-sign" href="{{ route('f08.create.provisional') }}">Provisoire</x-btn>
-            <x-btn icon="plus-sign" href="{{ route('f08.create.definitive') }}">Définitive</x-btn>
+            <x-btn variant="secondary" icon="plus-sign" :href="route('f08.create.provisional')">Provisoire</x-btn>
+            <x-btn icon="plus-sign" :href="route('f08.create.definitive')">Définitive</x-btn>
         @endcan
     </x-slot>
 </x-page-header>
 
-{{-- KPI --}}
-<x-stat-grid cols="3" class="mb-8">
-    <x-kpi label="Provisoires à surveiller (expiration proche)" :value="isset($expiring) ? $expiring->count() : 0" tone="warning" />
-    <x-kpi label="Définitives en attente vérification DBCG" :value="$pendingVerifications->count()" tone="info" />
-    <x-kpi label="Total immatriculations (vue courante)" :value="is_object($registrations) && method_exists($registrations, 'total') ? $registrations->total() : $registrations->count()" />
+<x-stat-grid :cols="3" class="mb-4">
+    <x-kpi label="Provisoires proches de l’expiration" :value="isset($expiring) ? $expiring->count() : $registrations->count()" tone="warning" :href="route('f08.index', ['filter' => 'provisionals_expiring'])" />
+    <x-kpi label="Définitives à vérifier (DBCG)" :value="$pendingVerifications->count()" tone="info" :href="route('f08.index', ['filter' => 'pending_verification'])" />
+    <x-kpi label="Immatriculations affichées" :value="method_exists($registrations, 'total') ? $registrations->total() : $registrations->count()" />
 </x-stat-grid>
 
-{{-- Filtres chips --}}
-<div class="border-b border-slate-200 pb-4 mb-5">
-    <div class="flex flex-wrap items-center gap-2">
-        @foreach([
-            'all' => 'Tout',
-            'provisionals_active' => 'Provisoires actives',
-            'provisionals_expiring' => 'Expirent bientôt',
-            'pending_verification' => 'À vérifier (DBCG)',
-            'definitives' => 'Définitives',
-        ] as $value => $label)
-            <a href="{{ route('f08.index', ['filter' => $value]) }}"
-               class="inline-flex items-center text-[12px] font-medium px-3 py-1.5 rounded-full border transition-colors
-                      {{ $filter === $value ? 'bg-[#2DB56B] text-white border-[#2DB56B] hover:bg-[#2AAE64]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50' }}">
-                {{ $label }}
-            </a>
-        @endforeach
-    </div>
-</div>
+<nav class="flex flex-wrap items-center gap-2 mb-4" aria-label="Filtrer les immatriculations">
+    @foreach([
+        'all' => 'Toutes',
+        'provisionals_active' => 'Provisoires actives',
+        'provisionals_expiring' => 'Expirent bientôt',
+        'pending_verification' => 'À vérifier (DBCG)',
+        'definitives' => 'Définitives',
+    ] as $value => $label)
+        <x-btn size="sm" :variant="$filter === $value ? 'primary' : 'secondary'" :href="route('f08.index', ['filter' => $value])">{{ $label }}</x-btn>
+    @endforeach
+</nav>
 
-<div class="overflow-x-auto">
-    <table class="min-w-full divide-y divide-slate-200">
-        <thead class="bg-slate-50/50">
+@if($registrations->isEmpty())
+    <x-empty-state title="Aucune immatriculation" :description="$filter === 'all' ? 'Ajoutez une immatriculation provisoire ou définitive.' : 'Aucune immatriculation ne correspond à ce filtre.'" icon="tag-01" />
+@else
+    <x-table>
+        <thead>
             <tr>
-                <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide">Numéro</th>
-                <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Type</th>
-                <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Véhicule (châssis)</th>
-                <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Émis le</th>
-                <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Validité</th>
-                <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Statut</th>
-                <th class="px-5 py-2.5 text-right text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200"></th>
+                <th>Numéro</th>
+                <th>Type</th>
+                <th>Véhicule (châssis)</th>
+                <th>Émise le</th>
+                <th>Validité</th>
+                <th>Statut</th>
+                <th class="actions">Actions</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
-            @forelse($registrations as $reg)
-                <tr class="hover:bg-slate-50/50 transition-colors">
-                    <td class="whitespace-nowrap px-5 py-3 text-[13px] font-mono text-slate-900">{{ $reg->number }}</td>
-                    <td class="whitespace-nowrap px-5 py-3 border-l border-slate-100">
+        <tbody>
+            @foreach($registrations as $reg)
+                <tr>
+                    <td class="font-mono font-semibold whitespace-nowrap">{{ $reg->number }}</td>
+                    <td>
                         @if($reg->type === 'provisional')
                             <x-badge tone="warning">Provisoire</x-badge>
                         @else
                             <x-badge tone="brand">Définitive</x-badge>
                         @endif
                     </td>
-                    <td class="whitespace-nowrap px-5 py-3 text-[12px] font-mono text-slate-700 border-l border-slate-100">{{ $reg->vehicle?->chassis_number ?? '—' }}</td>
-                    <td class="whitespace-nowrap px-5 py-3 text-[13px] text-slate-700 border-l border-slate-100">{{ $reg->issue_date?->format('d/m/Y') }}</td>
-                    <td class="whitespace-nowrap px-5 py-3 text-[13px] text-slate-700 border-l border-slate-100">
+                    <td class="font-mono whitespace-nowrap">{{ $reg->vehicle?->chassis_number ?? '—' }}</td>
+                    <td class="whitespace-nowrap">{{ $reg->issue_date?->format('d/m/Y') }}</td>
+                    <td class="whitespace-nowrap">
                         @if($reg->type === 'provisional' && $reg->validity_end)
-                            jusqu'au {{ $reg->validity_end->format('d/m/Y') }}
+                            jusqu’au {{ $reg->validity_end->format('d/m/Y') }}
                             @if($reg->validity_end->isPast())
-                                <span class="block text-[11px] text-rose-600 font-semibold">EXPIRÉE</span>
-                            @elseif($reg->validity_end->diffInDays(now()) <= 14)
-                                <span class="block text-[11px] text-amber-600 font-semibold">expire bientôt</span>
+                                <x-badge tone="danger" size="sm">Expirée</x-badge>
+                            @elseif(abs($reg->validity_end->diffInDays(now())) <= 14)
+                                <x-badge tone="warning" size="sm">Expire bientôt</x-badge>
                             @endif
                         @else
                             —
                         @endif
                     </td>
-                    <td class="whitespace-nowrap px-5 py-3 border-l border-slate-100">
+                    <td>
                         @if($reg->chassis_discrepancy_flag)
                             <x-badge tone="danger">Divergence châssis</x-badge>
                         @elseif($reg->type === 'definitive' && !$reg->verified_by_dbcg)
                             <x-badge tone="info">À vérifier</x-badge>
                         @elseif($reg->verified_by_dbcg)
-                            <x-badge tone="brand">Vérifiée</x-badge>
+                            <x-badge tone="success">Vérifiée</x-badge>
+                        @else
+                            —
                         @endif
                     </td>
-                    <td class="whitespace-nowrap px-5 py-3 text-right border-l border-slate-100">
-                        <a href="{{ route('f08.show', $reg) }}" class="text-[12px] text-slate-500 hover:text-[#2DB56B] underline">Voir</a>
-                    </td>
+                    <td class="actions"><x-btn size="sm" variant="outline" icon="view" :href="route('f08.show', $reg)">Ouvrir</x-btn></td>
                 </tr>
-            @empty
-                <tr><td colspan="7" class="p-0"><x-empty-state title="Aucune immatriculation" description="Ajoutez une immatriculation provisoire ou définitive." icon="tag-01" /></td></tr>
-            @endforelse
+            @endforeach
         </tbody>
-    </table>
-</div>
-
-@if(is_object($registrations) && method_exists($registrations, 'links') && $registrations->hasPages())
-    <div class="border-t border-slate-200 px-5 py-3">
-        {{ $registrations->links() }}
-    </div>
+        @if(method_exists($registrations, 'links') && $registrations->hasPages())
+            <x-slot name="footer">{{ $registrations->withQueryString()->links() }}</x-slot>
+        @endif
+    </x-table>
 @endif
 @endsection

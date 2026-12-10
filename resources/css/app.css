@@ -299,3 +299,10 @@ body:has(dialog.prima-modal[open]) { overflow: hidden; }
 @media (max-width: 767px) {
     .prima-filters select, .prima-filters input[type="date"] { width: 100%; max-width: none; }
 }
+
+/* Chiffres jamais coupés ; la colonne Actions reste visible quand le tableau défile. */
+.prima-table .num { white-space: nowrap; }
+.prima-table th.actions, .prima-table td.actions { position: sticky; right: 0; }
+.prima-table thead th.actions { background: #E8ECF2; }
+.prima-table tbody td.actions { background: var(--surface-card); }
+.prima-table tbody tr:hover td.actions { background: var(--surface-card-hover); }

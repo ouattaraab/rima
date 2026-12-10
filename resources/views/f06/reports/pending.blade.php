@@ -4,51 +4,47 @@
 @section('header', 'Financement')
 
 @section('content')
-<x-page-header
-    title="Contrats en attente de signature ou de retour banque"
-    description="CDC F06 §États et reporting — crédit-bails dont une étape (signature SODECI, signature banque, bon financement) est en cours."
-    back="{{ route('f06.index') }}" />
+<x-page-header title="Contrats en attente" description="Crédits-bails avec une signature ou un bon de financement manquant." :back="route('f06.index')" />
 
-<div class="overflow-x-auto">
-    <table class="min-w-full divide-y divide-slate-200 text-[13px]">
-        <thead class="bg-slate-50/50 text-[11px] text-slate-500 uppercase tracking-wide">
+@if ($financings->isEmpty())
+    <x-empty-state title="Aucun contrat en attente" description="Tous les crédits-bails sont complets." icon="checkmark-circle-02" />
+@else
+    <x-table>
+        <thead>
             <tr>
-                <th class="px-4 py-2 text-left">Commande</th>
-                <th class="px-4 py-2 text-left">Banque</th>
-                <th class="px-4 py-2 text-left">Contrat reçu</th>
-                <th class="px-4 py-2 text-left">Signature SODECI</th>
-                <th class="px-4 py-2 text-left">Signature banque</th>
-                <th class="px-4 py-2 text-left">Bon financement</th>
-                <th class="px-4 py-2 text-left">Étape en cours</th>
-                <th class="px-4 py-2"></th>
+                <th>Commande</th>
+                <th>Banque</th>
+                <th>Contrat reçu</th>
+                <th>Signature SODECI</th>
+                <th>Signature banque</th>
+                <th>Bon de financement</th>
+                <th>Étape en cours</th>
+                <th class="actions">Actions</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
-            @forelse ($financings as $f)
+        <tbody>
+            @foreach ($financings as $f)
                 @php
-                    if (!$f->contract_signed_sodeci_date) $step = 'Signature SODECI';
-                    elseif (!$f->contract_signed_bank_date) $step = 'Retour banque';
-                    elseif (!$f->financing_bond_number) $step = 'Bon financement';
+                    if (! $f->contract_signed_sodeci_date) $step = 'Signature SODECI';
+                    elseif (! $f->contract_signed_bank_date) $step = 'Retour banque';
+                    elseif (! $f->financing_bond_number) $step = 'Bon de financement';
                     else $step = 'Complet';
                 @endphp
-                <tr class="hover:bg-slate-50/50">
-                    <td class="px-4 py-2 font-mono">{{ $f->order?->order_number ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ $f->bank?->name ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ optional($f->contract_received_date)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ optional($f->contract_signed_sodeci_date)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ optional($f->contract_signed_bank_date)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ $f->financing_bond_number ?? '—' }}</td>
-                    <td class="px-4 py-2"><x-badge tone="warning">{{ $step }}</x-badge></td>
-                    <td class="px-4 py-2 text-right">
-                        <a class="text-[12px] text-[#2DB56B] hover:underline" href="{{ route('f06.show', $f) }}">Ouvrir</a>
-                    </td>
+                <tr>
+                    <td class="font-mono whitespace-nowrap">{{ $f->order?->order_number ?? '—' }}</td>
+                    <td>{{ $f->bank?->name ?? '—' }}</td>
+                    <td>{{ optional($f->contract_received_date)->format('d/m/Y') ?? '—' }}</td>
+                    <td>{{ optional($f->contract_signed_sodeci_date)->format('d/m/Y') ?? '—' }}</td>
+                    <td>{{ optional($f->contract_signed_bank_date)->format('d/m/Y') ?? '—' }}</td>
+                    <td>{{ $f->financing_bond_number ?? '—' }}</td>
+                    <td><x-badge tone="warning">{{ $step }}</x-badge></td>
+                    <td class="actions"><x-btn size="sm" variant="outline" icon="view" :href="route('f06.show', $f)">Ouvrir</x-btn></td>
                 </tr>
-            @empty
-                <tr><td colspan="8" class="p-0"><x-empty-state title="Aucun contrat en attente" description="Tous les crédit-bails sont complets." icon="check-circle" /></td></tr>
-            @endforelse
+            @endforeach
         </tbody>
-    </table>
-</div>
-
-<div class="mt-6">{{ $financings->links() }}</div>
+        @if ($financings->hasPages())
+            <x-slot name="footer">{{ $financings->links() }}</x-slot>
+        @endif
+    </x-table>
+@endif
 @endsection

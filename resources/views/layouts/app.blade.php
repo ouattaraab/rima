@@ -494,7 +494,7 @@
             </header>
 
             {{-- Toast --}}
-            @if(session('success') || session('error'))
+            @if(session('success') || session('error') || session('warning') || session('info'))
             <div x-data="{ show: true }"
                  x-show="show"
                  x-init="setTimeout(() => show = false, 5000)"
@@ -516,6 +516,20 @@
                     <button @click="show = false" class="text-slate-400 hover:text-slate-600 shrink-0 cursor-pointer">
                         <x-icon name="cancel-01" class="w-4 h-4" />
                     </button>
+                </div>
+                @endif
+                @if(session('warning'))
+                <div class="flex items-start gap-3 px-4 py-3 rounded-md bg-white border-l-4" style="border-left-color: #F59E0B;" role="status">
+                    <span class="shrink-0 mt-0.5" style="color: #F59E0B;"><x-icon name="alert-02" class="w-5 h-5" /></span>
+                    <p class="text-[13px] text-slate-700 flex-1 leading-relaxed">{{ session('warning') }}</p>
+                    <button @click="show = false" type="button" aria-label="Fermer" class="text-slate-400 hover:text-slate-600 shrink-0 cursor-pointer"><x-icon name="cancel-01" class="w-4 h-4" /></button>
+                </div>
+                @endif
+                @if(session('info'))
+                <div class="flex items-start gap-3 px-4 py-3 rounded-md bg-white border-l-4" style="border-left-color: #3B82F6;" role="status">
+                    <span class="shrink-0 mt-0.5" style="color: #3B82F6;"><x-icon name="information-circle" class="w-5 h-5" /></span>
+                    <p class="text-[13px] text-slate-700 flex-1 leading-relaxed">{{ session('info') }}</p>
+                    <button @click="show = false" type="button" aria-label="Fermer" class="text-slate-400 hover:text-slate-600 shrink-0 cursor-pointer"><x-icon name="cancel-01" class="w-4 h-4" /></button>
                 </div>
                 @endif
                 @if(session('error'))

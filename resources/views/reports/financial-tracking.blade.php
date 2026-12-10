@@ -1,153 +1,118 @@
 @extends('layouts.app')
 
 @section('title', 'Suivi DFC / DBCG')
-@section('header', 'Suivi des activites DFC et DBCG')
+@section('header', 'Suivi des activités DFC et DBCG')
 
 @section('content')
-<div class="space-y-5">
+<div class="space-y-4">
+    <x-page-header title="Suivi des activités DFC et DBCG" description="Saisie des données financières sur les fiches synchronisées ou validées." />
 
-    {{-- KPIs principaux --}}
-    <div class="grid grid-cols-3 gap-0 mb-2">
-        <div class="p-5">
-            <p class="text-3xl font-bold text-slate-900">{{ number_format($totalSynchronized) }}</p>
-            <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">Fiches synchronisees / validees</p>
-        </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold text-[#2E86C1]">{{ $dfcRate }}%</p>
-            <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">Donnees DFC saisies</p>
-            <p class="text-[12px] text-slate-500 mt-0.5">{{ number_format($dfcComplete) }} / {{ number_format($totalSynchronized) }}</p>
-        </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold text-[#D4AC0D]">{{ $dbcgRate }}%</p>
-            <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">Donnees DBCG saisies</p>
-            <p class="text-[12px] text-slate-500 mt-0.5">{{ number_format($dbcgComplete) }} / {{ number_format($totalSynchronized) }}</p>
-        </div>
-    </div>
+    <x-stat-grid :cols="3">
+        <x-kpi label="Fiches synchronisées / validées" :value="number_format($totalSynchronized, 0, ',', ' ')" icon="check-list" />
+        <x-kpi label="Données DFC saisies" :value="$dfcRate . '%'" tone="info"
+               :hint="number_format($dfcComplete, 0, ',', ' ') . ' / ' . number_format($totalSynchronized, 0, ',', ' ')" icon="wallet-01" />
+        <x-kpi label="Données DBCG saisies" :value="$dbcgRate . '%'" tone="warning"
+               :hint="number_format($dbcgComplete, 0, ',', ' ') . ' / ' . number_format($totalSynchronized, 0, ',', ' ')" icon="invoice-03" />
+    </x-stat-grid>
 
-    {{-- Barres de progression --}}
-    <div class="border-t border-dashed border-slate-200 pt-5">
-        <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide mb-4">Taux de completion</h3>
-
+    <x-card title="Taux de complétion">
         <div class="space-y-4">
-            {{-- DFC --}}
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[13px] font-medium text-slate-700">Donnees complementaires DFC</span>
+                    <span class="text-[13px] font-medium text-slate-700">Données complémentaires DFC</span>
                     <span class="text-[14px] font-bold text-[#2E86C1]">{{ $dfcRate }}%</span>
                 </div>
-                <div class="w-full bg-slate-100 h-4 overflow-hidden">
+                <div class="w-full bg-white rounded-full h-3 overflow-hidden">
                     <div class="bg-[#2E86C1] h-full transition-all duration-500" style="width: {{ min($dfcRate, 100) }}%"></div>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1">
-                    {{ number_format($dfcComplete) }} fiche(s) avec code IMMO DFC + mode de financement renseignes sur {{ number_format($totalSynchronized) }} synchronisees / validees
+                    {{ number_format($dfcComplete, 0, ',', ' ') }} fiche(s) avec code IMMO DFC et mode de financement renseignés sur {{ number_format($totalSynchronized, 0, ',', ' ') }} synchronisées / validées
                 </p>
             </div>
-
-            {{-- DBCG --}}
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[13px] font-medium text-slate-700">Donnees complementaires DBCG</span>
+                    <span class="text-[13px] font-medium text-slate-700">Données complémentaires DBCG</span>
                     <span class="text-[14px] font-bold text-[#D4AC0D]">{{ $dbcgRate }}%</span>
                 </div>
-                <div class="w-full bg-slate-100 h-4 overflow-hidden">
+                <div class="w-full bg-white rounded-full h-3 overflow-hidden">
                     <div class="bg-[#D4AC0D] h-full transition-all duration-500" style="width: {{ min($dbcgRate, 100) }}%"></div>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1">
-                    {{ number_format($dbcgComplete) }} fiche(s) avec code IMMO DBCG + code equipement renseignes sur {{ number_format($totalSynchronized) }} synchronisees / validees
+                    {{ number_format($dbcgComplete, 0, ',', ' ') }} fiche(s) avec code IMMO DBCG et code équipement renseignés sur {{ number_format($totalSynchronized, 0, ',', ' ') }} synchronisées / validées
                 </p>
             </div>
         </div>
-    </div>
+    </x-card>
 
-    {{-- Graphique --}}
-    <div class="border-t border-dashed border-slate-200 pt-5">
-        <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide mb-4">Comparatif DFC vs DBCG</h3>
+    <x-card title="Comparatif DFC / DBCG">
         <div style="height: 280px;">
             <canvas id="comparisonChart"></canvas>
         </div>
-    </div>
+    </x-card>
 
-    {{-- Detail par structure avec pagination --}}
+    {{-- Détail par structure avec pagination --}}
     @if($byStructure->isNotEmpty())
-    <div class="border-t border-dashed border-slate-200 pt-5" x-data="{
+    <div class="space-y-2" x-data="{
         page: 1,
         perPage: 20,
         get totalPages() { return Math.ceil({{ $byStructure->count() }} / this.perPage); },
         get start() { return (this.page - 1) * this.perPage; },
         get end() { return this.page * this.perPage; }
     }">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide">Detail par structure</h3>
+        <div class="flex items-center justify-between gap-3">
+            <h3 class="font-heading text-[15px] font-bold text-slate-900">Détail par structure</h3>
             <p class="text-[12px] text-slate-500">{{ $byStructure->count() }} structure(s)</p>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200">
-                <thead>
-                    <tr class="bg-slate-50">
-                        <th class="px-4 py-3 text-left text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">Structure</th>
-                        <th class="px-4 py-3 text-right text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">Sync. / Valid.</th>
-                        <th class="px-4 py-3 text-right text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">DFC saisies</th>
-                        <th class="px-4 py-3 text-center text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">Taux DFC</th>
-                        <th class="px-4 py-3 text-right text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">DBCG saisies</th>
-                        <th class="px-4 py-3 text-center text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Taux DBCG</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach($byStructure as $idx => $str)
-                    @php
-                        $strDfcRate = $str->total > 0 ? round(($str->dfc_done / $str->total) * 100, 1) : 0;
-                        $strDbcgRate = $str->total > 0 ? round(($str->dbcg_done / $str->total) * 100, 1) : 0;
-                    @endphp
-                    <tr class="hover:bg-slate-50/50 transition" x-show="{{ $idx }} >= start && {{ $idx }} < end">
-                        <td class="px-4 py-3 border-r border-slate-200">
-                            <div class="text-[13px] font-medium text-slate-900">{{ $str->structure_ci }} - {{ $str->structure_name }}</div>
-                            <div class="text-[11px] text-slate-500">({{ $str->direction_name }})</div>
-                        </td>
-                        <td class="px-4 py-3 text-[13px] text-right text-slate-700 border-r border-slate-200">{{ number_format($str->total) }}</td>
-                        <td class="px-4 py-3 text-[13px] text-right text-slate-700 border-r border-slate-200">{{ number_format($str->dfc_done) }}</td>
-                        <td class="px-4 py-3 text-center border-r border-slate-200">
-                            <div class="flex items-center justify-center gap-2">
-                                <div class="w-16 bg-slate-100 h-2 overflow-hidden">
-                                    <div class="bg-[#2E86C1] h-full" style="width: {{ min($strDfcRate, 100) }}%"></div>
-                                </div>
-                                <span class="text-[12px] font-semibold text-[#2E86C1] w-12 text-right">{{ $strDfcRate }}%</span>
-                            </div>
-                        </td>
-                        <td class="px-4 py-3 text-[13px] text-right text-slate-700 border-r border-slate-200">{{ number_format($str->dbcg_done) }}</td>
-                        <td class="px-4 py-3 text-center">
-                            <div class="flex items-center justify-center gap-2">
-                                <div class="w-16 bg-slate-100 h-2 overflow-hidden">
-                                    <div class="bg-[#D4AC0D] h-full" style="width: {{ min($strDbcgRate, 100) }}%"></div>
-                                </div>
-                                <span class="text-[12px] font-semibold text-[#D4AC0D] w-12 text-right">{{ $strDbcgRate }}%</span>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        {{-- Pagination --}}
-        <template x-if="totalPages > 1">
-            <div class="flex items-center justify-between px-4 py-3 border-t border-slate-200">
+        <x-table>
+            <thead>
+                <tr>
+                    <th>Structure</th>
+                    <th class="num">Sync. / Valid.</th>
+                    <th class="num">DFC saisies</th>
+                    <th class="num">Taux DFC</th>
+                    <th class="num">DBCG saisies</th>
+                    <th class="num">Taux DBCG</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($byStructure as $idx => $str)
+                @php
+                    $strDfcRate = $str->total > 0 ? round(($str->dfc_done / $str->total) * 100, 1) : 0;
+                    $strDbcgRate = $str->total > 0 ? round(($str->dbcg_done / $str->total) * 100, 1) : 0;
+                @endphp
+                <tr x-show="{{ $idx }} >= start && {{ $idx }} < end">
+                    <td>
+                        <div class="font-medium text-slate-900">{{ $str->structure_ci }} - {{ $str->structure_name }}</div>
+                        <div class="text-[11px] text-slate-500">({{ $str->direction_name }})</div>
+                    </td>
+                    <td class="num">{{ number_format($str->total, 0, ',', ' ') }}</td>
+                    <td class="num">{{ number_format($str->dfc_done, 0, ',', ' ') }}</td>
+                    <td class="num font-semibold">{{ $strDfcRate }}%</td>
+                    <td class="num">{{ number_format($str->dbcg_done, 0, ',', ' ') }}</td>
+                    <td class="num font-semibold">{{ $strDbcgRate }}%</td>
+                </tr>
+                @endforeach
+            </tbody>
+            @if($byStructure->count() > 20)
+            <x-slot name="footer">
                 <p class="text-[12px] text-slate-500">
-                    Affichage de <span x-text="start + 1"></span> a <span x-text="Math.min(end, {{ $byStructure->count() }})"></span> sur {{ $byStructure->count() }}
+                    Affichage de <span x-text="start + 1"></span> à <span x-text="Math.min(end, {{ $byStructure->count() }})"></span> sur {{ $byStructure->count() }}
                 </p>
-                <nav class="flex items-center gap-0.5">
-                    <button x-on:click="if (page > 1) page--" :class="page <= 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-500 hover:bg-slate-100'" class="inline-flex items-center justify-center w-8 h-8 text-[13px]" :disabled="page <= 1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                <nav class="flex flex-wrap items-center gap-1" aria-label="Pagination">
+                    <button type="button" x-on:click="if (page > 1) page--" :disabled="page <= 1" aria-label="Page précédente" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-slate-600 hover:bg-white disabled:opacity-40 cursor-pointer">
+                        <x-icon name="arrow-left-01" size="sm" />
                     </button>
                     <template x-for="p in totalPages" :key="p">
-                        <button x-on:click="page = p" :class="page === p ? 'bg-[#2DB56B] text-white' : 'text-slate-600 hover:bg-slate-100'" class="inline-flex items-center justify-center w-8 h-8 text-[13px] font-medium" x-text="p"></button>
+                        <button type="button" x-on:click="page = p" :class="page === p ? 'bg-[#2DB56B] text-white' : 'text-slate-600 hover:bg-white'" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-[13px] font-medium cursor-pointer" x-text="p"></button>
                     </template>
-                    <button x-on:click="if (page < totalPages) page++" :class="page >= totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-500 hover:bg-slate-100'" class="inline-flex items-center justify-center w-8 h-8 text-[13px]" :disabled="page >= totalPages">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                    <button type="button" x-on:click="if (page < totalPages) page++" :disabled="page >= totalPages" aria-label="Page suivante" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-slate-600 hover:bg-white disabled:opacity-40 cursor-pointer">
+                        <x-icon name="arrow-right-01" size="sm" />
                     </button>
                 </nav>
-            </div>
-        </template>
+            </x-slot>
+            @endif
+        </x-table>
     </div>
     @endif
 </div>

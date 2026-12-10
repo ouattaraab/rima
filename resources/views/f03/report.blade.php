@@ -4,24 +4,25 @@
 @section('header', 'Reporter la demande')
 
 @section('content')
-<x-page-header title="Reporter la demande {{ $request->request_number }}" description="La demande sera automatiquement remise à l'ordre du jour à la date de réexamen (RG-F03-09)." :back="route('f03.show', $request)" />
+<x-page-header :title="'Reporter la demande ' . $request->request_number" description="La demande reviendra à l’ordre du jour à la date de réexamen." :back="route('f03.show', $request)" />
 
-<div class="mx-auto max-w-2xl">
+<div class="max-w-3xl space-y-4">
     @if ($errors->any())
-        <div class="mb-4">
-            <x-alert type="danger" title="Report impossible">{{ $errors->first() }}</x-alert>
-        </div>
+        <x-alert type="danger" title="Report impossible">{{ $errors->first() }}</x-alert>
     @endif
 
-    <form method="POST" action="{{ route('f03.report', $request) }}" class="space-y-5">
+    <form method="POST" action="{{ route('f03.report', $request) }}" class="space-y-4">
         @csrf
 
-        <x-input name="reexamination_date" label="Date de réexamen" type="date" :value="old('reexamination_date')" required />
+        <x-card>
+            <div class="space-y-3">
+                <x-input name="reexamination_date" label="Date de réexamen" type="date" :value="old('reexamination_date')" required class="sm:max-w-xs" />
+                <x-textarea name="motif" label="Motif du report" rows="3" required minlength="10" :value="old('motif')" />
+            </div>
+        </x-card>
 
-        <x-textarea name="motif" label="Motif du report" rows="5" required minlength="10" :value="old('motif')" />
-
-        <div class="flex items-center justify-end gap-3 pt-5 border-t border-slate-200">
-            <x-btn variant="secondary" :href="route('f03.show', $request)">Annuler</x-btn>
+        <div class="flex justify-end gap-2">
+            <x-btn variant="outline" :href="route('f03.show', $request)">Annuler</x-btn>
             <x-btn type="submit" icon="clock-01">Reporter</x-btn>
         </div>
     </form>

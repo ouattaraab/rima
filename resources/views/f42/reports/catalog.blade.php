@@ -1,56 +1,55 @@
 @extends('layouts.app')
 
-@section('title', 'F42 - Catalogue')
+@section('title', 'Catalogue des référentiels')
 @section('header', 'Catalogue des référentiels')
 
 @section('content')
-<div>
-    <x-page-header title="§État 1 — Catalogue des référentiels"
-                   :description="$rows->count() . ' référentiels · propriétaire métier et nombre de valeurs'">
-        <x-slot name="actions">
-            <a href="{{ route('f42.index') }}" class="text-[12px] text-slate-500 hover:text-slate-700">Retour</a>
-        </x-slot>
-    </x-page-header>
+@php
+    $noms = ['ORG' => 'Organisation', 'VEH' => 'Véhicules', 'STA' => 'Statuts', 'BUD' => 'Budget', 'PAR' => 'Partenaires', 'MOT' => 'Motifs', 'PRM' => 'Paramètres', 'RGL' => 'Règles'];
+@endphp
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50/50">
+<x-page-header title="Catalogue" :description="$rows->count() . ' référentiel(s), avec propriétaire métier et nombre de valeurs'" />
+
+@include('f42.partials.nav')
+
+@if($rows->isEmpty())
+    <x-empty-state title="Aucun référentiel" icon="database" />
+@else
+    <x-table>
+        <thead>
+            <tr>
+                <th>Famille</th>
+                <th>Code</th>
+                <th>Libellé</th>
+                <th>Propriétaire</th>
+                <th class="num">Valeurs</th>
+                <th class="num">En vigueur</th>
+                <th class="num">Programmées</th>
+                <th>Statut</th>
+                <th class="actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($rows as $r)
                 <tr>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Famille</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Code</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Libellé</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Propriétaire</th>
-                    <th class="px-4 py-2 text-right text-[11px] font-medium text-slate-400 uppercase">Valeurs</th>
-                    <th class="px-4 py-2 text-right text-[11px] font-medium text-slate-400 uppercase">En vigueur</th>
-                    <th class="px-4 py-2 text-right text-[11px] font-medium text-slate-400 uppercase">Programmées</th>
-                    <th class="px-4 py-2 text-[11px] font-medium text-slate-400 uppercase">Actif</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @foreach($rows as $r)
-                <tr class="hover:bg-slate-50/50">
-                    <td class="px-4 py-2 text-[12px] font-medium text-slate-700">{{ $r->family }}</td>
-                    <td class="px-4 py-2 font-mono text-[12px] text-slate-900">
-                        <a href="{{ route('f42.show', $r) }}" class="hover:underline text-indigo-600">{{ $r->code }}</a>
-                    </td>
-                    <td class="px-4 py-2 text-[13px] text-slate-700">{{ $r->label }}</td>
-                    <td class="px-4 py-2 text-[12px] text-slate-600">{{ $r->owner_direction ?: '—' }}</td>
-                    <td class="px-4 py-2 text-right text-[13px] text-slate-700">{{ $r->values_total }}</td>
-                    <td class="px-4 py-2 text-right">
+                    <td>{{ $noms[$r->family] ?? $r->family }}</td>
+                    <td class="font-mono font-semibold whitespace-nowrap">{{ $r->code }}</td>
+                    <td>{{ $r->label }}</td>
+                    <td>{{ $r->owner_direction ?: '—' }}</td>
+                    <td class="num">{{ $r->values_total }}</td>
+                    <td class="num">
                         @if($r->values_active > 0)
-                            <span class="text-[12px] text-emerald-600 font-medium">{{ $r->values_active }}</span>
+                            {{ $r->values_active }}
                         @else
-                            <span class="text-[12px] text-rose-500">0 ⚠</span>
+                            <x-badge tone="danger">Aucune</x-badge>
                         @endif
                     </td>
-                    <td class="px-4 py-2 text-right text-[12px] text-amber-600">{{ $r->values_scheduled ?: '—' }}</td>
-                    <td class="px-4 py-2 text-[12px]">
-                        @if($r->is_active)<span class="text-emerald-600">✓</span>@else<span class="text-slate-400">—</span>@endif
-                    </td>
+                    <td class="num">{{ $r->values_scheduled ?: '—' }}</td>
+                    <td><x-badge :tone="$r->is_active ? 'success' : 'neutral'">{{ $r->is_active ? 'Actif' : 'Inactif' }}</x-badge></td>
+                    <td class="actions"><x-btn size="sm" variant="outline" icon="view" :href="route('f42.show', $r)">Ouvrir</x-btn></td>
                 </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+            @endforeach
+        </tbody>
+    </x-table>
+@endif
 @endsection

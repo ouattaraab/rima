@@ -4,81 +4,98 @@
 @section('header', 'Renouvellements')
 
 @section('content')
-<x-page-header title="Renouvellement du parc" description="Identification des véhicules à renouveler + rapprochement avec le programme budgétaire (horizon : {{ $horizonMonths }} mois ; durée théorique par défaut : {{ $theoreticalUsageMonths }} mois — PRM-02 paramétrable par direction × type de contrat).">
+<x-page-header title="Renouvellement du parc" :description="'Véhicules à renouveler et rapprochement avec le programme budgétaire. Durée d’usage théorique par défaut : ' . $theoreticalUsageMonths . ' mois.'">
     <x-slot name="actions">
-        <x-btn variant="secondary" size="sm" :href="route('f02.early.index')" icon="alert-02">Renouvellements avant échéance</x-btn>
-        <form method="GET" class="flex items-center gap-2">
-            <label class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Horizon (mois)</label>
-            <input type="number" name="horizon" value="{{ $horizonMonths }}" min="1" max="24" class="filter-input w-20">
-            <x-btn type="submit" size="sm">Appliquer</x-btn>
-        </form>
+        <x-btn variant="secondary" :href="route('f02.early.index')" icon="alert-02">Renouvellements avant échéance</x-btn>
     </x-slot>
 </x-page-header>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<x-filters :keys="['horizon']">
+    <select name="horizon" aria-label="Horizon d’échéance">
+        @foreach (collect(range(1, 24))->push($horizonMonths)->unique()->sort() as $mois)
+            <option value="{{ $mois }}" @selected($horizonMonths === $mois)>Horizon : {{ $mois }} mois</option>
+        @endforeach
+    </select>
+</x-filters>
 
-    {{-- Véhicules à renouveler --}}
-    <div class="border border-slate-200">
-        <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
-            <p class="text-[13px] font-semibold text-slate-900">Véhicules à renouveler ({{ $vehiclesDue->total() }})</p>
-            <span class="text-[11px] text-slate-500">Trié par échéance croissante</span>
-        </div>
-        <div class="divide-y divide-slate-100">
-            @forelse($vehiclesDue as $vehicle)
-                <div class="px-5 py-3 flex items-center justify-between hover:bg-slate-50/50 transition-colors">
-                    <div class="min-w-0 flex-1">
-                        <div class="text-sm font-medium text-slate-900">
-                            {{ $vehicle->registration_number ?? $vehicle->temporary_registration ?? '—' }}
-                            <span class="text-[12px] text-slate-500 ml-2 font-normal">{{ $vehicle->brand }} {{ $vehicle->model }}</span>
-                        </div>
-                        <div class="text-[12px] text-slate-500 mt-0.5">
-                            Échéance : <strong class="text-slate-700">{{ optional($vehicle->theoretical_renewal_date)->format('d/m/Y') ?? '—' }}</strong>
-                            · Direction : {{ $vehicle->user_direction ?? '—' }}
-                            · Km : {{ number_format($vehicle->mileage ?? 0, 0, ',', ' ') }}
-                        </div>
-                    </div>
-                    <x-btn variant="secondary" size="sm" :href="route('f02.early.form', $vehicle)" icon="alert-02">Demande anticipée</x-btn>
-                </div>
-            @empty
-                <x-empty-state title="Aucun véhicule à renouveler dans l'horizon" icon="refresh" />
-            @endforelse
-        </div>
-        @if($vehiclesDue->hasPages())
-            <div class="px-5 py-3 border-t border-slate-200">{{ $vehiclesDue->links() }}</div>
-        @endif
-    </div>
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
 
-    {{-- Lignes à rapprocher --}}
-    <div class="border border-slate-200">
-        <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
-            <p class="text-[13px] font-semibold text-slate-900">Lignes à rapprocher ({{ $linesAwaiting->total() }})</p>
-            <span class="text-[11px] text-slate-500">Programme budgétaire</span>
-        </div>
-        <div class="divide-y divide-slate-100">
-            @forelse($linesAwaiting as $line)
-                <div class="px-5 py-3 flex items-center justify-between hover:bg-slate-50/50 transition-colors">
-                    <div class="min-w-0 flex-1">
-                        <div class="text-sm font-medium text-slate-900">
-                            {{ $line->equipment_code }}
-                            <span class="text-[12px] text-slate-500 ml-2 font-normal">{{ $line->nature }} / {{ $line->category_code }}</span>
-                        </div>
-                        <div class="text-[12px] text-slate-500 mt-0.5">
-                            Programme {{ optional($line->program)->exercise_year ?? '—' }}
-                            · Trim. {{ $line->quarter ?? '—' }}
-                            · Livraison souhaitée : {{ optional($line->desired_delivery_date)->format('d/m/Y') ?? '—' }}
-                            · Direction : {{ $line->structure_code ?? '—' }}
-                        </div>
-                    </div>
-                    <x-btn size="sm" :href="route('f02.match.form', $line)">Rapprocher</x-btn>
-                </div>
-            @empty
-                <x-empty-state title="Aucune ligne en attente de rapprochement" icon="check-list" />
-            @endforelse
-        </div>
-        @if($linesAwaiting->hasPages())
-            <div class="px-5 py-3 border-t border-slate-200">{{ $linesAwaiting->links() }}</div>
+    <section class="min-w-0">
+        <h3 class="text-[15px] font-bold text-slate-900 mb-2">Véhicules à renouveler ({{ $vehiclesDue->total() }})</h3>
+        @if ($vehiclesDue->isEmpty())
+            <x-empty-state title="Aucun véhicule à renouveler" description="Aucune échéance dans l’horizon choisi." icon="refresh" />
+        @else
+            <x-table>
+                <thead>
+                    <tr>
+                        <th>Véhicule</th>
+                        <th>Échéance</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($vehiclesDue as $vehicle)
+                        <tr>
+                            <td>
+                                <div class="font-semibold text-slate-900">{{ $vehicle->registration_number ?? $vehicle->temporary_registration ?? '—' }}</div>
+                                <div class="text-[12px] text-slate-500">{{ $vehicle->brand }} {{ $vehicle->model }} · {{ $vehicle->user_direction ?? '—' }} · {{ number_format($vehicle->mileage ?? 0, 0, ',', ' ') }} km</div>
+                            </td>
+                            <td class="whitespace-nowrap">{{ optional($vehicle->theoretical_renewal_date)->format('d/m/Y') ?? '—' }}</td>
+                            <td class="actions">
+                                @can('renewal.manage')
+                                    <x-btn variant="outline" size="sm" :href="route('f02.early.form', $vehicle)">Demande anticipée</x-btn>
+                                @endcan
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                @if ($vehiclesDue->hasPages())
+                    <x-slot name="footer">{{ $vehiclesDue->links() }}</x-slot>
+                @endif
+            </x-table>
         @endif
-    </div>
+    </section>
+
+    <section class="min-w-0">
+        <h3 class="text-[15px] font-bold text-slate-900 mb-2">Lignes à rapprocher ({{ $linesAwaiting->total() }})</h3>
+        @if ($linesAwaiting->isEmpty())
+            <x-empty-state title="Aucune ligne à rapprocher" description="Toutes les lignes du programme sont rapprochées." icon="check-list" />
+        @else
+            <x-table>
+                <thead>
+                    <tr>
+                        <th>Ligne du programme</th>
+                        <th>Livraison</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($linesAwaiting as $line)
+                        <tr>
+                            <td>
+                                <div class="font-semibold text-slate-900">{{ $line->equipment_code }}</div>
+                                <div class="text-[12px] text-slate-500">
+                                    {{ $line->nature === 'Vehicule' ? 'Véhicule' : $line->nature }} / {{ $line->category_code }}
+                                    · Programme {{ optional($line->program)->exercise_year ?? '—' }}
+                                    · T{{ $line->quarter ?? '—' }}
+                                    · {{ $line->structure_code ?? '—' }}
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap">{{ optional($line->desired_delivery_date)->format('d/m/Y') ?? '—' }}</td>
+                            <td class="actions">
+                                @can('renewal.manage')
+                                    <x-btn size="sm" variant="outline" icon="refresh" :href="route('f02.match.form', $line)">Rapprocher</x-btn>
+                                @endcan
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                @if ($linesAwaiting->hasPages())
+                    <x-slot name="footer">{{ $linesAwaiting->links() }}</x-slot>
+                @endif
+            </x-table>
+        @endif
+    </section>
 
 </div>
 @endsection

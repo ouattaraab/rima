@@ -4,168 +4,126 @@
 @section('header', 'Tableau de bord')
 
 @section('content')
-    {{-- Filters --}}
-    <form method="GET" action="{{ route('dashboard') }}" class="pb-4 mb-6 border-b border-slate-100">
-        <div class="flex flex-wrap items-end gap-3">
-            <x-structure-multiselect :structures="$structures" :selected="request('structures', [])" />
-            <x-date-range fromName="date_from" toName="date_to" label="Période" class="min-w-[280px] flex-1" />
-            <x-btn type="submit" icon="filter">Filtrer</x-btn>
-            @if(request()->hasAny(['structures', 'date_from', 'date_to']))
-                <x-btn variant="ghost" href="{{ route('dashboard') }}">Réinitialiser</x-btn>
-            @endif
-        </div>
-    </form>
+<div class="space-y-4">
+    <x-page-header title="Tableau de bord" description="Suivi de la collecte et du parc de véhicules." />
 
-    {{-- F16 : KPIs incorporation (MVP1) injectes dans le dashboard principal --}}
+    <x-filters :keys="['structures', 'date_from', 'date_to']">
+        <div class="w-full sm:w-72">
+            <x-structure-multiselect :structures="$structures" :selected="request('structures', [])" />
+        </div>
+        <label class="flex items-center gap-2 text-[12px] text-slate-500">Du
+            <input type="date" name="date_from" value="{{ request('date_from') }}" class="filter-input">
+        </label>
+        <label class="flex items-center gap-2 text-[12px] text-slate-500">au
+            <input type="date" name="date_to" value="{{ request('date_to') }}" class="filter-input">
+        </label>
+    </x-filters>
+
+    <x-stat-grid :cols="5">
+        <x-kpi label="Total véhicules" :value="number_format($total, 0, ',', ' ')" icon="truck" />
+        <x-kpi label="Validées" :value="number_format($validated, 0, ',', ' ')" tone="success" icon="checkmark-circle-02" />
+        <x-kpi label="Synchronisées" :value="number_format($synchronized, 0, ',', ' ')" tone="info" icon="database-sync" />
+        <x-kpi label="Rejetées" :value="number_format($rejected, 0, ',', ' ')" tone="danger" icon="cancel-circle" />
+        <x-kpi label="Brouillons" :value="number_format($draft, 0, ',', ' ')" icon="edit-02" />
+    </x-stat-grid>
+
     @isset($incorporationWidgets)
         <x-incorporation-kpis :widgets="$incorporationWidgets" />
     @endisset
 
-    {{-- KPI Cards --}}
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-0 mb-8">
-        <div class="p-5">
-            <p class="text-3xl font-bold text-slate-900">{{ number_format($total) }}</p>
-            <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">Total véhicules</p>
-        </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold text-slate-900">{{ number_format($validated) }}</p>
-            <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">Validées</p>
-        </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold text-slate-900">{{ number_format($synchronized) }}</p>
-            <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">Synchronisées</p>
-        </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold text-slate-900">{{ number_format($rejected) }}</p>
-            <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">Rejetées</p>
-        </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold text-slate-900">{{ number_format($draft) }}</p>
-            <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">Brouillons</p>
-        </div>
-    </div>
-
-    {{-- Charts --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-0 mb-8 border-t border-dashed border-slate-200 border-b">
-        <div class="p-6">
-            <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide mb-4">Répartition par type</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <x-card title="Répartition par type">
             <div class="flex items-center justify-center" style="height: 260px;">
                 <canvas id="typeChart"></canvas>
             </div>
-        </div>
-        <div class="p-6 lg:border-l lg:border-dashed lg:border-slate-200">
-            <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide mb-4">Répartition AUTOS par catégorie</h3>
+        </x-card>
+        <x-card title="Autos par catégorie">
             <div class="flex items-center justify-center" style="height: 260px;">
                 <canvas id="categoryChart"></canvas>
             </div>
-        </div>
-        <div class="p-6 lg:border-l lg:border-dashed lg:border-slate-200">
-            <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide mb-4">Statut des fiches</h3>
+        </x-card>
+        <x-card title="Statut des fiches">
             <div style="height: 260px;">
                 <canvas id="statusChart"></canvas>
             </div>
-        </div>
+        </x-card>
     </div>
 
-    {{-- Map --}}
-    <div class="p-6 mb-8 border-t border-dashed border-slate-200 border-b">
-        <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide mb-4">Carte des collectes</h3>
+    <x-card title="Carte des collectes">
         <div id="dashboardMap" style="height: 420px; z-index: 0;"></div>
         @if(empty($mapData['features']))
-            <p class="text-[12px] text-slate-400 mt-2">Aucune donnée de localisation disponible.</p>
+            <p class="text-[12px] text-slate-500 mt-2">Aucune donnée de localisation disponible.</p>
         @endif
-    </div>
+    </x-card>
 
-    {{-- Recent Vehicles + Top Agents --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-0 border-t border-dashed border-slate-200">
-        {{-- Recent Vehicles --}}
-        <div class="lg:col-span-2">
-            <div class="px-5 py-3.5 border-b border-dashed border-slate-200 flex items-center justify-between">
-                <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide">Véhicules récents</h3>
-                <a href="{{ route('vehicles.index') }}" class="text-[12px] text-slate-500 hover:text-slate-900 underline transition">Voir tout</a>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
+        <div class="lg:col-span-2 min-w-0 space-y-2">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="font-heading text-[15px] font-bold text-slate-900">Véhicules récents</h3>
+                <x-btn size="sm" variant="outline" :href="route('vehicles.index')">Voir tout</x-btn>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+            @if(count($recentVehicles) === 0)
+                <x-empty-state title="Aucun véhicule enregistré" icon="truck" />
+            @else
+                <x-table>
                     <thead>
-                        <tr class="border-b border-slate-200">
-                            <th class="text-left px-5 py-2.5 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Immatriculation</th>
-                            <th class="text-left px-5 py-2.5 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Marque</th>
-                            <th class="text-left px-5 py-2.5 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Modèle</th>
-                            <th class="text-left px-5 py-2.5 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Statut</th>
-                            <th class="text-left px-5 py-2.5 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Agent</th>
-                            <th class="text-left px-5 py-2.5 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Date</th>
+                        <tr>
+                            <th>Immatriculation</th>
+                            <th>Marque</th>
+                            <th>Modèle</th>
+                            <th>Statut</th>
+                            <th>Agent</th>
+                            <th>Date</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-50">
-                        @forelse($recentVehicles as $vehicle)
-                        <tr class="hover:bg-slate-50/50">
-                            <td class="px-5 py-2.5">
-                                <a href="{{ route('vehicles.show', $vehicle) }}" class="text-sm font-medium text-slate-900 underline decoration-slate-300 hover:decoration-slate-900">{{ $vehicle->registration_number }}</a>
-                            </td>
-                            <td class="px-5 py-2.5 text-slate-600 border-l border-slate-100">{{ $vehicle->brand }}</td>
-                            <td class="px-5 py-2.5 text-slate-600 border-l border-slate-100">{{ $vehicle->model }}</td>
-                            <td class="px-5 py-2.5 border-l border-slate-100">
-                                @php
-                                    $statusClass = match($vehicle->form_status) {
-                                        'validated' => 'text-emerald-600',
-                                        'synchronized' => 'text-amber-600',
-                                        'rejected' => 'text-red-600',
-                                        default => 'text-slate-400',
-                                    };
-                                    $statusLabel = match($vehicle->form_status) {
-                                        'validated' => 'Validé',
-                                        'synchronized' => 'Synchronisé',
-                                        'rejected' => 'Rejeté',
-                                        'draft' => 'Brouillon',
-                                        default => $vehicle->form_status,
-                                    };
-                                @endphp
-                                <span class="text-[12px] font-medium {{ $statusClass }}">{{ $statusLabel }}</span>
-                            </td>
-                            <td class="px-5 py-2.5 text-slate-500 border-l border-slate-100">{{ $vehicle->collector->full_name ?? '-' }}</td>
-                            <td class="px-5 py-2.5 text-slate-400 text-[12px] border-l border-slate-100">{{ $vehicle->collected_at ? $vehicle->collected_at->format('d/m/Y') : '-' }}</td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="6" class="px-5 py-8 text-center text-[13px] text-slate-400">Aucun véhicule enregistré.</td>
-                        </tr>
-                        @endforelse
+                    <tbody>
+                        @foreach($recentVehicles as $vehicle)
+                            @php
+                                [$statusLabel, $statusTone] = [
+                                    'validated' => ['Validé', 'brand'],
+                                    'synchronized' => ['Synchronisé', 'info'],
+                                    'rejected' => ['Rejeté', 'danger'],
+                                    'draft' => ['Brouillon', 'draft'],
+                                ][$vehicle->form_status] ?? [$vehicle->form_status, 'neutral'];
+                            @endphp
+                            <tr>
+                                <td><a href="{{ route('vehicles.show', $vehicle) }}" class="font-semibold text-slate-900 underline decoration-slate-300 hover:decoration-slate-900">{{ $vehicle->registration_number ?: 'Sans immatriculation' }}</a></td>
+                                <td>{{ $vehicle->brand }}</td>
+                                <td>{{ $vehicle->model }}</td>
+                                <td><x-badge :tone="$statusTone">{{ $statusLabel }}</x-badge></td>
+                                <td>{{ $vehicle->collector->full_name ?? '—' }}</td>
+                                <td class="whitespace-nowrap">{{ $vehicle->collected_at ? $vehicle->collected_at->format('d/m/Y') : '—' }}</td>
+                            </tr>
+                        @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
+            @endif
         </div>
 
-        {{-- Top Agents --}}
-        <div class="lg:border-l lg:border-dashed lg:border-slate-200">
-            <div class="px-5 py-3.5 border-b border-dashed border-slate-200">
-                <h3 class="text-[13px] font-semibold text-slate-900 uppercase tracking-wide">Top agents</h3>
-            </div>
-            <div class="divide-y divide-slate-50">
-                @forelse($topAgents as $index => $agent)
-                <div class="flex items-center gap-3 px-5 py-3">
-                    <span class="text-[12px] font-bold text-slate-300 w-5 text-right shrink-0">{{ $index + 1 }}</span>
-                    <div class="w-7 h-7 bg-[#2DB56B] flex items-center justify-center shrink-0">
+        <x-card title="Meilleurs agents">
+            @forelse($topAgents as $index => $agent)
+                <div class="flex items-center gap-3 py-2">
+                    <span class="text-[12px] font-bold text-slate-400 w-5 text-right shrink-0">{{ $index + 1 }}</span>
+                    <div class="w-7 h-7 rounded-full bg-[#2DB56B] flex items-center justify-center shrink-0">
                         <span class="text-white text-[10px] font-bold">{{ $agent->initials }}</span>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-[13px] font-medium text-slate-900 truncate">{{ $agent->full_name }}</p>
-                    </div>
+                    <p class="flex-1 min-w-0 text-[13px] font-medium text-slate-900 truncate">{{ $agent->full_name }}</p>
                     <span class="text-[12px] font-semibold text-slate-500">{{ $agent->vehicles_count }}</span>
                 </div>
-                @empty
-                <div class="px-5 py-8 text-center text-[13px] text-slate-400">Aucun agent enregistré.</div>
-                @endforelse
-            </div>
-        </div>
+            @empty
+                <p class="py-6 text-center text-[13px] text-slate-400">Aucun agent enregistré.</p>
+            @endforelse
+        </x-card>
     </div>
+</div>
 @endsection
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-    #dashboardMap { border: 1px solid #e2e8f0; }
-    .leaflet-popup-content-wrapper { border-radius: 0; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+    #dashboardMap { border-radius: 5px; }
+    .leaflet-popup-content-wrapper { border-radius: 5px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
     .leaflet-popup-tip { display: none; }
 </style>
 @endpush

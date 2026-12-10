@@ -1,47 +1,43 @@
 @extends('layouts.app')
-
-@section('title', 'F07 — Délais commande→livraison')
-
+@section('title', 'Délais de livraison')
+@section('header', 'Réception conformité')
 @section('content')
-<div class="container-fluid py-4">
-    <nav aria-label="breadcrumb"><ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('f07.index') }}">F07 Réceptions</a></li>
-        <li class="breadcrumb-item active">Reporting — Délais commande / livraison</li>
-    </ol></nav>
 
-    <h2 class="mb-3">Délais commande → livraison <small class="text-muted">— CDC §États n°3</small></h2>
+<x-page-header title="Délais de livraison" description="Temps écoulé entre l’envoi de la commande et la livraison." :back="route('f07.index')" />
 
-    <form class="row g-2 mb-4" method="get">
-        <div class="col-md-2"><label class="form-label small">Du</label><input type="date" name="from" value="{{ $from }}" class="form-control form-control-sm"></div>
-        <div class="col-md-2"><label class="form-label small">Au</label><input type="date" name="to" value="{{ $to }}" class="form-control form-control-sm"></div>
-        <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary btn-sm">Filtrer</button></div>
-    </form>
+<x-filters :keys="['from','to']">
+    <label class="flex items-center gap-1.5 text-[12px] text-slate-500">Du <input type="date" name="from" value="{{ $from }}"></label>
+    <label class="flex items-center gap-1.5 text-[12px] text-slate-500">Au <input type="date" name="to" value="{{ $to }}"></label>
+</x-filters>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-3"><div class="card"><div class="card-body text-center"><div class="text-muted small">Délai moyen global</div><div class="display-6">{{ $globalAvg ? round($globalAvg) : 0 }} j</div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body text-center"><div class="text-muted small">Minimum</div><div class="display-6">{{ $globalMin ? round($globalMin) : 0 }} j</div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body text-center"><div class="text-muted small">Maximum</div><div class="display-6">{{ $globalMax ? round($globalMax) : 0 }} j</div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body text-center"><div class="text-muted small">Commandes analysées</div><div class="display-6">{{ $rows->count() }}</div></div></div></div>
-    </div>
+<x-stat-grid :cols="4" class="mb-4">
+    <x-kpi label="Délai moyen" :value="($globalAvg ? round($globalAvg) : 0).' j'" icon="clock-01" />
+    <x-kpi label="Minimum" :value="($globalMin ? round($globalMin) : 0).' j'" tone="success" />
+    <x-kpi label="Maximum" :value="($globalMax ? round($globalMax) : 0).' j'" tone="warning" />
+    <x-kpi label="Commandes analysées" :value="$rows->count()" />
+</x-stat-grid>
 
-    <div class="table-responsive">
-        <table class="table table-sm table-striped">
-            <thead class="table-dark"><tr>
-                <th>Commande</th><th>Envoyée le</th><th>1<sup>re</sup> livraison</th><th>Dernière livraison</th><th>Nb livraisons</th><th>Délai moyen</th>
-            </tr></thead>
-            <tbody>
+@if($rows->isEmpty())
+    <x-empty-state title="Aucune livraison à analyser" description="Aucune commande livrée sur la période choisie." icon="clock-01" />
+@else
+    <x-table>
+        <thead>
+            <tr>
+                <th>Commande</th><th>Envoyée le</th><th>1<sup>re</sup> livraison</th><th>Dernière livraison</th><th class="num">Livraisons</th><th class="num">Délai moyen</th>
+            </tr>
+        </thead>
+        <tbody>
             @foreach($rows as $r)
                 <tr>
-                    <td><code>{{ $r->order_number }}</code></td>
+                    <td class="font-mono">{{ $r->order_number }}</td>
                     <td>{{ $r->sent_date ? \Carbon\Carbon::parse($r->sent_date)->format('d/m/Y') : '—' }}</td>
                     <td>{{ \Carbon\Carbon::parse($r->first_delivery)->format('d/m/Y') }}</td>
                     <td>{{ \Carbon\Carbon::parse($r->last_delivery)->format('d/m/Y') }}</td>
-                    <td>{{ $r->deliveries_count }}</td>
-                    <td><strong>{{ round($r->avg_days) }} jours</strong></td>
+                    <td class="num">{{ $r->deliveries_count }}</td>
+                    <td class="num font-semibold">{{ round($r->avg_days) }} jours</td>
                 </tr>
             @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+        </tbody>
+    </x-table>
+@endif
 @endsection

@@ -2,7 +2,20 @@
 {{-- Variables: $rolePermissionsMap, $allPermissionsByDomain, $domainLabels, $futureDomains --}}
 {{-- Optional: $userDirectPermissions (for edit), $selectedRole (for edit) --}}
 
+@php
+    // Libellés français des permissions (la clé technique reste la valeur envoyée).
+    $actionsLibelles = ['view' => 'Consulter', 'create' => 'Créer', 'update' => 'Modifier', 'delete' => 'Supprimer', 'import' => 'Importer', 'export' => 'Exporter', 'manage' => 'Gérer', 'validate' => 'Valider'];
+    $permLibelles = [];
+    foreach ($allPermissionsByDomain as $liste) {
+        foreach ($liste as $perm) {
+            $action = explode('.', $perm, 2)[1] ?? $perm;
+            $permLibelles[$perm] = $actionsLibelles[$action] ?? ucfirst(str_replace(['.', '_'], ' ', $action));
+        }
+    }
+@endphp
+
 <script>
+    window.__permLibelles = {!! json_encode($permLibelles) !!};
     window.__rolePermsMap = {!! json_encode($rolePermissionsMap) !!};
     window.__allPermsByDomain = {!! json_encode($allPermissionsByDomain) !!};
     window.__domainLabels = {!! json_encode($domainLabels) !!};
@@ -10,8 +23,7 @@
     window.__userDirectPerms = {!! json_encode(old('direct_permissions', $userDirectPermissions ?? [])) !!};
 </script>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-5 py-8 border-b border-slate-200"
-    x-data="{
+<div x-data="{
         selectedRole: '{{ old('role', $selectedRole ?? '') }}',
         directPerms: [],
         showExtra: {{ !empty($userDirectPermissions ?? []) ? 'true' : 'false' }},
@@ -55,12 +67,8 @@
     }"
     x-on:role-changed.window="selectedRole = $event.detail.role">
 
-    <div>
-        <p class="text-[13px] font-semibold text-slate-900">Permissions</p>
-        <p class="text-[12px] text-slate-400 mt-1 leading-relaxed">Permissions du role et permissions supplementaires individuelles.</p>
-    </div>
-
-    <div class="lg:col-span-2 space-y-5">
+    <x-card title="Permissions" description="Droits du rôle et droits supplémentaires individuels.">
+    <div class="space-y-4">
 
         {{-- Hidden inputs for direct permissions --}}
         <template x-for="perm in directPerms" :key="'dp_'+perm">
@@ -69,43 +77,43 @@
 
         {{-- No role selected --}}
         <div x-show="!selectedRole" class="text-[12px] text-slate-400 italic py-2">
-            Selectionnez un role pour voir ses permissions.
+            Sélectionnez un rôle pour voir ses permissions.
         </div>
 
         {{-- Role permissions (read-only badges) --}}
         <div x-show="selectedRole">
-            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-2">
-                Permissions du role
-                <span class="normal-case text-slate-300">(<span x-text="rolePerms.length"></span>)</span>
+            <p class="text-micro font-semibold text-slate-500 mb-2">
+                Permissions du rôle
+                <span class="normal-case">(<span x-text="rolePerms.length"></span>)</span>
             </p>
             <div class="flex flex-wrap gap-1.5">
                 <template x-for="perm in rolePerms" :key="perm">
-                    <span class="rounded-full inline-flex items-center bg-green-50 text-green-700 text-[11px] font-medium px-2.5 py-1" x-text="perm"></span>
+                    <span class="rounded-full inline-flex items-center bg-white text-slate-700 text-[11px] font-medium px-2.5 py-1" :title="perm" x-text="(window.__domainLabels[perm.split('.')[0]] || perm.split('.')[0]) + ' : ' + (window.__permLibelles[perm] || perm)"></span>
                 </template>
             </div>
-            <p x-show="rolePerms.length === 0" class="text-[12px] text-slate-400 italic">Aucune permission pour ce role.</p>
+            <p x-show="rolePerms.length === 0" class="text-[12px] text-slate-400 italic">Aucune permission pour ce rôle.</p>
         </div>
 
         {{-- Extra permissions: 2-panel like roles page --}}
         <div x-show="selectedRole">
             <div class="flex items-center justify-between mb-3">
-                <p class="text-[11px] font-medium text-blue-600 uppercase tracking-wide">
-                    Permissions supplementaires
+                <p class="text-micro font-semibold text-slate-500">
+                    Permissions supplémentaires
                     <span x-show="directPerms.length > 0" class="normal-case text-[#2DB56B] font-bold" x-text="'(' + directPerms.length + ')'"></span>
                 </p>
-                <button type="button" x-on:click="showExtra = !showExtra; if(showExtra && !extraDomain) { const keys = Object.keys(extraPerms); if(keys.length) extraDomain = keys[0]; }" class="text-[12px] text-blue-600 hover:text-blue-800 font-medium transition-colors" x-text="showExtra ? 'Masquer' : 'Afficher'"></button>
+                <button type="button" x-on:click="showExtra = !showExtra; if(showExtra && !extraDomain) { const keys = Object.keys(extraPerms); if(keys.length) extraDomain = keys[0]; }" class="rounded-full bg-white border border-slate-300 px-3 h-8 text-[12px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer" x-text="showExtra ? 'Masquer' : 'Afficher'"></button>
             </div>
 
-            <div x-show="showExtra" x-collapse>
-                <div class="flex gap-0" style="min-height: 280px;" x-show="Object.keys(extraPerms).length > 0">
+            <div x-show="showExtra" x-cloak>
+                <div class="flex flex-col sm:flex-row gap-3" x-show="Object.keys(extraPerms).length > 0">
 
                     {{-- Left: modules --}}
-                    <div class="w-48 shrink-0 border-r border-slate-200 bg-slate-50/50 overflow-y-auto">
+                    <div class="sm:w-52 shrink-0 space-y-1 max-h-[320px] overflow-y-auto">
                         <template x-for="[domain, perms] of Object.entries(extraPerms)" :key="'ed_'+domain">
                             <button type="button"
                                 x-on:click="extraDomain = domain"
-                                :class="extraDomain === domain ? 'bg-white text-slate-900 border-l-2 border-l-[#2DB56B]' : 'text-slate-500 hover:text-slate-700 hover:bg-white/50 border-l-2 border-l-transparent'"
-                                class="w-full text-left px-3 py-2 text-[12px] font-medium transition-all flex items-center justify-between">
+                                :class="extraDomain === domain ? 'bg-white text-[#009845] font-semibold' : 'text-slate-600 hover:bg-white'"
+                                class="w-full text-left rounded-md px-3 py-2 text-[12px] flex items-center justify-between gap-2 cursor-pointer">
                                 <span class="flex items-center gap-1.5">
                                     <span x-text="window.__domainLabels[domain] || domain"></span>
                                     <span x-show="window.__futureDomains.includes(domain)" class="text-[8px] text-amber-500 font-semibold uppercase">futur</span>
@@ -118,17 +126,17 @@
                     </div>
 
                     {{-- Right: permissions --}}
-                    <div class="flex-1 p-3 overflow-y-auto">
+                    <div class="flex-1 rounded-md bg-white p-3 max-h-[320px] overflow-y-auto">
                         <div x-show="extraDomain">
                             <p class="text-[12px] font-semibold text-slate-700 mb-3 pb-2 border-b border-slate-100" x-text="window.__domainLabels[extraDomain] || extraDomain"></p>
                             <div class="space-y-0.5">
                                 <template x-for="perm in extraDomainPerms" :key="'ep2_'+perm">
                                     <label class="flex items-center gap-2.5 py-1.5 px-2 hover:bg-slate-50 cursor-pointer transition-colors">
                                         <input type="checkbox"
-                                            class="h-3.5 w-3.5 border-slate-300 text-[#2DB56B] focus:ring-[#2DB56B] focus:ring-offset-0"
+                                            class="h-4 w-4 accent-[#2DB56B]"
                                             :checked="hasDirectPerm(perm)"
                                             x-on:change="toggleDirectPerm(perm)">
-                                        <span class="text-[12px] text-slate-600" x-text="perm"></span>
+                                        <span class="text-[12px] text-slate-600" :title="perm" x-text="window.__permLibelles[perm] || perm"></span>
                                     </label>
                                 </template>
                             </div>
@@ -136,9 +144,10 @@
                     </div>
                 </div>
 
-                <p x-show="Object.keys(extraPerms).length === 0" class="text-[12px] text-slate-400 italic py-2">Ce role possede deja toutes les permissions.</p>
+                <p x-show="Object.keys(extraPerms).length === 0" class="text-[12px] text-slate-400 italic py-2">Ce rôle possède déjà toutes les permissions.</p>
             </div>
         </div>
 
     </div>
+    </x-card>
 </div>

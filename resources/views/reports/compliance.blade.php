@@ -6,23 +6,22 @@
 @section('content')
 @php
     $tabs = [
-        'insurance' => ['label' => 'Assurances expirées', 'count' => $expiredInsurance->count()],
-        'inspection' => ['label' => 'Contrôle technique expiré', 'count' => $expiredInspection->count()],
-        'registration' => ['label' => 'Sans immatriculation', 'count' => $noRegistration->count()],
-        'noinsurance' => ['label' => 'En service sans assurance', 'count' => $noInsurance->count()],
+        'insurance' => ['label' => 'Assurances expirées', 'count' => $expiredInsurance->count(), 'icon' => 'shield-user'],
+        'inspection' => ['label' => 'Contrôle technique expiré', 'count' => $expiredInspection->count(), 'icon' => 'wrench-01'],
+        'registration' => ['label' => 'Sans immatriculation', 'count' => $noRegistration->count(), 'icon' => 'tag-01'],
+        'noinsurance' => ['label' => 'En service sans assurance', 'count' => $noInsurance->count(), 'icon' => 'alert-02'],
     ];
     $totalAnomalies = collect($tabs)->sum('count');
     $firstActive = collect($tabs)->search(fn($t) => $t['count'] > 0);
     if ($firstActive === false) $firstActive = 'insurance';
     $perPage = 15;
 
-    // Structure lookup pour affichage CI - Exploitation (Direction)
-    $structureLookup = \App\Domain\Referential\Models\Structure::where('is_active', true)
-        ->get()
-        ->keyBy('code');
+    // Structures actives pour l'affichage CI - Exploitation (Direction)
+    $structures = \App\Domain\Referential\Models\Structure::where('is_active', true)->orderBy('code')->get();
+    $structureLookup = $structures->keyBy('code');
 @endphp
 
-<div class="space-y-5" x-data="{
+<div class="space-y-4" x-data="{
     activeTab: '{{ $firstActive }}',
     search: '',
     structureFilter: '',
@@ -45,276 +44,194 @@
     goTo(tab, page) { this.pages[tab] = page; }
 }">
 
-    {{-- Header --}}
-    <div class="flex items-center justify-between">
-        <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Conformité réglementaire</p>
-        <a href="{{ route('reports.compliance.export') }}" class="inline-flex items-center gap-2 rounded-full bg-white text-slate-900 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-            Exporter Excel
-        </a>
-    </div>
+    <x-page-header title="Conformité réglementaire" description="Anomalies détectées sur le parc. Cliquez sur un indicateur pour afficher le détail.">
+        <x-slot name="actions">
+            <x-btn variant="outline" icon="download-02" :href="route('reports.compliance.export')">Exporter Excel</x-btn>
+        </x-slot>
+    </x-page-header>
 
-    {{-- Summary cards (cliquables = tabs) --}}
-    <div class="grid grid-cols-2 gap-0 lg:grid-cols-4">
+    {{-- Indicateurs cliquables (onglets) --}}
+    <x-stat-grid :cols="4">
         @foreach($tabs as $key => $tab)
-        <button
-            type="button"
-            x-on:click="activeTab = '{{ $key }}'; pages['{{ $key }}'] = 1"
-            :style="activeTab === '{{ $key }}'
-                ? 'background-color: #e6f7ed; border-bottom: 3px solid #2DB56B;'
-                : 'border-bottom: 3px solid transparent;'"
-            class="p-5 text-left transition-all cursor-pointer hover:bg-slate-50/50 {{ !$loop->first ? 'border-l border-dashed border-slate-200' : '' }}"
-        >
-            <p
-                class="text-3xl font-bold"
-                :class="activeTab === '{{ $key }}'
-                    ? 'text-[#2DB56B]'
-                    : '{{ $tab['count'] > 0 ? 'text-red-600' : 'text-slate-900' }}'"
-            >{{ $tab['count'] }}</p>
-            <p
-                class="mt-1 text-[11px] font-medium uppercase tracking-wide"
-                :class="activeTab === '{{ $key }}' ? 'text-[#2DB56B]' : 'text-slate-400'"
-            >{{ $tab['label'] }}</p>
-            <p
-                class="mt-1.5 text-[10px] font-medium transition-all"
-                :class="activeTab === '{{ $key }}'
-                    ? 'text-[#2DB56B]'
-                    : 'text-slate-400'"
-            >
-                <span x-show="activeTab === '{{ $key }}'" class="flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3"/></svg>
-                    Détail ci-dessous
-                </span>
-                <span x-show="activeTab !== '{{ $key }}'" class="flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.042 21.672L13.684 16.6m0 0l-2.51 2.225.569-9.47 5.227 7.917-3.286-.672zM12 2.25V4.5m5.834.166l-1.591 1.591M20.25 10.5H18M7.757 14.743l-1.59 1.59M6 10.5H3.75m4.007-4.243l-1.59-1.59"/></svg>
-                    Cliquez pour voir
-                </span>
-            </p>
-        </button>
+            <x-kpi :label="$tab['label']" :value="$tab['count']" :icon="$tab['icon']" :tone="$tab['count'] > 0 ? 'danger' : 'default'"
+                   role="button" tabindex="0"
+                   x-on:click="activeTab = '{{ $key }}'; pages['{{ $key }}'] = 1"
+                   x-on:keydown.enter="activeTab = '{{ $key }}'; pages['{{ $key }}'] = 1"
+                   x-bind:class="activeTab === '{{ $key }}' ? 'ring-2 ring-[#2DB56B]' : ''"
+                   x-bind:aria-pressed="activeTab === '{{ $key }}'"
+                   class="prima-card-link cursor-pointer" />
         @endforeach
-    </div>
+    </x-stat-grid>
 
-    {{-- Barre de recherche + filtre structure --}}
-    <div class="border-t border-dashed border-slate-200 pt-4 pb-2">
-        <div class="flex flex-wrap items-center gap-3">
-            <div class="relative flex-1 min-w-[250px]">
-                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                    <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-                </div>
-                <input
-                    type="text"
-                    x-model="search"
-                    placeholder="Rechercher par immatriculation, marque..."
-                    class="filter-input block w-full"
-                    style="padding-left: 2.75rem;"
-                >
-                <button
-                    x-show="search.length > 0"
-                    x-on:click="search = ''"
-                    class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
-                >
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="w-64">
-                <select x-model="structureFilter" class="filter-input block w-full">
-                    <option value="">Toutes les structures</option>
-                    @foreach(\App\Domain\Referential\Models\Structure::where('is_active', true)->orderBy('code')->get() as $struct)
-                        <option value="{{ $struct->code }}">{{ $struct->code }} - {{ $struct->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <button
-                x-show="search.length > 0 || structureFilter"
-                x-on:click="search = ''; structureFilter = ''"
-                class="text-[12px] text-slate-500 hover:text-slate-900 underline transition-colors"
-            >Réinitialiser</button>
+    {{-- Recherche et filtre structure (instantanés, sans rechargement) --}}
+    <div class="prima-filters flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 min-w-[220px]">
+            <x-icon name="search-01" size="sm" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <input type="search" x-model="search" placeholder="Rechercher par immatriculation, marque…" aria-label="Rechercher" class="filter-input !pl-9">
         </div>
+        <select x-model="structureFilter" aria-label="Structure">
+            <option value="">Structure : toutes</option>
+            @foreach($structures as $struct)
+                <option value="{{ $struct->code }}">{{ $struct->code }} - {{ $struct->name }}</option>
+            @endforeach
+        </select>
+        <x-btn size="sm" variant="ghost" icon="cancel-01" x-show="search.length > 0 || structureFilter" x-cloak x-on:click="search = ''; structureFilter = ''">Réinitialiser</x-btn>
     </div>
 
-    {{-- Tab: Assurances expirées --}}
+    {{-- Assurances expirées --}}
     <div x-show="activeTab === 'insurance'" x-cloak>
         @if($expiredInsurance->count())
-        <div class="overflow-x-auto">
-            <table class="w-full">
+            <x-table>
                 <thead>
-                    <tr class="border-b border-slate-200">
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Immatriculation</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Marque / Modèle</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Compagnie</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">N° Police</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Date fin</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Expiré depuis</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Structure</th>
+                    <tr>
+                        <th>Immatriculation</th>
+                        <th>Marque / Modèle</th>
+                        <th>Compagnie</th>
+                        <th>N° de police</th>
+                        <th>Date de fin</th>
+                        <th>Expiré depuis</th>
+                        <th>Structure</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody>
                     @foreach($expiredInsurance as $i => $v)
                     @php $struct = $structureLookup[$v->structure_ci] ?? null; @endphp
-                    <tr x-show="showRow('insurance', {{ $i }}, $el)" data-search="{{ $v->registration_number }} {{ $v->brand }} {{ $v->model }} {{ $v->structure_ci }} {{ $struct?->name }}" data-structure="{{ $v->structure_ci }}" class="hover:bg-slate-50/50 transition-colors">
-                        <td class="px-5 py-3.5 text-[13px] font-medium text-slate-900">
-                            <a href="{{ route('vehicles.show', $v) }}" class="underline">{{ $v->registration_number ?: $v->temporary_registration ?: '-' }}</a>
-                        </td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->brand }} {{ $v->model }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->insurance_company ?? '-' }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->policy_number ?? '-' }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-red-600 font-medium border-l border-slate-100">{{ $v->insurance_end_date?->format('d/m/Y') }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->insurance_end_date?->diffForHumans() }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-700 border-l border-slate-100">
-                            <div class="font-medium">{{ $v->structure_ci ?? '-' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
+                    <tr x-show="showRow('insurance', {{ $i }}, $el)" data-search="{{ $v->registration_number }} {{ $v->brand }} {{ $v->model }} {{ $v->structure_ci }} {{ $struct?->name }}" data-structure="{{ $v->structure_ci }}">
+                        <td class="font-semibold"><a href="{{ route('vehicles.show', $v) }}" class="underline">{{ $v->registration_number ?: $v->temporary_registration ?: '—' }}</a></td>
+                        <td>{{ $v->brand }} {{ $v->model }}</td>
+                        <td>{{ $v->insurance_company ?? '—' }}</td>
+                        <td>{{ $v->policy_number ?? '—' }}</td>
+                        <td><x-badge tone="danger">{{ $v->insurance_end_date?->format('d/m/Y') }}</x-badge></td>
+                        <td>{{ $v->insurance_end_date?->diffForHumans() }}</td>
+                        <td>
+                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
                             @if($struct && $struct->direction)<div class="text-[11px] text-slate-400">({{ $struct->direction }})</div>@endif
                         </td>
                     </tr>
                     @endforeach
                 </tbody>
-            </table>
-        </div>
-        @if($expiredInsurance->count() > $perPage)
-        @include('reports._compliance_pager', ['tabKey' => 'insurance', 'total' => $expiredInsurance->count()])
-        @endif
+                @if($expiredInsurance->count() > $perPage)
+                    <x-slot name="footer">@include('reports._compliance_pager', ['tabKey' => 'insurance', 'total' => $expiredInsurance->count()])</x-slot>
+                @endif
+            </x-table>
         @else
-        <div class="px-5 py-16 text-center">
-            <p class="text-[13px] text-slate-400">Aucune assurance expirée</p>
-            <p class="text-[11px] text-slate-300 mt-1">Tous les véhicules sont couverts</p>
-        </div>
+            <x-empty-state title="Aucune assurance expirée" description="Tous les véhicules sont couverts." icon="checkmark-circle-02" />
         @endif
     </div>
 
-    {{-- Tab: Contrôle technique expiré --}}
+    {{-- Contrôle technique expiré --}}
     <div x-show="activeTab === 'inspection'" x-cloak>
         @if($expiredInspection->count())
-        <div class="overflow-x-auto">
-            <table class="w-full">
+            <x-table>
                 <thead>
-                    <tr class="border-b border-slate-200">
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Immatriculation</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Marque / Modèle</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Date contrôle</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Expiré depuis</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Structure</th>
+                    <tr>
+                        <th>Immatriculation</th>
+                        <th>Marque / Modèle</th>
+                        <th>Date du contrôle</th>
+                        <th>Expiré depuis</th>
+                        <th>Structure</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody>
                     @foreach($expiredInspection as $i => $v)
                     @php $struct = $structureLookup[$v->structure_ci] ?? null; @endphp
-                    <tr x-show="showRow('inspection', {{ $i }}, $el)" data-search="{{ $v->registration_number }} {{ $v->brand }} {{ $v->model }} {{ $v->structure_ci }} {{ $struct?->name }}" data-structure="{{ $v->structure_ci }}" class="hover:bg-slate-50/50 transition-colors">
-                        <td class="px-5 py-3.5 text-[13px] font-medium text-slate-900">
-                            <a href="{{ route('vehicles.show', $v) }}" class="underline">{{ $v->registration_number ?: $v->temporary_registration ?: '-' }}</a>
-                        </td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->brand }} {{ $v->model }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-red-600 font-medium border-l border-slate-100">{{ $v->technical_inspection_date?->format('d/m/Y') }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->technical_inspection_date?->diffForHumans() }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-700 border-l border-slate-100">
-                            <div class="font-medium">{{ $v->structure_ci ?? '-' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
+                    <tr x-show="showRow('inspection', {{ $i }}, $el)" data-search="{{ $v->registration_number }} {{ $v->brand }} {{ $v->model }} {{ $v->structure_ci }} {{ $struct?->name }}" data-structure="{{ $v->structure_ci }}">
+                        <td class="font-semibold"><a href="{{ route('vehicles.show', $v) }}" class="underline">{{ $v->registration_number ?: $v->temporary_registration ?: '—' }}</a></td>
+                        <td>{{ $v->brand }} {{ $v->model }}</td>
+                        <td><x-badge tone="danger">{{ $v->technical_inspection_date?->format('d/m/Y') }}</x-badge></td>
+                        <td>{{ $v->technical_inspection_date?->diffForHumans() }}</td>
+                        <td>
+                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
                             @if($struct && $struct->direction)<div class="text-[11px] text-slate-400">({{ $struct->direction }})</div>@endif
                         </td>
                     </tr>
                     @endforeach
                 </tbody>
-            </table>
-        </div>
-        @if($expiredInspection->count() > $perPage)
-        @include('reports._compliance_pager', ['tabKey' => 'inspection', 'total' => $expiredInspection->count()])
-        @endif
+                @if($expiredInspection->count() > $perPage)
+                    <x-slot name="footer">@include('reports._compliance_pager', ['tabKey' => 'inspection', 'total' => $expiredInspection->count()])</x-slot>
+                @endif
+            </x-table>
         @else
-        <div class="px-5 py-16 text-center">
-            <p class="text-[13px] text-slate-400">Tous les contrôles techniques sont à jour</p>
-        </div>
+            <x-empty-state title="Tous les contrôles techniques sont à jour" icon="checkmark-circle-02" />
         @endif
     </div>
 
-    {{-- Tab: Sans immatriculation --}}
+    {{-- Sans immatriculation --}}
     <div x-show="activeTab === 'registration'" x-cloak>
         @if($noRegistration->count())
-        <div class="overflow-x-auto">
-            <table class="w-full">
+            <x-table>
                 <thead>
-                    <tr class="border-b border-slate-200">
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Immat. provisoire</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Marque / Modèle</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Type</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Structure</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Statut</th>
+                    <tr>
+                        <th>Immat. provisoire</th>
+                        <th>Marque / Modèle</th>
+                        <th>Type</th>
+                        <th>Structure</th>
+                        <th>Statut véhicule</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody>
                     @foreach($noRegistration as $i => $v)
                     @php $struct = $structureLookup[$v->structure_ci] ?? null; @endphp
-                    <tr x-show="showRow('registration', {{ $i }}, $el)" data-search="{{ $v->temporary_registration }} {{ $v->chassis_number }} {{ $v->brand }} {{ $v->model }} {{ $v->structure_ci }} {{ $struct?->name }}" data-structure="{{ $v->structure_ci }}" class="hover:bg-slate-50/50 transition-colors">
-                        <td class="px-5 py-3.5 text-[13px] font-medium text-slate-900">
-                            <a href="{{ route('vehicles.show', $v) }}" class="underline">{{ $v->temporary_registration ?: $v->chassis_number ?: '-' }}</a>
-                        </td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->brand }} {{ $v->model }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->vehicle_type }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-700 border-l border-slate-100">
-                            <div class="font-medium">{{ $v->structure_ci ?? '-' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
+                    <tr x-show="showRow('registration', {{ $i }}, $el)" data-search="{{ $v->temporary_registration }} {{ $v->chassis_number }} {{ $v->brand }} {{ $v->model }} {{ $v->structure_ci }} {{ $struct?->name }}" data-structure="{{ $v->structure_ci }}">
+                        <td class="font-semibold"><a href="{{ route('vehicles.show', $v) }}" class="underline">{{ $v->temporary_registration ?: $v->chassis_number ?: '—' }}</a></td>
+                        <td>{{ $v->brand }} {{ $v->model }}</td>
+                        <td>{{ $v->vehicle_type }}</td>
+                        <td>
+                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
                             @if($struct && $struct->direction)<div class="text-[11px] text-slate-400">({{ $struct->direction }})</div>@endif
                         </td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->status }}</td>
+                        <td>@if($v->status)<x-badge>{{ ['En reparation' => 'En réparation', 'Annule' => 'Annulé'][$v->status] ?? $v->status }}</x-badge>@endif</td>
                     </tr>
                     @endforeach
                 </tbody>
-            </table>
-        </div>
-        @if($noRegistration->count() > $perPage)
-        @include('reports._compliance_pager', ['tabKey' => 'registration', 'total' => $noRegistration->count()])
-        @endif
+                @if($noRegistration->count() > $perPage)
+                    <x-slot name="footer">@include('reports._compliance_pager', ['tabKey' => 'registration', 'total' => $noRegistration->count()])</x-slot>
+                @endif
+            </x-table>
         @else
-        <div class="px-5 py-16 text-center">
-            <p class="text-[13px] text-slate-400">Tous les véhicules ont une immatriculation définitive</p>
-        </div>
+            <x-empty-state title="Tous les véhicules ont une immatriculation définitive" icon="checkmark-circle-02" />
         @endif
     </div>
 
-    {{-- Tab: En service sans assurance --}}
+    {{-- En service sans assurance --}}
     <div x-show="activeTab === 'noinsurance'" x-cloak>
         @if($noInsurance->count())
-        <div class="overflow-x-auto">
-            <table class="w-full">
+            <x-table>
                 <thead>
-                    <tr class="border-b border-slate-200">
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Immatriculation</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Marque / Modèle</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Type</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Statut véhicule</th>
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Structure</th>
+                    <tr>
+                        <th>Immatriculation</th>
+                        <th>Marque / Modèle</th>
+                        <th>Type</th>
+                        <th>Statut véhicule</th>
+                        <th>Structure</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody>
                     @foreach($noInsurance as $i => $v)
                     @php $struct = $structureLookup[$v->structure_ci] ?? null; @endphp
-                    <tr x-show="showRow('noinsurance', {{ $i }}, $el)" data-search="{{ $v->registration_number }} {{ $v->brand }} {{ $v->model }} {{ $v->structure_ci }} {{ $struct?->name }}" data-structure="{{ $v->structure_ci }}" class="hover:bg-slate-50/50 transition-colors">
-                        <td class="px-5 py-3.5 text-[13px] font-medium text-slate-900">
-                            <a href="{{ route('vehicles.show', $v) }}" class="underline">{{ $v->registration_number ?: $v->temporary_registration ?: '-' }}</a>
-                        </td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->brand }} {{ $v->model }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->vehicle_type }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">{{ $v->status }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-700 border-l border-slate-100">
-                            <div class="font-medium">{{ $v->structure_ci ?? '-' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
+                    <tr x-show="showRow('noinsurance', {{ $i }}, $el)" data-search="{{ $v->registration_number }} {{ $v->brand }} {{ $v->model }} {{ $v->structure_ci }} {{ $struct?->name }}" data-structure="{{ $v->structure_ci }}">
+                        <td class="font-semibold"><a href="{{ route('vehicles.show', $v) }}" class="underline">{{ $v->registration_number ?: $v->temporary_registration ?: '—' }}</a></td>
+                        <td>{{ $v->brand }} {{ $v->model }}</td>
+                        <td>{{ $v->vehicle_type }}</td>
+                        <td>@if($v->status)<x-badge>{{ ['En reparation' => 'En réparation', 'Annule' => 'Annulé'][$v->status] ?? $v->status }}</x-badge>@endif</td>
+                        <td>
+                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
                             @if($struct && $struct->direction)<div class="text-[11px] text-slate-400">({{ $struct->direction }})</div>@endif
                         </td>
                     </tr>
                     @endforeach
                 </tbody>
-            </table>
-        </div>
-        @if($noInsurance->count() > $perPage)
-        @include('reports._compliance_pager', ['tabKey' => 'noinsurance', 'total' => $noInsurance->count()])
-        @endif
+                @if($noInsurance->count() > $perPage)
+                    <x-slot name="footer">@include('reports._compliance_pager', ['tabKey' => 'noinsurance', 'total' => $noInsurance->count()])</x-slot>
+                @endif
+            </x-table>
         @else
-        <div class="px-5 py-16 text-center">
-            <p class="text-[13px] text-slate-400">Tous les véhicules en service sont assurés</p>
-        </div>
+            <x-empty-state title="Tous les véhicules en service sont assurés" icon="checkmark-circle-02" />
         @endif
     </div>
 
-    {{-- All clear --}}
     @if($totalAnomalies == 0)
-    <div class="px-5 py-16 text-center border-t border-dashed border-slate-200">
-        <p class="text-[13px] text-slate-400">Aucune anomalie de conformité détectée</p>
-        <p class="text-[11px] text-slate-300 mt-1">Tous les véhicules validés sont conformes</p>
-    </div>
+        <x-alert type="success" title="Aucune anomalie de conformité détectée">Tous les véhicules validés sont conformes.</x-alert>
     @endif
 </div>
 @endsection

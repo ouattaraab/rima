@@ -4,74 +4,63 @@
 @section('header', 'Grille des modèles autorisés')
 
 @section('content')
-<div>
-    <x-page-header title="Grille des modèles"
-                   :description="$activeGrid
-                       ? 'Version active : ' . $activeGrid->version . ' · ' . $grids->total() . ' version(s) au total'
-                       : $grids->total() . ' version(s) de grille'">
-        <x-slot name="actions">
-            @can('grid.manage')
-                <x-btn icon="plus-sign" :href="route('f41.create')">Nouvelle version de grille</x-btn>
-            @endcan
-        </x-slot>
-    </x-page-header>
+<x-page-header title="Grille des modèles"
+               :description="$activeGrid
+                   ? 'Version en vigueur : ' . $activeGrid->version . ' · ' . $grids->total() . ' version(s) au total'
+                   : $grids->total() . ' version(s) de grille, aucune en vigueur'">
+    @can('grid.manage')
+    <x-slot name="actions">
+        <x-btn icon="plus-sign" :href="route('f41.create')">Nouvelle version de grille</x-btn>
+    </x-slot>
+    @endcan
+</x-page-header>
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50/50">
-                <tr>
-                    <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide">Version</th>
-                    <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Statut</th>
-                    <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Date d'effet</th>
-                    <th class="px-5 py-2.5 text-right text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Nb modèles</th>
-                    <th class="px-5 py-2.5 text-left text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Validée par</th>
-                    <th class="px-5 py-2.5 text-right text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @forelse($grids as $g)
-                <tr class="hover:bg-slate-50/50 transition-colors">
-                    <td class="whitespace-nowrap px-5 py-3 font-mono text-[13px] font-semibold text-slate-900">{{ $g->version }}</td>
-                    <td class="whitespace-nowrap px-5 py-3 border-l border-slate-100">
-                        @if($g->status === 'validated')
-                            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-emerald-600">
-                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Validée
-                            </span>
-                        @elseif($g->status === 'revision')
-                            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-amber-600">
-                                <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span> En révision
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-400">
-                                <span class="w-1.5 h-1.5 bg-slate-300 rounded-full"></span> Archivée
-                            </span>
-                        @endif
-                    </td>
-                    <td class="whitespace-nowrap px-5 py-3 text-[13px] text-slate-500 border-l border-slate-100">{{ optional($g->effective_from)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="whitespace-nowrap px-5 py-3 text-right text-[13px] font-semibold text-slate-900 border-l border-slate-100">{{ $g->models_count }}</td>
-                    <td class="whitespace-nowrap px-5 py-3 text-[13px] text-slate-500 border-l border-slate-100">{{ optional($g->validator)->name ?? '—' }}</td>
-                    <td class="whitespace-nowrap px-5 py-3 text-right border-l border-slate-100">
-                        <a href="{{ route('f41.show', $g) }}" class="text-[12px] text-slate-500 hover:text-[#2DB56B] underline mr-3">Voir</a>
-                        <a href="{{ route('f41.export.csv', $g) }}" class="text-[12px] text-slate-500 hover:text-slate-900 underline">CSV</a>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="6" class="p-0">
-                        <x-empty-state title="Aucune grille"
-                                       description="Créez une première version de grille pour commencer."
-                                       icon="dashboard-speed-01" />
-                    </td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+@include('f41.partials.nav')
 
-    @if($grids->hasPages())
-    <div class="border-t border-slate-200 px-5 py-3">
-        {{ $grids->links() }}
-    </div>
-    @endif
-</div>
+@php
+    $statuts = [
+        'validated' => ['Validée', 'brand'],
+        'submitted' => ['Soumise à validation', 'info'],
+        'revision'  => ['En révision', 'warning'],
+        'archived'  => ['Archivée', 'neutral'],
+    ];
+@endphp
+
+@if($grids->isEmpty())
+    <x-empty-state title="Aucune grille" description="Créez une première version de grille pour commencer." icon="dashboard-speed-01"
+        :actionLabel="auth()->user()->can('grid.manage') ? 'Créer la première' : null"
+        :actionHref="auth()->user()->can('grid.manage') ? route('f41.create') : null" />
+@else
+    <x-table>
+        <thead>
+            <tr>
+                <th>Version</th>
+                <th>Statut</th>
+                <th>Date d'effet</th>
+                <th class="num">Modèles</th>
+                <th>Validée par</th>
+                <th class="actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($grids as $g)
+                @php [$libelle, $ton] = $statuts[$g->status] ?? [ucfirst($g->status), 'neutral']; @endphp
+                <tr>
+                    <td class="font-mono font-semibold whitespace-nowrap">{{ $g->version }}</td>
+                    <td><x-badge :tone="$ton">{{ $libelle }}</x-badge></td>
+                    <td class="whitespace-nowrap">{{ optional($g->effective_from)->format('d/m/Y') ?? '—' }}</td>
+                    <td class="num">{{ $g->models_count }}</td>
+                    <td>{{ optional($g->validator)->name ?? '—' }}</td>
+                    <td class="actions">
+                        <x-btn size="sm" variant="ghost" icon="download-02" :href="route('f41.export.csv', $g)">CSV</x-btn>
+                        <x-btn size="sm" variant="outline" icon="view" :href="route('f41.show', $g)">Ouvrir</x-btn>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+        @if($grids->hasPages())
+            <x-slot name="footer">{{ $grids->links() }}</x-slot>
+        @endif
+    </x-table>
+@endif
 @endsection

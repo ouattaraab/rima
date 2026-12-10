@@ -76,14 +76,13 @@ class GridReportController extends Controller
      */
     public function inactiveStillInFleet(): View
     {
-        // On passe par la table vehicles filtree par code.
+        // La table vehicles n'a pas (encore) de colonne model_code : aucun lien fiable
+        // avec la grille, donc pas de décompte plutôt qu'un chiffre inventé.
         $rows = DB::table('grid_models as gm')
-            ->leftJoin('vehicles as v', 'v.model_code', '=', 'gm.code')
             ->where('gm.status', 'inactive')
             ->select('gm.code', 'gm.brand', 'gm.model', 'gm.version', 'gm.inactivated_at', 'gm.inactivation_motif',
-                DB::raw('COUNT(v.id) as vehicle_count'))
-            ->groupBy('gm.code', 'gm.brand', 'gm.model', 'gm.version', 'gm.inactivated_at', 'gm.inactivation_motif')
-            ->orderByDesc('vehicle_count')
+                DB::raw('NULL as vehicle_count'))
+            ->orderByDesc('gm.inactivated_at')
             ->get();
 
         return view('f41.reports.inactive_in_fleet', compact('rows'));
@@ -103,7 +102,7 @@ class GridReportController extends Controller
             ->where('gm.status', 'inactive')
             ->whereNull('ol.id')
             ->select('so.id as offer_id', 'so.model_code', 'gm.brand', 'gm.model', 'gm.version',
-                'gm.inactivated_at', 'so.price_ht', 'so.sourcing_id', 's.sourcing_number')
+                'gm.inactivated_at', 'so.price_ht', 'so.sourcing_id')
             ->orderByDesc('so.updated_at')
             ->get();
 

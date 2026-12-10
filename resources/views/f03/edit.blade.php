@@ -10,28 +10,23 @@
 @endphp
 
 @section('content')
-<x-page-header title="Modifier la demande {{ $request->request_number }}" :back="route('f03.show', $request)" />
+<x-page-header :title="'Modifier la demande ' . $request->request_number" :back="route('f03.show', $request)" />
 
-<div class="mx-auto max-w-4xl">
+<div class="max-w-5xl space-y-4">
     @if ($errors->any())
-        <div class="mb-4">
-            <x-alert type="danger" title="Validation impossible">
-                <ul class="list-disc list-inside space-y-0.5">
-                    @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach
-                </ul>
-            </x-alert>
-        </div>
+        <x-alert type="danger" title="Validation impossible">
+            <ul class="list-disc list-inside">
+                @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach
+            </ul>
+        </x-alert>
     @endif
 
-    <form method="POST" action="{{ route('f03.update', $request) }}" enctype="multipart/form-data" class="space-y-0">
+    <form method="POST" action="{{ route('f03.update', $request) }}" enctype="multipart/form-data" class="space-y-4">
         @csrf
         @method('PUT')
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-5 py-8 border-b border-slate-200">
-            <div>
-                <p class="text-[13px] font-semibold text-slate-900">Type & motivation</p>
-            </div>
-            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <x-card title="Type et motif">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <x-select name="need_type" label="Nature du besoin">
                     @foreach (OutOfBudgetRequest::NATURES as $key => $label)
                         <option value="{{ $key }}" @selected(old('need_type', $request->need_type) === $key)>{{ $label }}</option>
@@ -42,49 +37,42 @@
                         <option value="{{ $key }}" @selected(old('motif', $request->motif) === $key)>{{ $label }}</option>
                     @endforeach
                 </x-select>
-                <x-textarea name="detailed_justification" label="Justification détaillée" rows="4" :value="old('detailed_justification', $request->detailed_justification)" class="sm:col-span-2" />
+                <x-textarea name="detailed_justification" label="Justification détaillée" rows="3" :value="old('detailed_justification', $request->detailed_justification)" class="md:col-span-2" />
             </div>
-        </div>
+        </x-card>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-5 py-8 border-b border-slate-200">
-            <div>
-                <p class="text-[13px] font-semibold text-slate-900">Volume & délai</p>
-            </div>
-            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <x-card title="Volume et délai">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 <x-input name="requesting_direction" label="Direction" :value="old('requesting_direction', $request->requesting_direction)" maxlength="50" />
-                <x-input name="quantity" label="Quantité" type="number" :value="old('quantity', $request->quantity)" min="1" />
+                <x-input name="category_code" label="Catégorie" :value="old('category_code', $request->category_code)" maxlength="50" />
+                <x-input name="quantity" label="Quantité" type="number" :value="old('quantity', $request->quantity)" min="1" max="1" />
                 <x-input name="unit_estimate" label="Budget unitaire (FCFA)" type="number" :value="old('unit_estimate', $request->unit_estimate)" min="0.01" step="0.01" />
                 <x-input name="desired_delivery_date" label="Date souhaitée" type="date" :value="old('desired_delivery_date', $request->desired_delivery_date?->format('Y-m-d'))" />
-                <x-input name="category_code" label="Catégorie" :value="old('category_code', $request->category_code)" maxlength="50" />
             </div>
-        </div>
+        </x-card>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-5 py-8 border-b border-slate-200">
-            <div>
-                <p class="text-[13px] font-semibold text-slate-900">Nouvelles pièces</p>
-                <p class="text-[12px] text-slate-400 mt-1 leading-relaxed">Ajouter d'autres pièces jointes à la demande.</p>
-            </div>
-            <div class="lg:col-span-2">
-                <div x-data="{ items: [] }">
-                    <template x-for="(item, idx) in items" :key="idx">
-                        <div class="flex gap-2 mb-2">
-                            <select :name="'new_attachments['+idx+'][type]'" class="filter-input text-[13px]">
+        <x-card title="Nouvelles pièces" description="Ajouter d’autres pièces jointes à la demande.">
+            <div x-data="{ items: [] }" class="space-y-2">
+                <template x-for="(item, idx) in items" :key="idx">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div class="sm:w-80">
+                            <select :name="'new_attachments['+idx+'][type]'" aria-label="Type de pièce">
                                 @foreach ($attachmentLabels as $key => $label)
                                     <option value="{{ $key }}">{{ $label }}</option>
                                 @endforeach
                             </select>
-                            <input type="file" :name="'new_attachments['+idx+'][file]'"
-                                   class="flex-1 text-[13px] text-slate-900 file:mr-3 file:py-2 file:px-4 file:border-0 file:text-[12px] file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer file:rounded-full">
-                            <button type="button" @click="items.splice(idx, 1)" class="text-rose-500 hover:text-rose-700 text-lg">×</button>
                         </div>
-                    </template>
-                    <button type="button" @click="items.push({})" class="text-[12px] text-[#2DB56B] hover:text-[#009845] underline mt-2">+ Ajouter une pièce</button>
-                </div>
+                        <input type="file" :name="'new_attachments['+idx+'][file]'" aria-label="Fichier"
+                               class="flex-1 min-w-0 text-[13px] text-slate-900 file:mr-3 file:py-1.5 file:px-4 file:border-0 file:text-[12px] file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer file:rounded-full">
+                        <x-btn size="sm" variant="ghost" icon="cancel-01" @click="items.splice(idx, 1)">Retirer</x-btn>
+                    </div>
+                </template>
+                <x-btn size="sm" variant="secondary" icon="plus-sign" @click="items.push({})">Ajouter une pièce</x-btn>
             </div>
-        </div>
+        </x-card>
 
-        <div class="flex items-center justify-end gap-3 pt-6">
-            <x-btn variant="secondary" :href="route('f03.show', $request)">Annuler</x-btn>
+        <div class="flex justify-end gap-2">
+            <x-btn variant="outline" :href="route('f03.show', $request)">Annuler</x-btn>
             <x-btn type="submit" icon="tick-02">Enregistrer</x-btn>
         </div>
     </form>

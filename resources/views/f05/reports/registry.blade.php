@@ -4,74 +4,72 @@
 @section('header', 'Lettres de commande')
 
 @section('content')
-<x-page-header
-    title="Registre des lettres de commande"
-    description="CDC F05 §États et reporting — numéro, version, concessionnaire, montant, dates."
-    back="{{ route('f05.index') }}">
+<x-page-header title="Registre des lettres de commande" description="Numéros, versions, montants et dates." :back="route('f05.index')">
     <x-slot name="actions">
-        <x-btn variant="secondary" icon="download-02" href="{{ route('f05.reports.registry.export', request()->query()) }}">Export CSV</x-btn>
+        <x-btn variant="secondary" icon="download-02" :href="route('f05.reports.registry.export', request()->query())">Export CSV</x-btn>
     </x-slot>
 </x-page-header>
 
-<form method="GET" class="mb-5 flex items-end gap-3">
-    <div>
-        <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Statut</label>
-        <select name="status" class="px-3 py-2 border border-slate-200 text-[13px] bg-white">
-            <option value="">Tous</option>
-            @foreach (\App\Domain\Incorporation\Models\Order::STATUSES as $s)
-                <option value="{{ $s }}" @selected(request('status') === $s)>{{ $s }}</option>
-            @endforeach
-        </select>
-    </div>
-    <x-btn type="submit" variant="secondary">Filtrer</x-btn>
-</form>
+@php
+    $statuts = [
+        'draft' => ['Brouillon', 'draft'],
+        'pending_dcgfl_signature' => ['Signature DCGFL attendue', 'warning'],
+        'sent' => ['Envoyée', 'info'],
+        'ack_received' => ['Accusé reçu', 'brand'],
+        'delivered' => ['Livrée', 'success'],
+        'cancelled' => ['Annulée', 'danger'],
+    ];
+@endphp
 
-<div class="overflow-x-auto">
-    <table class="min-w-full divide-y divide-slate-200 text-[13px]">
-        <thead class="bg-slate-50/50 text-[11px] text-slate-500 uppercase tracking-wide">
+<x-filters :keys="['status']">
+    <select name="status" aria-label="Statut">
+        <option value="">Statut : tous</option>
+        @foreach (\App\Domain\Incorporation\Models\Order::STATUSES as $s)
+            <option value="{{ $s }}" @selected(request('status') === $s)>{{ $statuts[$s][0] ?? $s }}</option>
+        @endforeach
+    </select>
+</x-filters>
+
+@if ($orders->isEmpty())
+    <x-empty-state title="Aucune commande"
+        :description="request()->filled('status') ? 'Aucune commande ne correspond à ce statut.' : 'Aucune lettre de commande n\'a été générée.'"
+        icon="file-01" />
+@else
+    <x-table>
+        <thead>
             <tr>
-                <th class="px-4 py-2 text-left">Numéro</th>
-                <th class="px-4 py-2 text-left">Version</th>
-                <th class="px-4 py-2 text-left">Statut</th>
-                <th class="px-4 py-2 text-left">Financement</th>
-                <th class="px-4 py-2 text-right">Lignes</th>
-                <th class="px-4 py-2 text-right">Montant HT FCFA</th>
-                <th class="px-4 py-2 text-left">Envoi</th>
-                <th class="px-4 py-2 text-left">AR</th>
-                <th class="px-4 py-2 text-left">Livraison cible</th>
-                <th class="px-4 py-2"></th>
+                <th>Numéro</th>
+                <th>Version</th>
+                <th>Statut</th>
+                <th>Financement</th>
+                <th class="num">Lignes</th>
+                <th class="num">Montant HT (FCFA)</th>
+                <th>Envoi</th>
+                <th>Accusé</th>
+                <th>Livraison cible</th>
+                <th class="actions">Actions</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
-            @forelse ($orders as $o)
-                <tr class="hover:bg-slate-50/50">
-                    <td class="px-4 py-2 font-mono">{{ $o->order_number }}</td>
-                    <td class="px-4 py-2">v{{ $o->current_version }}</td>
-                    <td class="px-4 py-2">
-                        @if ($o->status === 'draft') <x-badge tone="warning">Brouillon</x-badge>
-                        @elseif ($o->status === 'pending_dcgfl_signature') <x-badge tone="info">Attente DCGFL</x-badge>
-                        @elseif ($o->status === 'sent') <x-badge tone="brand">Envoyée</x-badge>
-                        @elseif ($o->status === 'ack_received') <x-badge tone="brand">AR reçu</x-badge>
-                        @elseif ($o->status === 'delivered') <x-badge tone="success">Livrée</x-badge>
-                        @elseif ($o->status === 'cancelled') <x-badge tone="danger">Annulée</x-badge>
-                        @endif
-                    </td>
-                    <td class="px-4 py-2 text-slate-600">{{ $o->financing_mode }}</td>
-                    <td class="px-4 py-2 text-right">{{ $o->lines_count }}</td>
-                    <td class="px-4 py-2 text-right">{{ number_format((float) $o->total_amount_ht, 0, ',', ' ') }}</td>
-                    <td class="px-4 py-2">{{ optional($o->sent_date)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ optional($o->ack_received_date)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ optional($o->expected_delivery_date)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="px-4 py-2 text-right">
-                        <a class="text-[12px] text-[#2DB56B] hover:underline" href="{{ route('f05.show', $o) }}">Ouvrir</a>
-                    </td>
+        <tbody>
+            @foreach ($orders as $o)
+                @php [$libelle, $ton] = $statuts[$o->status] ?? [$o->status, 'neutral']; @endphp
+                <tr>
+                    <td class="font-mono whitespace-nowrap">{{ $o->order_number }}</td>
+                    <td>v{{ $o->current_version }}</td>
+                    <td><x-badge :tone="$ton">{{ $libelle }}</x-badge></td>
+                    <td>{{ $o->financing_mode === 'credit_bail' ? 'Crédit-bail' : 'Fonds propres' }}</td>
+                    <td class="num">{{ $o->lines_count }}</td>
+                    <td class="num">{{ number_format((float) $o->total_amount_ht, 0, ',', ' ') }}</td>
+                    <td>{{ optional($o->sent_date)->format('d/m/Y') ?? '—' }}</td>
+                    <td>{{ optional($o->ack_received_date)->format('d/m/Y') ?? '—' }}</td>
+                    <td>{{ optional($o->expected_delivery_date)->format('d/m/Y') ?? '—' }}</td>
+                    <td class="actions"><x-btn size="sm" variant="outline" icon="view" :href="route('f05.show', $o)">Ouvrir</x-btn></td>
                 </tr>
-            @empty
-                <tr><td colspan="10" class="p-0"><x-empty-state title="Aucune commande" description="Aucune lettre de commande n'a été générée." icon="document-01" /></td></tr>
-            @endforelse
+            @endforeach
         </tbody>
-    </table>
-</div>
-
-<div class="mt-6">{{ $orders->links() }}</div>
+        @if ($orders->hasPages())
+            <x-slot name="footer">{{ $orders->links() }}</x-slot>
+        @endif
+    </x-table>
+@endif
 @endsection

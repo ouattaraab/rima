@@ -1,48 +1,44 @@
 @extends('layouts.app')
-
-@section('title', 'F07 — Véhicules réceptionnés')
-
+@section('title', 'Véhicules réceptionnés')
+@section('header', 'Réception conformité')
 @section('content')
-<div class="container-fluid py-4">
-    <nav aria-label="breadcrumb"><ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('f07.index') }}">F07 Réceptions</a></li>
-        <li class="breadcrumb-item active">Reporting — par période</li>
-    </ol></nav>
 
-    <h2 class="mb-3">Véhicules réceptionnés <small class="text-muted">— CDC §États n°1</small></h2>
+<x-page-header title="Véhicules réceptionnés" :description="$total.' véhicule(s) réceptionné(s) sur la période.'" :back="route('f07.index')">
+    <x-slot name="actions">
+        <x-btn variant="secondary" icon="download-02" :href="route('f07.reports.by-period.export', compact('from','to'))">Exporter en CSV</x-btn>
+    </x-slot>
+</x-page-header>
 
-    <form class="row g-2 mb-4" method="get">
-        <div class="col-md-2"><label class="form-label small">Du</label><input type="date" name="from" value="{{ $from }}" class="form-control form-control-sm"></div>
-        <div class="col-md-2"><label class="form-label small">Au</label><input type="date" name="to" value="{{ $to }}" class="form-control form-control-sm"></div>
-        <div class="col-md-2"><label class="form-label small">Commande</label><input type="text" name="order_id" value="{{ $orderId }}" placeholder="UUID commande" class="form-control form-control-sm"></div>
-        <div class="col-md-2 d-flex align-items-end gap-2">
-            <button class="btn btn-primary btn-sm">Filtrer</button>
-            <a href="{{ route('f07.reports.by-period.export', compact('from','to')) }}" class="btn btn-outline-secondary btn-sm">Export CSV</a>
-        </div>
-    </form>
+<x-filters search="order_id" searchPlaceholder="Identifiant de commande" :keys="['from','to']">
+    <label class="flex items-center gap-1.5 text-[12px] text-slate-500">Du <input type="date" name="from" value="{{ $from }}"></label>
+    <label class="flex items-center gap-1.5 text-[12px] text-slate-500">Au <input type="date" name="to" value="{{ $to }}"></label>
+</x-filters>
 
-    <div class="alert alert-info"><strong>{{ $total }}</strong> véhicule(s) réceptionné(s) sur la période.</div>
-
-    <div class="table-responsive">
-        <table class="table table-sm table-striped">
-            <thead class="table-dark"><tr>
-                <th>Date</th><th>Châssis</th><th>Immatriculation</th><th>Modèle</th><th>Commande</th><th>BL</th><th>Statut</th>
-            </tr></thead>
-            <tbody>
+@if($deliveries->isEmpty())
+    <x-empty-state title="Aucune réception" description="Aucun véhicule réceptionné sur la période choisie." icon="truck" />
+@else
+    <x-table>
+        <thead>
+            <tr>
+                <th>Date</th><th>Châssis</th><th>Immatriculation</th><th>Modèle</th><th>Commande</th><th>N° BL</th><th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
             @foreach($deliveries as $d)
                 <tr>
-                    <td>{{ optional($d->delivery_date)->format('d/m/Y') }}</td>
-                    <td><code>{{ $d->chassis_number }}</code></td>
-                    <td>{{ $d->final_plate ?: $d->provisional_plate ?: '—' }}</td>
+                    <td class="whitespace-nowrap">{{ optional($d->delivery_date)->format('d/m/Y') }}</td>
+                    <td class="font-mono whitespace-nowrap">{{ $d->chassis_number }}</td>
+                    <td class="whitespace-nowrap">{{ $d->final_plate ?: $d->provisional_plate ?: '—' }}</td>
                     <td>{{ $d->programLine?->budgeted_model_label }}</td>
-                    <td>{{ $d->programLine?->order?->order_number }}</td>
-                    <td>{{ $d->delivery_bl_number }}</td>
-                    <td><span class="badge bg-success">{{ $d->vehicle?->status ?? 'Disponible' }}</span></td>
+                    <td class="whitespace-nowrap">{{ $d->programLine?->orderLine?->order?->order_number ?? '—' }}</td>
+                    <td class="whitespace-nowrap">{{ $d->delivery_bl_number }}</td>
+                    <td><x-badge tone="success">{{ $d->vehicle?->current_status ?: $d->vehicle?->status ?: 'Disponible' }}</x-badge></td>
                 </tr>
             @endforeach
-            </tbody>
-        </table>
-    </div>
-    {{ $deliveries->links() }}
-</div>
+        </tbody>
+        @if($deliveries->hasPages())
+            <x-slot name="footer">{{ $deliveries->links() }}</x-slot>
+        @endif
+    </x-table>
+@endif
 @endsection

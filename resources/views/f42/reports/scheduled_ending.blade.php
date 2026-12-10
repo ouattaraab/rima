@@ -1,76 +1,76 @@
 @extends('layouts.app')
 
-@section('title', 'F42 - Programmées & fin d\'effet')
-@section('header', 'Valeurs programmées et arrivant en fin d\'effet')
+@section('title', 'Échéances des référentiels')
+@section('header', 'Valeurs programmées et fins d\'effet')
 
 @section('content')
-<div>
-    <x-page-header title="§État 4 — Programmées & fin d'effet proche"
-                   :description="'Horizon : ' . $horizonDays . ' jours'">
-        <x-slot name="actions">
-            <form method="GET" class="flex items-center gap-2">
-                <label class="text-[12px] text-slate-500">Horizon (j) :</label>
-                <input type="number" name="horizon_days" value="{{ $horizonDays }}" min="7" max="365" onchange="this.form.submit()" class="w-20 rounded-lg border-slate-200 text-[13px]">
-            </form>
-        </x-slot>
-    </x-page-header>
+<x-page-header title="Échéances" description="Valeurs programmées et valeurs dont l'effet se termine bientôt." />
 
-    <h3 class="text-[13px] font-semibold text-slate-900 mb-2">Programmées ({{ $scheduled->count() }})</h3>
-    <div class="overflow-x-auto mb-6">
-        <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50/50">
-                <tr>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Référentiel</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Code</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Entrée en vigueur prévue</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Propriétaire</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @forelse($scheduled as $v)
-                <tr class="hover:bg-slate-50/50">
-                    <td class="px-4 py-2 text-[12px] text-slate-700">{{ optional($v->referential)->code }}</td>
-                    <td class="px-4 py-2 font-mono text-[12px] text-slate-900">{{ $v->code }}</td>
-                    <td class="px-4 py-2 text-[12px] text-amber-600 font-medium">{{ $v->effective_from?->format('d/m/Y') }}</td>
-                    <td class="px-4 py-2 text-[12px] text-slate-500">{{ $v->owner_metier }}</td>
-                </tr>
-                @empty
-                <tr><td colspan="4" class="px-4 py-6 text-center text-[13px] text-slate-400">Aucune valeur programmée.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+@include('f42.partials.nav')
 
-    <h3 class="text-[13px] font-semibold text-slate-900 mb-2">Fin d'effet dans ≤ {{ $horizonDays }} jours ({{ $endingSoon->count() }})</h3>
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50/50">
-                <tr>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Référentiel</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Code</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Fin d'effet</th>
-                    <th class="px-4 py-2 text-left text-[11px] font-medium text-slate-400 uppercase">Version suivante</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @forelse($endingSoon as $v)
-                <tr class="hover:bg-slate-50/50">
-                    <td class="px-4 py-2 text-[12px] text-slate-700">{{ optional($v->referential)->code }}</td>
-                    <td class="px-4 py-2 font-mono text-[12px] text-slate-900">{{ $v->code }}</td>
-                    <td class="px-4 py-2 text-[12px] text-rose-500 font-medium">{{ $v->effective_to?->format('d/m/Y') }}</td>
-                    <td class="px-4 py-2">
-                        @if($v->has_next)
-                            <span class="text-[12px] text-emerald-600">✓ programmée</span>
-                        @else
-                            <span class="text-[12px] text-rose-600 font-medium">⚠ aucune (CT-F42-12)</span>
-                        @endif
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="4" class="px-4 py-6 text-center text-[13px] text-slate-400">Aucune fin d'effet dans l'horizon.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+<x-filters :keys="['horizon_days']">
+    <select name="horizon_days" aria-label="Horizon des fins d'effet">
+        @foreach(collect([30, 60, 90, 180, 365, $horizonDays])->unique()->sort() as $jours)
+            <option value="{{ $jours }}" @selected((int) $horizonDays === $jours)>Fins d'effet sous {{ $jours }} jours</option>
+        @endforeach
+    </select>
+</x-filters>
+
+<div class="space-y-4">
+    <section>
+        <h3 class="text-[15px] font-bold text-slate-900 mb-2">Programmées ({{ $scheduled->count() }})</h3>
+        @if($scheduled->isEmpty())
+            <x-empty-state title="Aucune valeur programmée" icon="calendar-03" />
+        @else
+            <x-table>
+                <thead>
+                    <tr>
+                        <th>Référentiel</th>
+                        <th>Code</th>
+                        <th>Entrée en vigueur prévue</th>
+                        <th>Propriétaire</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($scheduled as $v)
+                        <tr>
+                            <td>{{ optional($v->referential)->code }}</td>
+                            <td class="font-mono">{{ $v->code }}</td>
+                            <td class="whitespace-nowrap">{{ $v->effective_from?->format('d/m/Y') }}</td>
+                            <td>{{ $v->owner_metier }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </x-table>
+        @endif
+    </section>
+
+    <section>
+        <h3 class="text-[15px] font-bold text-slate-900 mb-2">Fin d'effet sous {{ $horizonDays }} jours ({{ $endingSoon->count() }})</h3>
+        @if($endingSoon->isEmpty())
+            <x-empty-state title="Aucune fin d'effet sur cette période" icon="checkmark-circle-02" />
+        @else
+            <x-table>
+                <thead>
+                    <tr>
+                        <th>Référentiel</th>
+                        <th>Code</th>
+                        <th>Fin d'effet</th>
+                        <th>Version suivante</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($endingSoon as $v)
+                        <tr>
+                            <td>{{ optional($v->referential)->code }}</td>
+                            <td class="font-mono">{{ $v->code }}</td>
+                            <td class="whitespace-nowrap">{{ $v->effective_to?->format('d/m/Y') }}</td>
+                            <td><x-badge :tone="$v->has_next ? 'success' : 'danger'">{{ $v->has_next ? 'Programmée' : 'Aucune' }}</x-badge></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </x-table>
+        @endif
+    </section>
 </div>
 @endsection

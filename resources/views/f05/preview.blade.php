@@ -5,9 +5,10 @@
 
 @section('content')
 <div class="mx-auto max-w-4xl">
-    <x-page-header title="Aperçu HTML — {{ $order->order_number }} v{{ $versionNumber }}" description="Prévisualisation du rendu PDF/Word de la lettre de commande." back="{{ route('f05.show', $order) }}" />
+    <x-page-header :title="'Aperçu — ' . $order->order_number . ' v' . $versionNumber" description="Prévisualisation de la lettre de commande (PDF et Word)." :back="route('f05.show', $order)" />
 
-    <div class="p-10 bg-white" style="min-height:800px">
+    <div class="prima-card p-3">
+    <div class="rounded-md bg-white p-6 sm:p-10 overflow-x-auto" style="min-height:800px">
         <div class="flex items-start justify-between mb-8">
             <div>
                 <div class="text-lg font-bold text-slate-900">SODECI</div>
@@ -82,6 +83,8 @@
         </div>
     </div>
 
-    <p class="text-[11px] text-slate-500 text-center mt-4">Template provisoire — Hypothèse {{ $hypothese }} (à valider par le client).</p>
+    </div>
+
+    <p class="text-[11px] text-slate-500 text-center mt-3">Modèle de lettre provisoire, à valider par le client.</p>
 </div>
 @endsection

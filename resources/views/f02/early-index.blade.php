@@ -4,114 +4,104 @@
 @section('header', 'Renouvellements avant échéance')
 
 @section('content')
+@php
+    $etats = [
+        'draft' => ['Brouillon', 'draft'],
+        'submitted' => ['Soumise', 'info'],
+        'validated' => ['Validée', 'brand'],
+        'complement_requested' => ['À compléter', 'warning'],
+        'reported' => ['Reportée', 'warning'],
+        'rejected' => ['Rejetée', 'danger'],
+    ];
+@endphp
+
 <x-page-header
     title="Renouvellements avant échéance"
-    description="État des demandes de renouvellement anticipé (RG-F02-06) : motif, décision DCGFL et date.">
-    <x-slot name="actions">
-        <x-btn variant="secondary" size="sm" :href="route('f02.index')">Retour F02</x-btn>
-    </x-slot>
-</x-page-header>
+    :description="$items->total() . ' demande(s) de renouvellement anticipé : motif, décision DCGFL et date.'"
+    :back="route('f02.index')" />
 
-<div class="border border-slate-200 bg-white">
-    <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
-        <p class="text-[13px] font-semibold text-slate-900">
-            Demandes anticipées ({{ $items->total() }})
-        </p>
-        <form method="GET" class="flex items-center gap-2">
-            <select name="state" class="filter-input text-[12px]">
-                <option value="">Tous les états</option>
-                @foreach(['draft','submitted','validated','complement_requested','reported','rejected'] as $s)
-                    <option value="{{ $s }}" @selected($state === $s)>{{ ucfirst($s) }}</option>
-                @endforeach
-            </select>
-            <x-btn type="submit" size="sm">Filtrer</x-btn>
-        </form>
-    </div>
-
-    <div class="overflow-x-auto">
-        <table class="min-w-full text-[12px]">
-            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wide">
-                <tr>
-                    <th class="px-4 py-2 text-left">N° demande</th>
-                    <th class="px-4 py-2 text-left">Code équip.</th>
-                    <th class="px-4 py-2 text-left">Immo DBCG</th>
-                    <th class="px-4 py-2 text-left">Immo DFC</th>
-                    <th class="px-4 py-2 text-left">Immat.</th>
-                    <th class="px-4 py-2 text-left">Modèle</th>
-                    <th class="px-4 py-2 text-left">Direction</th>
-                    <th class="px-4 py-2 text-left">Bénéficiaire</th>
-                    <th class="px-4 py-2 text-left">MAD</th>
-                    <th class="px-4 py-2 text-left">Contrat</th>
-                    <th class="px-4 py-2 text-left">Échéance</th>
-                    <th class="px-4 py-2 text-left">État</th>
-                    <th class="px-4 py-2 text-left">Motif</th>
-                    <th class="px-4 py-2 text-left">Décision DCGFL</th>
-                    <th class="px-4 py-2 text-left">Date décision</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @forelse($items as $item)
-                    @php
-                        $v = $item->replacedVehicle;
-                        $mad = $v?->commissioning_date ?? $v?->provision_date;
-                        $decision = null;
-                        $decisionDate = null;
-                        if ($item->dcgfl_decision_date) {
-                            $decision = 'Validée';
-                            $decisionDate = $item->dcgfl_decision_date;
-                        } elseif ($item->state === 'rejected') {
-                            $decision = 'Rejetée';
-                            $decisionDate = $item->dbcg_decision_date;
-                        } elseif ($item->state === 'submitted') {
-                            $decision = 'En attente';
-                        }
-                    @endphp
-                    <tr class="hover:bg-slate-50/50">
-                        <td class="px-4 py-2 font-medium text-slate-900">{{ $item->request_number }}</td>
-                        <td class="px-4 py-2">{{ $v?->code_equipement ?? '—' }}</td>
-                        <td class="px-4 py-2">{{ $v?->code_immo_dbcg ?? '—' }}</td>
-                        <td class="px-4 py-2">{{ $v?->code_immo_dfc ?? '—' }}</td>
-                        <td class="px-4 py-2">{{ $v?->registration_number ?? '—' }}</td>
-                        <td class="px-4 py-2">{{ $v ? trim($v->brand . ' ' . $v->model) : '—' }}</td>
-                        <td class="px-4 py-2">{{ $item->requesting_direction ?? '—' }}</td>
-                        <td class="px-4 py-2">{{ $item->beneficiary_pool ? 'Pool' : ($item->beneficiary_matricule ?? '—') }}</td>
-                        <td class="px-4 py-2">{{ $mad ? \Carbon\Carbon::parse($mad)->format('d/m/Y') : '—' }}</td>
-                        <td class="px-4 py-2">{{ $v?->contract_type ?? '—' }}</td>
-                        <td class="px-4 py-2">{{ optional($v?->theoretical_renewal_date)->format('d/m/Y') ?? '—' }}</td>
-                        <td class="px-4 py-2">
-                            @php
-                                $stateClass = match($item->state) {
-                                    'submitted'            => 'bg-amber-100 text-amber-700',
-                                    'validated'            => 'bg-emerald-100 text-emerald-700',
-                                    'rejected'             => 'bg-rose-100 text-rose-700',
-                                    'complement_requested' => 'bg-blue-100 text-blue-700',
-                                    'reported'             => 'bg-slate-100 text-slate-600',
-                                    default                => 'bg-slate-100 text-slate-700',
-                                };
-                            @endphp
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium {{ $stateClass }}">
-                                {{ ucfirst($item->state) }}
-                            </span>
-                        </td>
-                        <td class="px-4 py-2 max-w-[240px] truncate" title="{{ $item->motif }}">{{ $item->motif }}</td>
-                        <td class="px-4 py-2">{{ $decision ?? '—' }}</td>
-                        <td class="px-4 py-2">{{ $decisionDate ? \Carbon\Carbon::parse($decisionDate)->format('d/m/Y') : '—' }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="15" class="px-4 py-10 text-center text-slate-400 text-[12px]">
-                            Aucune demande de renouvellement anticipé.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    @if($items->hasPages())
-        <div class="px-5 py-3 border-t border-slate-200">
-            {{ $items->links() }}
-        </div>
+<x-filters :keys="['state', 'direction']">
+    <select name="state" aria-label="État">
+        <option value="">État : tous</option>
+        @foreach ($etats as $cle => [$libelle])
+            <option value="{{ $cle }}" @selected($state === $cle)>{{ $libelle }}</option>
+        @endforeach
+    </select>
+    @if ($direction)
+        <input type="hidden" name="direction" value="{{ $direction }}">
     @endif
-</div>
+</x-filters>
+
+@if ($items->isEmpty())
+    <x-empty-state title="Aucune demande" description="Aucune demande de renouvellement anticipé ne correspond." icon="refresh" />
+@else
+    <x-table>
+        <thead>
+            <tr>
+                <th>N° demande</th>
+                <th>État</th>
+                <th>Code équip.</th>
+                <th>Immo DBCG</th>
+                <th>Immo DFC</th>
+                <th>Immat.</th>
+                <th>Modèle</th>
+                <th>Direction</th>
+                <th>Bénéficiaire</th>
+                <th>Mise à disposition</th>
+                <th>Contrat</th>
+                <th>Échéance</th>
+                <th>Motif</th>
+                <th>Décision DCGFL</th>
+                <th>Date décision</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($items as $item)
+                @php
+                    $v = $item->replacedVehicle;
+                    $mad = $v?->commissioning_date ?? $v?->provision_date;
+                    $decision = null;
+                    $decisionDate = null;
+                    if ($item->dcgfl_decision_date) {
+                        $decision = 'Validée';
+                        $decisionDate = $item->dcgfl_decision_date;
+                    } elseif ($item->state === 'rejected') {
+                        $decision = 'Rejetée';
+                        $decisionDate = $item->dbcg_decision_date;
+                    } elseif ($item->state === 'submitted') {
+                        $decision = 'En attente';
+                    }
+                    [$libelle, $ton] = $etats[$item->state] ?? [ucfirst($item->state), 'neutral'];
+                    $motif = \App\Domain\Incorporation\Models\OutOfBudgetRequest::MOTIFS[$item->motif] ?? $item->motif;
+                @endphp
+                <tr>
+                    <td class="font-semibold whitespace-nowrap">
+                        @can('out_of_budget.view')
+                            <a href="{{ route('f03.show', $item) }}" class="underline hover:text-[#009845]">{{ $item->request_number }}</a>
+                        @else
+                            {{ $item->request_number }}
+                        @endcan
+                    </td>
+                    <td class="whitespace-nowrap"><x-badge :tone="$ton">{{ $libelle }}</x-badge></td>
+                    <td>{{ $v?->code_equipement ?? '—' }}</td>
+                    <td>{{ $v?->code_immo_dbcg ?? '—' }}</td>
+                    <td>{{ $v?->code_immo_dfc ?? '—' }}</td>
+                    <td class="whitespace-nowrap">{{ $v?->registration_number ?? '—' }}</td>
+                    <td class="whitespace-nowrap">{{ $v ? trim($v->brand . ' ' . $v->model) : '—' }}</td>
+                    <td>{{ $item->requesting_direction ?? '—' }}</td>
+                    <td>{{ $item->beneficiary_pool ? 'Pool' : ($item->beneficiary_matricule ?? '—') }}</td>
+                    <td class="whitespace-nowrap">{{ $mad ? \Carbon\Carbon::parse($mad)->format('d/m/Y') : '—' }}</td>
+                    <td>{{ $v?->contract_type ?? '—' }}</td>
+                    <td class="whitespace-nowrap">{{ optional($v?->theoretical_renewal_date)->format('d/m/Y') ?? '—' }}</td>
+                    <td><div class="max-w-[240px] truncate" title="{{ $motif }}">{{ $motif }}</div></td>
+                    <td class="whitespace-nowrap">{{ $decision ?? '—' }}</td>
+                    <td class="whitespace-nowrap">{{ $decisionDate ? \Carbon\Carbon::parse($decisionDate)->format('d/m/Y') : '—' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+        @if ($items->hasPages())
+            <x-slot name="footer">{{ $items->links() }}</x-slot>
+        @endif
+    </x-table>
+@endif
 @endsection

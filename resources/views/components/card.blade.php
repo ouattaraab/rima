@@ -15,22 +15,22 @@
     $bodyPadding = $paddings[$padding] ?? $paddings['md'];
 @endphp
 
-<div {{ $attributes->merge(['class' => 'bg-white']) }}>
+<div {{ $attributes->merge(['class' => 'prima-card']) }}>
     @if($title || isset($header))
-    <div class="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-100">
+    <div class="flex items-center justify-between gap-3 px-5 sm:px-6 pt-5">
         @if(isset($header))
             {{ $header }}
         @else
             <div class="flex items-center gap-3 min-w-0">
                 @if($icon)
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center bg-emerald-50 text-emerald-600 shrink-0">
+                    <div class="w-10 h-10 flex items-center justify-center bg-white text-[#009845] shrink-0">
                         <x-icon :name="$icon" size="sm" />
                     </div>
                 @endif
                 <div class="min-w-0">
-                    <h3 class="font-heading text-[15px] font-bold text-slate-900 leading-tight truncate">{{ $title }}</h3>
+                    <h3 class="font-heading text-[16px] font-bold text-slate-900 leading-tight truncate">{{ $title }}</h3>
                     @if($description)
-                        <p class="text-[11.5px] text-slate-500 mt-0.5 truncate">{{ $description }}</p>
+                        <p class="text-[13px] text-slate-500 mt-0.5 truncate">{{ $description }}</p>
                     @endif
                 </div>
             </div>
@@ -49,7 +49,7 @@
     </div>
 
     @if(isset($footer))
-    <div class="px-5 sm:px-6 py-3 border-t border-slate-100 bg-slate-50/50">
+    <div class="px-5 sm:px-6 py-3 border-t-2 border-white">
         {{ $footer }}
     </div>
     @endif

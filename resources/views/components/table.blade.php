@@ -8,7 +8,7 @@
 </x-table>
 --}}
 
-<div {{ $attributes->only('class')->merge(['class' => 'bg-white overflow-hidden']) }}>
+<div {{ $attributes->only('class')->merge(['class' => 'prima-card overflow-hidden']) }}>
     <div class="overflow-x-auto">
         <table class="prima-table min-w-full text-[13px]">
             {{ $slot }}
@@ -16,7 +16,7 @@
     </div>
 
     @if(isset($footer))
-    <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3">
+    <div class="px-5 py-3 border-t-2 border-white flex items-center justify-between gap-3">
         {{ $footer }}
     </div>
     @endif

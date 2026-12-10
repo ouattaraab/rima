@@ -12,11 +12,11 @@
     </a>
     @endif
 
-    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div class="min-w-0">
-            <h2 class="text-[20px] font-semibold text-slate-900 leading-tight">{{ $title }}</h2>
+            <h2 class="text-[28px] leading-9 font-bold text-slate-900">{{ $title }}</h2>
             @if($description)
-                <p class="text-[13px] text-slate-500 mt-1 leading-relaxed">{{ $description }}</p>
+                <p class="text-[14px] text-slate-500 mt-1 max-w-[78ch]">{{ $description }}</p>
             @endif
         </div>
         @if(isset($actions))

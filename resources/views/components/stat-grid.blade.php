@@ -13,6 +13,6 @@
     };
 @endphp
 
-<div {{ $attributes->merge(['class' => 'grid ' . $gridCols . ' gap-0 border-t border-b border-slate-200']) }}>
+<div {{ $attributes->merge(['class' => 'grid ' . $gridCols . ' gap-3']) }}>
     {{ $slot }}
 </div>

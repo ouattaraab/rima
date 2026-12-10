@@ -103,7 +103,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="h-full antialiased" style="background: #F8FAFC;" x-data="{ sidebarOpen: false }">
+<body class="h-full antialiased" style="background: #FFFFFF;" x-data="{ sidebarOpen: false }">
     <div class="flex h-full">
 
         {{-- Mobile overlay --}}
@@ -573,7 +573,7 @@
                  x-transition:leave="transition ease-in duration-200"
                  x-transition:leave-start="opacity-100 translate-x-0"
                  x-transition:leave-end="opacity-0 translate-x-full"
-                 class="fixed top-5 right-5 z-[100] min-w-[320px] max-w-md"
+                 class="fixed bottom-5 right-5 z-[100] w-[380px] max-w-[calc(100%-2.5rem)]"
                  style="box-shadow: 0 10px 40px rgba(15, 23, 42, 0.15), 0 4px 10px rgba(15, 23, 42, 0.08);"
                  x-cloak>
                 @if(session('success'))
@@ -634,6 +634,7 @@
             }, 0);
         });
     </script>
+    <x-confirm-dialog />
     @stack('scripts')
 </body>
 </html>

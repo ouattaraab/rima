@@ -12,6 +12,33 @@
     <x-page-header title="UI Kit PRIMA"
                    description="Composants réutilisables de la plateforme — inputs, filtres, cards, tables, alerts, badges." />
 
+
+    {{-- STATISTIQUES, MODALE, CONFIRMATION --}}
+    <x-stat-grid :cols="4">
+        <x-kpi label="Programmes actifs" value="3" icon="file-01" hint="Budgets publiés" />
+        <x-kpi label="Réceptions à faire" value="12" icon="inbox" hint="Commandes en attente" />
+        <x-kpi label="Hors budget ouverts" value="2" icon="alert-02" tone="warning" hint="Demandes en circuit" />
+        <x-kpi label="Financements en alerte" value="1" icon="clock-01" tone="danger" hint="Crédit-bail sous 30 jours" />
+    </x-stat-grid>
+
+    <x-card title="Modales et confirmations" description="Une seule façon de faire dans toute l'application" icon="information-circle">
+        <div class="flex flex-wrap gap-2">
+            <x-btn variant="secondary" data-modal-open="demo-modal" icon="plus-sign">Ouvrir une modale</x-btn>
+            <form data-confirm="La ligne sera retirée du programme. Cette action est irréversible." data-confirm-title="Supprimer la ligne ?" data-confirm-label="Supprimer" data-confirm-danger
+                  action="{{ url('ui-kit') }}" method="get">
+                <x-btn type="submit" variant="danger-outline" icon="delete-02">Supprimer avec confirmation</x-btn>
+            </form>
+        </div>
+    </x-card>
+
+    <x-modal id="demo-modal" title="Ajouter une banque" subtitle="Elle sera proposée dans le choix du financement." icon="plus-sign">
+        <x-input name="demo_banque" label="Nom de la banque" placeholder="ex: NSIA Banque" required />
+        <x-slot name="footer">
+            <x-btn variant="outline" data-modal-close>Annuler</x-btn>
+            <x-btn data-modal-close>Enregistrer</x-btn>
+        </x-slot>
+    </x-modal>
+
     {{-- ============================================
          ALERTS
          ============================================ --}}

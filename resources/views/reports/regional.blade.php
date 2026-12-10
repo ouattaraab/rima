@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 legend: {
                     position: 'top',
                     labels: {
-                        font: { size: 12, family: 'Baloo 2' },
+                        font: { size: 12, family: 'Outfit' },
                         usePointStyle: true,
                         pointStyle: 'rect',
                         padding: 16,
@@ -332,12 +332,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 x: {
                     stacked: true,
                     grid: { color: 'rgba(226, 232, 240, 0.5)' },
-                    ticks: { font: { size: 11, family: 'Baloo 2' }, color: '#94a3b8' },
+                    ticks: { font: { size: 11, family: 'Outfit' }, color: '#94a3b8' },
                 },
                 y: {
                     stacked: true,
                     grid: { display: false },
-                    ticks: { font: { size: 12, family: 'Baloo 2' }, color: '#0f172a' },
+                    ticks: { font: { size: 12, family: 'Outfit' }, color: '#0f172a' },
                 },
             },
         },

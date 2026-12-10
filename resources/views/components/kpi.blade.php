@@ -9,31 +9,21 @@
 
 @php
     $tones = [
-        'default' => 'text-slate-900',
-        'success' => 'text-[#2DB56B]',
-        'warning' => 'text-amber-600',
-        'danger' => 'text-rose-600',
-        'info' => 'text-sky-600',
-        'muted' => 'text-slate-400',
+        'default' => 'text-slate-900', 'success' => 'text-[#009845]', 'warning' => 'text-amber-700',
+        'danger' => 'text-rose-700', 'info' => 'text-sky-700', 'muted' => 'text-slate-400',
     ];
-    $valueClass = $tones[$tone] ?? $tones['default'];
-    $body = '
-        <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0 flex-1">
-                <p class="text-3xl font-bold ' . $valueClass . '">' . e($value) . '</p>
-                <p class="text-[11px] text-slate-400 uppercase tracking-wide mt-1">' . e($label) . '</p>
-                ' . ($hint ? '<p class="text-[11px] text-slate-500 mt-1">' . e($hint) . '</p>' : '') . '
-            </div>
-            ' . ($icon ? '<svg class="w-[18px] h-[18px] shrink-0 text-slate-300" fill="none" aria-hidden="true"><use href="' . asset('assets/icons.svg') . '#i-' . e(ltrim($icon, 'i-')) . '"></use></svg>' : '') . '
-        </div>';
+    $tag = $href ? 'a' : 'div';
 @endphp
 
-@if($href)
-    <a href="{{ $href }}" class="p-5 border-l border-dashed border-slate-200 first:border-l-0 hover:bg-slate-50/50 transition-colors">
-        {!! $body !!}
-    </a>
-@else
-    <div class="p-5 border-l border-dashed border-slate-200 first:border-l-0">
-        {!! $body !!}
+<{{ $tag }} @if($href) href="{{ $href }}" @endif {{ $attributes->merge(['class' => 'prima-card flex flex-col gap-2 p-5' . ($href ? ' prima-card-link' : '')]) }}>
+    <div class="flex items-start justify-between gap-3">
+        <p class="text-micro font-semibold text-slate-500 pt-1">{{ $label }}</p>
+        @if($icon)
+            <span class="w-10 h-10 shrink-0 flex items-center justify-center bg-white text-[#009845]">
+                <x-icon :name="$icon" size="lg" />
+            </span>
+        @endif
     </div>
-@endif
+    <p class="text-kpi {{ $tones[$tone] ?? $tones['default'] }}">{{ $value }}</p>
+    @if($hint)<p class="text-[12px] text-slate-500">{{ $hint }}</p>@endif
+</{{ $tag }}>

@@ -280,7 +280,7 @@
                 }).addTo(map);
 
                 var statusLabels = { 'validated': 'Validé', 'synchronized': 'Synchronisé', 'rejected': 'Rejeté', 'draft': 'Brouillon' };
-                var popupContent = '<div style="font-family: 'Baloo 2', sans-serif; font-size: 11px; line-height: 1.4; font-weight: 400;">'
+                var popupContent = '<div style="font-family: Outfit, sans-serif; font-size: 11px; line-height: 1.4; font-weight: 400;">'
                     + '<span style="font-weight: 500;">' + (props.registration_number || '-') + '</span><br>'
                     + '<span style="color: #64748b;">' + ((props.brand || '') + ' ' + (props.model || '')).trim() + '</span><br>'
                     + '<span style="color: ' + color + '; font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;">' + (statusLabels[props.form_status] || props.form_status || '-') + '</span>'

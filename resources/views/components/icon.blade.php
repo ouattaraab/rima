@@ -14,7 +14,7 @@
         '2xl' => 'w-8 h-8',
     ];
     $sizeClass = $sizes[$size] ?? $sizes['md'];
-    $iconName = 'i-' . ltrim($name, 'i-');
+    $iconName = 'i-' . preg_replace('/^i-/', '', $name);
 @endphp
 
 <svg {{ $attributes->merge(['class' => trim($sizeClass . ' shrink-0 ' . $class)]) }}

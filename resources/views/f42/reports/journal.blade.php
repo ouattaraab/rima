@@ -17,9 +17,9 @@
                         <option value="{{ $r->code }}" @selected($referentialCode===$r->code)>{{ $r->code }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="rounded-lg bg-emerald-600 text-white text-[12px] px-3 py-1">Filtrer</button>
+                <button type="submit" class="rounded-full bg-emerald-600 text-white text-[12px] px-3 py-1">Filtrer</button>
                 <a href="{{ route('f42.reports.journal', array_merge(request()->all(), ['export' => 'csv'])) }}"
-                   class="rounded-lg border border-slate-200 text-[12px] px-3 py-1 text-slate-700 hover:bg-slate-50">Export CSV</a>
+                   class="rounded-full border border-slate-200 text-[12px] px-3 py-1 text-slate-700 hover:bg-slate-50">Export CSV</a>
             </form>
         </x-slot>
     </x-page-header>

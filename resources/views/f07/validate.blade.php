@@ -92,7 +92,7 @@
 
         <div class="flex items-center justify-end gap-3 pt-2">
             <x-btn variant="secondary" href="{{ route('f07.show', $delivery) }}">Annuler</x-btn>
-            <button type="submit" {{ $canValidate ? '' : 'disabled' }} class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white text-[13px] {{ $canValidate ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-300 cursor-not-allowed' }}">
+            <button type="submit" {{ $canValidate ? '' : 'disabled' }} class="rounded-full inline-flex items-center gap-2 px-4 py-2 text-white text-[13px] {{ $canValidate ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-300 cursor-not-allowed' }}">
                 ✓ Valider la réception
             </button>
         </div>

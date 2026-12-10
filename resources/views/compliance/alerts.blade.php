@@ -104,9 +104,9 @@
                         <td class="px-4 py-3 text-center whitespace-nowrap">{!! $alert->severity_badge !!}</td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
                             @if($alert->is_resolved)
-                                <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Resolu</span>
+                                <span class="rounded-full inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Resolu</span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200">Non resolu</span>
+                                <span class="rounded-full inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200">Non resolu</span>
                             @endif
                         </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">

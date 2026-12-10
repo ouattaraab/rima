@@ -44,8 +44,8 @@
             </label>
 
             <div class="flex gap-2">
-                <button type="submit" class="rounded-lg bg-emerald-600 text-white text-[13px] font-medium px-4 py-2">Importer</button>
-                <a href="{{ route('f42.index') }}" class="rounded-lg border border-slate-200 text-[13px] text-slate-600 px-4 py-2">Annuler</a>
+                <button type="submit" class="rounded-full bg-emerald-600 text-white text-[13px] font-medium px-4 py-2">Importer</button>
+                <a href="{{ route('f42.index') }}" class="rounded-full border border-slate-200 text-[13px] text-slate-600 px-4 py-2">Annuler</a>
             </div>
         </form>
     </div>

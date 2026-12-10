@@ -57,7 +57,7 @@
                         @endif
                     </span>
                     <span x-show="domainCount('{{ $domainKey }}') > 0"
-                        class="text-[10px] font-bold text-[#2DB56B] bg-emerald-50 px-1.5 py-0.5"
+                        class="rounded-full text-[10px] font-bold text-[#2DB56B] bg-emerald-50 px-1.5 py-0.5"
                         x-text="domainCount('{{ $domainKey }}')"></span>
                 </button>
                 @endif

@@ -19,7 +19,7 @@
     <div class="flex items-start justify-between gap-3">
         <p class="text-micro font-semibold text-slate-500 pt-1">{{ $label }}</p>
         @if($icon)
-            <span class="w-10 h-10 shrink-0 flex items-center justify-center bg-white text-[#009845]">
+            <span class="w-10 h-10 shrink-0 rounded-md flex items-center justify-center bg-white text-[#009845]">
                 <x-icon :name="$icon" size="lg" />
             </span>
         @endif

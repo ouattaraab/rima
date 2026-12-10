@@ -43,7 +43,7 @@
                         <x-btn variant="primary" type="submit" icon="checkmark-circle-02">Valider la grille</x-btn>
                     </form>
                     <button type="button" onclick="document.getElementById('reject-form').classList.toggle('hidden')"
-                            class="rounded-lg border border-rose-300 bg-white text-rose-600 text-[13px] font-medium px-3 py-2 hover:bg-rose-50">
+                            class="rounded-full border border-rose-300 bg-white text-rose-600 text-[13px] font-medium px-3 py-2 hover:bg-rose-50">
                         Rejeter
                     </button>
                 @endif
@@ -67,8 +67,8 @@
                 <textarea name="rejection_motif" rows="2" required minlength="10"
                           class="w-full rounded-lg border-rose-200 text-[13px]"></textarea>
                 <div class="mt-2 flex gap-2">
-                    <button type="submit" class="rounded-lg bg-rose-600 text-white text-[13px] font-medium px-3 py-1.5">Confirmer le rejet</button>
-                    <button type="button" onclick="document.getElementById('reject-form').classList.add('hidden')" class="rounded-lg bg-white border border-slate-200 text-slate-600 text-[13px] font-medium px-3 py-1.5">Annuler</button>
+                    <button type="submit" class="rounded-full bg-rose-600 text-white text-[13px] font-medium px-3 py-1.5">Confirmer le rejet</button>
+                    <button type="button" onclick="document.getElementById('reject-form').classList.add('hidden')" class="rounded-full bg-white border border-slate-200 text-slate-600 text-[13px] font-medium px-3 py-1.5">Annuler</button>
                 </div>
             </form>
         @endif

@@ -178,7 +178,7 @@
                 <span class="text-[11.5px] text-slate-500">3 résultats affichés sur 247</span>
                 <div class="flex items-center gap-1">
                     <button class="px-2.5 py-1 text-[12px] text-slate-500 hover:bg-slate-50">←</button>
-                    <button class="px-2.5 py-1 border border-[#2DB56B] bg-[#2DB56B] text-[12px] text-white font-semibold">1</button>
+                    <button class="rounded-full px-2.5 py-1 border border-[#2DB56B] bg-[#2DB56B] text-[12px] text-white font-semibold">1</button>
                     <button class="px-2.5 py-1 text-[12px] text-slate-500 hover:bg-slate-50">2</button>
                     <button class="px-2.5 py-1 text-[12px] text-slate-500 hover:bg-slate-50">→</button>
                 </div>

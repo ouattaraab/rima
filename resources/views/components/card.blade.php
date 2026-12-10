@@ -23,7 +23,7 @@
         @else
             <div class="flex items-center gap-3 min-w-0">
                 @if($icon)
-                    <div class="w-10 h-10 flex items-center justify-center bg-white text-[#009845] shrink-0">
+                    <div class="w-10 h-10 rounded-md flex items-center justify-center bg-white text-[#009845] shrink-0">
                         <x-icon :name="$icon" size="sm" />
                     </div>
                 @endif

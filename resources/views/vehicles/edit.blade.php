@@ -763,7 +763,7 @@
                     @if(isset($existingPhotos[$type]))
                         <div class="mb-1.5 relative">
                             <img src="{{ Storage::url($existingPhotos[$type]->file_path) }}" alt="{{ $info['label'] }}" class="w-full h-16 object-cover">
-                            <span class="absolute top-1 right-1 bg-emerald-500 text-white text-[9px] px-1.5 py-0.5 font-medium">OK</span>
+                            <span class="rounded-full absolute top-1 right-1 bg-emerald-500 text-white text-[9px] px-1.5 py-0.5 font-medium">OK</span>
                         </div>
                     @endif
 

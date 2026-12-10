@@ -289,7 +289,7 @@
                 <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-2">Champs manquants</p>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach($missingFields as $field)
-                        <span class="inline-flex items-center px-2 py-0.5 text-[11px] bg-red-50 text-red-600">{{ str_replace('_', ' ', $field) }}</span>
+                        <span class="rounded-full inline-flex items-center px-2 py-0.5 text-[11px] bg-red-50 text-red-600">{{ str_replace('_', ' ', $field) }}</span>
                     @endforeach
                 </div>
             </div>
@@ -511,9 +511,9 @@
                                         <p class="text-[11px] uppercase tracking-wide text-slate-400">Rôle</p>
                                         <p class="mt-0.5 text-[13px]">
                                             @if($driver->is_primary)
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-700">Principal</span>
+                                                <span class="rounded-full inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700">Principal</span>
                                             @else
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200 text-slate-600">Secondaire</span>
+                                                <span class="rounded-full inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-slate-200 text-slate-600">Secondaire</span>
                                             @endif
                                         </p>
                                     </div>
@@ -759,7 +759,7 @@
             </div>
 
             <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10">
-                <span class="inline-flex items-center px-3 py-1 bg-black/60 text-white text-[12px] uppercase tracking-wide"
+                <span class="rounded-full inline-flex items-center px-3 py-1 bg-black/60 text-white text-[12px] uppercase tracking-wide"
                       x-text="galleryPhotos[galleryIndex]?.type"></span>
             </div>
 

@@ -72,7 +72,7 @@
     @else
         <div class="flex flex-wrap gap-1.5 text-[11px]">
             @foreach ($reports['equipment_codes'] as $code)
-                <span class="inline-block px-2 py-0.5 border border-slate-200 bg-slate-50 rounded">{{ $code }}</span>
+                <span class="rounded-full inline-block px-2 py-0.5 border border-slate-200 bg-slate-50 ">{{ $code }}</span>
             @endforeach
         </div>
     @endif

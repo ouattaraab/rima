@@ -86,9 +86,9 @@
                     <td class="px-4 py-3 text-[13px] text-slate-700 text-right font-medium">{{ $garage->maintenance_orders_count ?? 0 }}</td>
                     <td class="px-4 py-3 text-center whitespace-nowrap">
                         @if($garage->is_active)
-                            <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Actif</span>
+                            <span class="rounded-full inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Actif</span>
                         @else
-                            <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-slate-50 text-slate-700">Inactif</span>
+                            <span class="rounded-full inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-slate-50 text-slate-700">Inactif</span>
                         @endif
                     </td>
                     <td class="px-4 py-3 text-right whitespace-nowrap">

@@ -7,8 +7,8 @@
 ])
 
 @php
-    // Angles droits, majuscules : repris des boutons de la plateforme POC.
-    $base = 'inline-flex items-center justify-center gap-2 font-bold uppercase tracking-[0.03em] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    // Pilule et majuscules.
+    $base = 'inline-flex items-center justify-center gap-2 rounded-full font-bold uppercase tracking-[0.03em] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
     $sizes = [
         'sm' => 'h-9 px-4 text-[12px]',

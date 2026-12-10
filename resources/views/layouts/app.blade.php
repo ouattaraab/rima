@@ -16,7 +16,7 @@
             align-items: center;
             gap: 10px;
             padding: 9px 12px;
-            border-radius: 0;
+            border-radius: 5px;
             font-size: 13px;
             color: #475569;
             font-weight: 500;

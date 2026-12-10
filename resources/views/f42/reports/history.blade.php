@@ -16,7 +16,7 @@
                     @endforeach
                 </select>
                 <input type="text" name="value_code" value="{{ $valueCode }}" placeholder="code valeur (facultatif)" class="rounded-lg border-slate-200 text-[13px]">
-                <button type="submit" class="rounded-lg bg-emerald-600 text-white text-[13px] px-3 py-1">Filtrer</button>
+                <button type="submit" class="rounded-full bg-emerald-600 text-white text-[13px] px-3 py-1">Filtrer</button>
             </form>
         </x-slot>
     </x-page-header>

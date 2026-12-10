@@ -28,7 +28,7 @@
             @endforeach
         </select>
         <input type="date" name="availability_notified_date" value="{{ now()->toDateString() }}" class="rounded border-blue-200 text-[12px] px-2 py-1" required>
-        <button class="text-[12px] bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">Notifier la DLA</button>
+        <button class="rounded-full text-[12px] bg-blue-600 text-white px-3 py-1 hover:bg-blue-700">Notifier la DLA</button>
     </form>
 </div>
 

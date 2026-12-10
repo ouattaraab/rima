@@ -68,7 +68,8 @@
     --size-sidebar: 260px;
 
     /* Rayons */
-    --radius-sm: 8px;
+    --radius: 5px;
+    --radius-sm: 5px;
     --radius-full: 9999px;
 
     /* Surfaces : page blanche, blocs blanc cassé sans bordure */
@@ -124,7 +125,7 @@ textarea, select {
     padding: 0 0.75rem;
     background-color: #FFFFFF;
     border: 1px solid var(--border-input);
-    border-radius: 0 !important;
+    border-radius: var(--radius) !important;
     font-family: var(--font-sans);
     font-size: 14px;
     color: #0F172A;
@@ -174,7 +175,7 @@ input[type="checkbox"], input[type="radio"] {
     height: auto;
     width: auto;
     padding: 0;
-    border-radius: 0.125rem !important;
+    border-radius: 3px !important;
     background: initial;
     border: initial;
 }
@@ -191,26 +192,15 @@ input[type="file"] {
 }
 
 /* ============================================
-   Force SHARP CORNERS everywhere (PRIMA design)
-   rounded-full / rounded-[9999] are kept for pills, avatars, dots
+   Arrondis : 5px au maximum partout (--radius).
+   Seuls boutons, badges de statut, avatars et pastilles sont en pilule (rounded-full).
    ============================================ */
-.rounded,
-.rounded-sm,
-.rounded-md,
-.rounded-lg,
-.rounded-xl,
-.rounded-2xl,
-.rounded-3xl {
-    border-radius: 0 !important;
-}
-.rounded-t, .rounded-t-sm, .rounded-t-md, .rounded-t-lg, .rounded-t-xl,
-.rounded-b, .rounded-b-sm, .rounded-b-md, .rounded-b-lg, .rounded-b-xl,
-.rounded-l, .rounded-l-sm, .rounded-l-md, .rounded-l-lg, .rounded-l-xl,
-.rounded-r, .rounded-r-sm, .rounded-r-md, .rounded-r-lg, .rounded-r-xl,
-.rounded-tl, .rounded-tr, .rounded-bl, .rounded-br {
-    border-radius: 0 !important;
-}
-/* rounded-full stays for pills, avatars, badge dots */
+.rounded, .rounded-sm { border-radius: 3px !important; }
+.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl { border-radius: var(--radius) !important; }
+.rounded-t, .rounded-t-sm, .rounded-t-md, .rounded-t-lg, .rounded-t-xl { border-radius: var(--radius) var(--radius) 0 0 !important; }
+.rounded-b, .rounded-b-sm, .rounded-b-md, .rounded-b-lg, .rounded-b-xl { border-radius: 0 0 var(--radius) var(--radius) !important; }
+.rounded-l, .rounded-l-sm, .rounded-l-md, .rounded-l-lg, .rounded-l-xl { border-radius: var(--radius) 0 0 var(--radius) !important; }
+.rounded-r, .rounded-r-sm, .rounded-r-md, .rounded-r-lg, .rounded-r-xl { border-radius: 0 var(--radius) var(--radius) 0 !important; }
 
 /* --- Scrollbar --- */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -229,7 +219,7 @@ input[type="file"] {
 .card, .prima-card, .table-wrapper {
     background: var(--surface-card);
     border: 0;
-    border-radius: 0;
+    border-radius: var(--radius);
     box-shadow: none;
 }
 .table-wrapper { overflow: hidden; }
@@ -264,6 +254,8 @@ dialog.prima-modal {
     margin: auto;
     padding: 0;
     border: 0;
+    border-radius: var(--radius);
+    overflow: auto;
     background: #FFFFFF;
     box-shadow: 0 20px 40px -8px rgb(15 23 42 / .18), 0 8px 16px rgb(15 23 42 / .08);
 }
@@ -284,3 +276,7 @@ body:has(dialog.prima-modal[open]) { overflow: hidden; }
 .text-btn    { font-size: var(--font-size-btn);     line-height: var(--line-height-btn);     letter-spacing: var(--tracking-btn); }
 .text-btn-lg { font-size: var(--font-size-btn-lg);  line-height: var(--line-height-btn-lg);  letter-spacing: var(--tracking-btn-lg); }
 .text-btn-sm { font-size: var(--font-size-btn-sm);  line-height: var(--line-height-btn-sm);  letter-spacing: var(--tracking-btn-sm); }
+
+/* Menus déroulants et panneaux écrits à la main (ils portent une ombre) : 5px.
+   :where() garde une priorité nulle, rounded-full reste prioritaire. */
+:where([class*="shadow-"]) { border-radius: var(--radius); }

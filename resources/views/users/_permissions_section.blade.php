@@ -80,7 +80,7 @@
             </p>
             <div class="flex flex-wrap gap-1.5">
                 <template x-for="perm in rolePerms" :key="perm">
-                    <span class="inline-flex items-center bg-green-50 text-green-700 text-[11px] font-medium px-2.5 py-1" x-text="perm"></span>
+                    <span class="rounded-full inline-flex items-center bg-green-50 text-green-700 text-[11px] font-medium px-2.5 py-1" x-text="perm"></span>
                 </template>
             </div>
             <p x-show="rolePerms.length === 0" class="text-[12px] text-slate-400 italic">Aucune permission pour ce role.</p>
@@ -111,7 +111,7 @@
                                     <span x-show="window.__futureDomains.includes(domain)" class="text-[8px] text-amber-500 font-semibold uppercase">futur</span>
                                 </span>
                                 <span x-show="extraDomainCount(domain) > 0"
-                                    class="text-[10px] font-bold text-[#2DB56B] bg-emerald-50 px-1.5 py-0.5"
+                                    class="rounded-full text-[10px] font-bold text-[#2DB56B] bg-emerald-50 px-1.5 py-0.5"
                                     x-text="extraDomainCount(domain)"></span>
                             </button>
                         </template>

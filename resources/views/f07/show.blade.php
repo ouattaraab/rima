@@ -140,7 +140,7 @@
     <div class="flex items-center justify-between mb-3">
         <p class="text-[13px] font-semibold text-slate-900">Réserves ({{ $delivery->reserves->count() }})</p>
         @if($delivery->status === 'draft')
-            <a href="{{ route('f07.reserves.create', $delivery) }}" class="text-[12px] bg-amber-500 text-white px-3 py-1 rounded hover:bg-amber-600">+ Nouvelle réserve</a>
+            <a href="{{ route('f07.reserves.create', $delivery) }}" class="rounded-full text-[12px] bg-amber-500 text-white px-3 py-1 hover:bg-amber-600">+ Nouvelle réserve</a>
         @endif
     </div>
     @forelse($delivery->reserves as $r)
@@ -175,7 +175,7 @@
             </select>
             <input type="text" name="description" required minlength="5" placeholder="Description…" class="border border-slate-200 rounded px-2 py-1 w-64">
             <input type="text" name="photo_paths[]" required placeholder="photo.jpg" class="border border-slate-200 rounded px-2 py-1 font-mono">
-            <button class="bg-rose-500 text-white px-3 py-1 rounded hover:bg-rose-600">+</button>
+            <button class="rounded-full bg-rose-500 text-white px-3 py-1 hover:bg-rose-600">+</button>
         </form>
         @endif
     </div>

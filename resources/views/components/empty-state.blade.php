@@ -8,7 +8,7 @@
 
 <div {{ $attributes->merge(['class' => 'prima-card flex flex-col items-center justify-center text-center px-6 py-12']) }}>
     @if($icon)
-        <div class="mb-4 w-14 h-14 flex items-center justify-center bg-white text-slate-400">
+        <div class="mb-4 w-14 h-14 rounded-md flex items-center justify-center bg-white text-slate-400">
             <x-icon :name="$icon" size="2xl" />
         </div>
     @endif

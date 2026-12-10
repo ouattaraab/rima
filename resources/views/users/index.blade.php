@@ -80,7 +80,7 @@
                     <tr class="hover:bg-slate-50/50 transition-colors">
                         <td class="px-5 py-3.5">
                             <div class="flex items-center gap-3">
-                                <div class="w-7 h-7 bg-[#2DB56B] flex items-center justify-center shrink-0">
+                                <div class="rounded-md w-7 h-7 bg-[#2DB56B] flex items-center justify-center shrink-0">
                                     <span class="text-white text-[10px] font-bold">{{ strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1)) }}</span>
                                 </div>
                                 <div>

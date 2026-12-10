@@ -22,13 +22,13 @@
                    description="Catalogue des données de référence utilisées par les modules d'incorporation.">
         <x-slot name="actions">
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('f42.reports.catalog') }}" class="rounded-lg border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§Catalogue</a>
-                <a href="{{ route('f42.reports.in_force') }}" class="rounded-lg border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§En vigueur</a>
-                <a href="{{ route('f42.reports.history') }}" class="rounded-lg border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§Historique</a>
-                <a href="{{ route('f42.reports.scheduled_ending') }}" class="rounded-lg border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§Programmées</a>
-                <a href="{{ route('f42.reports.journal') }}" class="rounded-lg border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§Journal</a>
+                <a href="{{ route('f42.reports.catalog') }}" class="rounded-full border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§Catalogue</a>
+                <a href="{{ route('f42.reports.in_force') }}" class="rounded-full border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§En vigueur</a>
+                <a href="{{ route('f42.reports.history') }}" class="rounded-full border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§Historique</a>
+                <a href="{{ route('f42.reports.scheduled_ending') }}" class="rounded-full border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§Programmées</a>
+                <a href="{{ route('f42.reports.journal') }}" class="rounded-full border border-slate-200 text-[12px] text-slate-700 px-3 py-1.5 hover:bg-slate-50">§Journal</a>
                 @can('referential.manage')
-                    <a href="{{ route('f42.import.form') }}" class="rounded-lg border border-indigo-200 bg-indigo-50 text-[12px] text-indigo-700 px-3 py-1.5 hover:bg-indigo-100">Import CSV</a>
+                    <a href="{{ route('f42.import.form') }}" class="rounded-full border border-indigo-200 bg-indigo-50 text-[12px] text-indigo-700 px-3 py-1.5 hover:bg-indigo-100">Import CSV</a>
                     <x-btn icon="plus-sign" :href="route('f42.create')">Nouveau référentiel</x-btn>
                 @endcan
             </div>

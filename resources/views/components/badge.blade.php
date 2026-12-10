@@ -20,7 +20,7 @@
         'indigo' => 'bg-indigo-50 text-indigo-600 border border-indigo-200',
     ];
 
-    $classes = 'inline-flex items-center gap-1 font-semibold uppercase tracking-wide ' .
+    $classes = 'inline-flex items-center gap-1 rounded-full font-semibold uppercase tracking-wide ' .
                ($sizes[$size] ?? $sizes['md']) . ' ' .
                ($tones[$tone] ?? $tones['neutral']);
 @endphp

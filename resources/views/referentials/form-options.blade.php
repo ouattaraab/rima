@@ -83,7 +83,7 @@
                 @forelse($items as $item)
                 <tr class="hover:bg-slate-50/50 transition-colors">
                     <td class="px-5 py-3.5 text-[13px] text-slate-500">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">{{ $item->type }}</span>
+                        <span class="rounded-full inline-flex items-center px-2 py-0.5 text-[11px] font-medium bg-slate-100 text-slate-700">{{ $item->type }}</span>
                     </td>
                     <td class="px-5 py-3.5 text-[13px] font-medium text-slate-900 border-l border-slate-100">{{ $item->value }}</td>
                     <td class="px-5 py-3.5 text-[13px] text-slate-500 border-l border-slate-100">

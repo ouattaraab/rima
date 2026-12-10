@@ -15,7 +15,7 @@
 @endphp
 
 <div @if($dismissible) x-data="{ show: true }" x-show="show" x-transition x-cloak @endif
-     {{ $attributes->merge(['class' => 'flex items-start gap-3 px-4 py-3 border-l-4 ' . $s['bg']]) }}
+     {{ $attributes->merge(['class' => 'flex items-start gap-3 px-4 py-3 rounded-md border-l-4 ' . $s['bg']]) }}
      style="border-left-color: {{ $s['border'] }};">
     <span class="shrink-0 mt-0.5" style="color: {{ $s['border'] }};">
         <x-icon :name="$s['icon']" class="w-5 h-5" />

@@ -220,39 +220,17 @@
                 @endif
 
                 {{-- ============================================
-                     EXPLOITATION (socle quotidien)
+                     EXPLOITATION (socle MVP 1 : parc vehicules uniquement)
+                     Carburant (F24) + Maintenance (F25) + Conformite (F27/F28) = MVP 3, masques en MVP 1
                      ============================================ --}}
-                @if(auth()->user()->can('vehicle.view') || auth()->user()->can('carburant.view') || auth()->user()->can('maintenance.view') || auth()->user()->can('conformite.view'))
+                @can('vehicle.view')
                 <p class="section-label">Exploitation</p>
 
-                @can('vehicle.view')
                 <a href="{{ route('vehicles.index') }}" class="nav-item {{ request()->routeIs('vehicles.*') ? 'active' : '' }}">
                     <x-icon name="truck" />
                     Parc véhicules
                 </a>
                 @endcan
-
-                @can('carburant.view')
-                <a href="{{ route('fuel.index') }}" class="nav-item {{ request()->routeIs('fuel.*') ? 'active' : '' }}">
-                    <x-icon name="droplet" />
-                    Carburant
-                </a>
-                @endcan
-
-                @can('maintenance.view')
-                <a href="{{ route('maintenance.index') }}" class="nav-item {{ request()->routeIs('maintenance.*') ? 'active' : '' }}">
-                    <x-icon name="wrench-01" />
-                    Maintenance
-                </a>
-                @endcan
-
-                @can('conformite.view')
-                <a href="{{ route('compliance.dashboard') }}" class="nav-item {{ request()->routeIs('compliance.*') ? 'active' : '' }}">
-                    <x-icon name="shield-user" />
-                    Conformité
-                </a>
-                @endcan
-                @endif
 
                 {{-- ============================================
                      ANALYSE (rapports)

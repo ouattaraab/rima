@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\FuelType;
+use App\Domain\Referential\Models\FuelType;
 use Illuminate\Database\Seeder;
 
 class FuelTypeSeeder extends Seeder

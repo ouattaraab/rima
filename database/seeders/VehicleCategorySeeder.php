@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\VehicleCategory;
+use App\Domain\Referential\Models\VehicleCategory;
 use Illuminate\Database\Seeder;
 
 class VehicleCategorySeeder extends Seeder

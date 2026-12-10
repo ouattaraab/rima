@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Bank;
+use App\Domain\Referential\Models\Bank;
 use Illuminate\Database\Seeder;
 
 class BankSeeder extends Seeder

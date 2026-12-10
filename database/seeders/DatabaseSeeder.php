@@ -9,6 +9,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            RolesAndPermissionsSeeder::class,
             UserSeeder::class,
             // BrandSeeder, VehicleModelSeeder removed
             // — these are now populated via Excel import on the web interface
@@ -23,6 +24,7 @@ class DatabaseSeeder extends Seeder
             ContractTypeSeeder::class,
             ColorSeeder::class,
             BankSeeder::class,
+            \Database\Seeders\Phase2\Phase2Seeder::class,
         ]);
     }
 }

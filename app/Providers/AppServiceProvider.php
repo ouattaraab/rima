@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Domain\Audit\Models\AuditLog;
+use App\Domain\Audit\Observers\AuditLogObserver;
+use App\Domain\User\Models\User;
+use App\Domain\User\Observers\UserObserver;
 use Carbon\Carbon;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,5 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale('fr');
+        User::observe(UserObserver::class);
+        AuditLog::observe(AuditLogObserver::class);
     }
 }

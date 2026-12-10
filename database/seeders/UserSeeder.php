@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Domain\User\Models\User;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -104,12 +104,14 @@ class UserSeeder extends Seeder
             $username = $userData['username'];
             $email = $userData['email'];
             $password = $userData['password'];
+            $role = $userData['role'];
             unset($userData['password']);
 
             // Skip if user already exists by username
             $existing = User::where('username', $username)->first();
             if ($existing) {
                 $existing->update(array_merge($userData, ['password' => $password]));
+                $existing->syncRoles([$role]);
                 continue;
             }
 
@@ -120,7 +122,8 @@ class UserSeeder extends Seeder
                 $userData['email'] = $username . '@test.local';
             }
 
-            User::create(array_merge($userData, ['password' => $password]));
+            $user = User::create(array_merge($userData, ['password' => $password]));
+            $user->syncRoles([$role]);
         }
     }
 }

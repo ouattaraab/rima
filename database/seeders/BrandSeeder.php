@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Brand;
+use App\Domain\Referential\Models\Brand;
 use Illuminate\Database\Seeder;
 
 class BrandSeeder extends Seeder

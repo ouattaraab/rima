@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\ContractType;
+use App\Domain\Referential\Models\ContractType;
 use Illuminate\Database\Seeder;
 
 class ContractTypeSeeder extends Seeder

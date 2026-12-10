@@ -4,6 +4,10 @@
 @section('header', 'Modèles')
 
 @section('content')
+<a href="{{ route('referentials.index') }}" class="inline-flex items-center gap-1.5 text-[12px] text-slate-500 underline hover:text-slate-900 transition mb-6">
+    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+    Donnees de reference
+</a>
 <div x-data="{
     showAddModal: false,
     showEditModal: false,
@@ -34,11 +38,11 @@
     <div class="flex items-center justify-between mb-6">
         <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Modèles</p>
         <div class="flex items-center gap-2">
-            <a href="{{ route('referentials.models.export') }}" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">
+            <a href="{{ route('referentials.models.export') }}" class="inline-flex items-center gap-2 rounded-full bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                 Exporter
             </a>
-            <button @click="showImportModal = true" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">
+            <button @click="showImportModal = true" class="inline-flex items-center gap-2 rounded-full bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                 Importer
             </button>
@@ -101,7 +105,7 @@
     {{-- Add Modal --}}
     <template x-teleport="body">
         <div x-show="showAddModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showAddModal = false" x-cloak>
-            <div x-show="showAddModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
+            <div x-show="showAddModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white w-full max-w-md mx-4 overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200">
                     <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Ajouter un modèle</p>
                 </div>
@@ -111,8 +115,8 @@
                         <div>
                             <label for="add-brand_id" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Marque</label>
                             <select name="brand_id" id="add-brand_id" x-ref="add_brand_id"
-                                class="w-full h-10 px-3 border bg-white text-[13px] text-slate-900 focus:outline-none focus:ring-0 transition"
-                                :class="addErrors.brand_id ? 'border-red-400 focus:border-red-400' : 'border-slate-200 focus:border-[#2DB56B]'"
+                                class="filter-input w-full text-[13px]"
+                                :class="addErrors.brand_id ? 'border-b-rose-400 focus:border-b-rose-500' : ''"
                                 @change="delete addErrors.brand_id">
                                 <option value="">Sélectionner une marque</option>
                                 @foreach($brands as $brand)
@@ -127,8 +131,8 @@
                         <div>
                             <label for="add-name" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Nom</label>
                             <input type="text" name="name" id="add-name" x-ref="add_name" value="{{ old('name') }}" placeholder="Nom du modèle"
-                                class="w-full h-10 px-3 border bg-white text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0 transition"
-                                :class="addErrors.name ? 'border-red-400 focus:border-red-400' : 'border-slate-200 focus:border-[#2DB56B]'"
+                                class="filter-input w-full text-[13px]"
+                                :class="addErrors.name ? 'border-b-rose-400 focus:border-b-rose-500' : ''"
                                 @input="delete addErrors.name">
                             <p x-show="addErrors.name" x-text="addErrors.name" class="mt-1 text-[12px] text-red-500"></p>
                             @error('name')
@@ -138,7 +142,7 @@
                         <div>
                             <label for="add-category" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Catégorie</label>
                             <select name="category" id="add-category"
-                                class="w-full h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-900 focus:outline-none focus:border-[#2DB56B] focus:ring-0 transition">
+                                class="filter-input w-full text-[13px]">
                                 <option value="">Sélectionner une catégorie</option>
                                 @foreach($categories as $cat)
                                     <option value="{{ $cat->name }}" {{ old('category') == $cat->name ? 'selected' : '' }}>{{ $cat->name }}</option>
@@ -150,7 +154,7 @@
                         </div>
                     </div>
                     <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                        <button type="button" @click="showAddModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
+                        <button type="button" @click="showAddModal = false" class="rounded-full bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
                         <button type="submit" class="rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] px-4 h-10 transition-colors">Enregistrer</button>
                     </div>
                 </form>
@@ -161,7 +165,7 @@
     {{-- Edit Modal --}}
     <template x-teleport="body">
         <div x-show="showEditModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showEditModal = false" x-cloak>
-            <div x-show="showEditModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
+            <div x-show="showEditModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white w-full max-w-md mx-4 overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200">
                     <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Modifier le modèle</p>
                 </div>
@@ -172,8 +176,8 @@
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Marque</label>
                             <select name="brand_id" x-model="editItem.brand_id"
-                                class="w-full h-10 px-3 border bg-white text-[13px] text-slate-900 focus:outline-none focus:ring-0 transition"
-                                :class="editErrors.brand_id ? 'border-red-400 focus:border-red-400' : 'border-slate-200 focus:border-[#2DB56B]'"
+                                class="filter-input w-full text-[13px]"
+                                :class="editErrors.brand_id ? 'border-b-rose-400 focus:border-b-rose-500' : ''"
                                 @change="delete editErrors.brand_id">
                                 <option value="">Sélectionner une marque</option>
                                 @foreach($brands as $brand)
@@ -188,8 +192,8 @@
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Nom</label>
                             <input type="text" name="name" x-model="editItem.name"
-                                class="w-full h-10 px-3 border bg-white text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0 transition"
-                                :class="editErrors.name ? 'border-red-400 focus:border-red-400' : 'border-slate-200 focus:border-[#2DB56B]'"
+                                class="filter-input w-full text-[13px]"
+                                :class="editErrors.name ? 'border-b-rose-400 focus:border-b-rose-500' : ''"
                                 @input="delete editErrors.name">
                             <p x-show="editErrors.name" x-text="editErrors.name" class="mt-1 text-[12px] text-red-500"></p>
                             @error('name')
@@ -199,7 +203,7 @@
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Catégorie</label>
                             <select name="category" x-model="editItem.category"
-                                class="w-full h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-900 focus:outline-none focus:border-[#2DB56B] focus:ring-0 transition">
+                                class="filter-input w-full text-[13px]">
                                 <option value="">Sélectionner une catégorie</option>
                                 @foreach($categories as $cat)
                                     <option value="{{ $cat->name }}">{{ $cat->name }}</option>
@@ -225,7 +229,7 @@
                         </div>
                     </div>
                     <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                        <button type="button" @click="showEditModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
+                        <button type="button" @click="showEditModal = false" class="rounded-full bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
                         <button type="submit" class="rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] px-4 h-10 transition-colors">Mettre à jour</button>
                     </div>
                 </form>
@@ -236,7 +240,7 @@
     {{-- Import Modal --}}
     <template x-teleport="body">
         <div x-show="showImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showImportModal = false" x-cloak>
-            <div x-show="showImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden" x-data="{ importTab: 'combined' }">
+            <div x-show="showImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white w-full max-w-md mx-4 overflow-hidden" x-data="{ importTab: 'combined' }">
                 <div class="px-6 py-4 border-b border-slate-200">
                     <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Importer des modeles</p>
                     <div class="flex gap-1 mt-3">
@@ -253,7 +257,7 @@
                 <form x-show="importTab === 'combined'" action="{{ route('referentials.models.import-combined') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="p-6 space-y-4">
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                        <div class="bg-emerald-50 border border-emerald-200  p-3">
                             <p class="text-[12px] font-semibold text-emerald-800 mb-1">Format attendu</p>
                             <p class="text-[12px] text-emerald-700">Fichier Excel avec 3 colonnes : <strong>Marque</strong>, <strong>Modele</strong>, <strong>Categorie</strong>.</p>
                             <p class="text-[12px] text-emerald-600 mt-1">Les marques et categories seront creees automatiquement si elles n'existent pas.</p>
@@ -268,7 +272,7 @@
                         </div>
                     </div>
                     <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                        <button type="button" @click="showImportModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
+                        <button type="button" @click="showImportModal = false" class="rounded-full bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
                         <button type="submit" class="rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] px-4 h-10 transition-colors">Importer</button>
                     </div>
                 </form>
@@ -277,7 +281,7 @@
                 <form x-show="importTab === 'standard'" action="{{ route('referentials.models.import') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="p-6 space-y-4">
-                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                        <div class="bg-slate-50  p-3">
                             <p class="text-[12px] font-semibold text-slate-700 mb-1">Format attendu</p>
                             <p class="text-[12px] text-slate-600">Colonnes : <strong>Marque</strong> (doit exister), <strong>Nom</strong>, et optionnellement <strong>Categorie</strong>.</p>
                         </div>
@@ -291,7 +295,7 @@
                         </div>
                     </div>
                     <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                        <button type="button" @click="showImportModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
+                        <button type="button" @click="showImportModal = false" class="rounded-full bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
                         <button type="submit" class="rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] px-4 h-10 transition-colors">Importer</button>
                     </div>
                 </form>

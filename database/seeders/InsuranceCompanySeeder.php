@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\InsuranceCompany;
+use App\Domain\Referential\Models\InsuranceCompany;
 use Illuminate\Database\Seeder;
 
 class InsuranceCompanySeeder extends Seeder

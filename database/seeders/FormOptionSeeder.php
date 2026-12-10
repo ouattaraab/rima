@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\FormOption;
+use App\Domain\Referential\Models\FormOption;
 use Illuminate\Database\Seeder;
 
 class FormOptionSeeder extends Seeder
@@ -31,11 +31,12 @@ class FormOptionSeeder extends Seeder
             ['type' => 'transmission', 'value' => 'Automatique', 'sort_order' => 1],
             ['type' => 'transmission', 'value' => 'Manuelle', 'sort_order' => 2],
 
-            // Vehicle statuses
-            ['type' => 'status', 'value' => 'En service', 'sort_order' => 1],
+            // Vehicle statuses (Lot 9 F02 - alignement CDC Phase 2)
+            ['type' => 'status', 'value' => 'En service',    'sort_order' => 1],
             ['type' => 'status', 'value' => 'En reparation', 'sort_order' => 2],
-            ['type' => 'status', 'value' => 'Reforme', 'sort_order' => 3],
-            ['type' => 'status', 'value' => 'Cede', 'sort_order' => 4],
+            ['type' => 'status', 'value' => 'En sortie',     'sort_order' => 3],
+            ['type' => 'status', 'value' => 'Sorti',         'sort_order' => 4],
+            ['type' => 'status', 'value' => 'Annule',        'sort_order' => 5],
 
             // Contract types
             ['type' => 'contract_type', 'value' => 'Sous contrat', 'sort_order' => 1],

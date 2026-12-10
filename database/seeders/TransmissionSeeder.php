@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Transmission;
+use App\Domain\Referential\Models\Transmission;
 use Illuminate\Database\Seeder;
 
 class TransmissionSeeder extends Seeder

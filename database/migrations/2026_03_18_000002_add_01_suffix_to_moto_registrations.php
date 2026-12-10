@@ -7,6 +7,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            // REGEXP / CONCAT are MySQL-only; no data to migrate on test SQLite.
+            return;
+        }
         // Add '01' suffix to moto registrations that don't end with 2 digits
         // e.g. AA862RL → AA862RL01, but AA601NK01 stays AA601NK01
         DB::table('vehicles')
@@ -20,6 +24,9 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
         // Remove trailing '01' from motos that were updated
         // Only targets motos where the suffix was recently added
         DB::table('vehicles')

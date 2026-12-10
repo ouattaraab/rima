@@ -50,7 +50,7 @@
 
     {{-- Dropdown --}}
     <div x-show="open" x-transition.opacity.duration.150ms
-         class="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden"
+         class="absolute z-50 mt-1 w-full bg-white border border-slate-200  shadow-xl overflow-hidden"
          x-cloak>
 
         {{-- Scrollable list --}}

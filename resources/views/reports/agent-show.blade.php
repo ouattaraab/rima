@@ -197,11 +197,14 @@
                                 <td class="whitespace-nowrap px-5 py-3 border-l border-slate-100">
                                     @php
                                         $vClass = match($vehicle->status) {
-                                            'En service' => 'text-emerald-600',
+                                            'En service'    => 'text-emerald-600',
                                             'En reparation' => 'text-amber-600',
-                                            'Reforme' => 'text-slate-400',
-                                            'Cede' => 'text-red-600',
-                                            default => 'text-slate-400',
+                                            'En sortie'     => 'text-orange-600',
+                                            'Sorti'         => 'text-slate-400',
+                                            'Annule'        => 'text-rose-600',
+                                            'Reforme'       => 'text-slate-400',
+                                            'Cede'          => 'text-slate-400',
+                                            default         => 'text-slate-400',
                                         };
                                     @endphp
                                     <span class="text-[12px] font-medium {{ $vClass }}">{{ $vehicle->status ?? '-' }}</span>
@@ -277,7 +280,7 @@
                 }).addTo(map);
 
                 var statusLabels = { 'validated': 'Validé', 'synchronized': 'Synchronisé', 'rejected': 'Rejeté', 'draft': 'Brouillon' };
-                var popupContent = '<div style="font-family: DM Sans, sans-serif; font-size: 11px; line-height: 1.4; font-weight: 400;">'
+                var popupContent = '<div style="font-family: 'Baloo 2', sans-serif; font-size: 11px; line-height: 1.4; font-weight: 400;">'
                     + '<span style="font-weight: 500;">' + (props.registration_number || '-') + '</span><br>'
                     + '<span style="color: #64748b;">' + ((props.brand || '') + ' ' + (props.model || '')).trim() + '</span><br>'
                     + '<span style="color: ' + color + '; font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;">' + (statusLabels[props.form_status] || props.form_status || '-') + '</span>'

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Direction;
+use App\Domain\Referential\Models\Direction;
 use Illuminate\Database\Seeder;
 
 class DirectionSeeder extends Seeder

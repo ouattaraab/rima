@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Color;
+use App\Domain\Referential\Models\Color;
 use Illuminate\Database\Seeder;
 
 class ColorSeeder extends Seeder

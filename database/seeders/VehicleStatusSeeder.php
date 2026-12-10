@@ -2,14 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\VehicleStatus;
+use App\Domain\Referential\Models\VehicleStatus;
 use Illuminate\Database\Seeder;
 
 class VehicleStatusSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['En service', 'En reparation', 'Reforme', 'Cede'] as $name) {
+        // Lot 9 F02 : statuts CDC Phase 2
+        foreach (['En service', 'En reparation', 'En sortie', 'Sorti', 'Annule'] as $name) {
             VehicleStatus::updateOrCreate(['name' => $name]);
         }
     }

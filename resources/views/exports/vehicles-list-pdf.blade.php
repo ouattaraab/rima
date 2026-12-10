@@ -258,11 +258,15 @@
                     default => $v->form_status,
                 };
                 $vClass = match($v->status) {
-                    'En service' => 'vs-en-service',
+                    'En service'    => 'vs-en-service',
                     'En reparation' => 'vs-en-reparation',
-                    'Reforme' => 'vs-reforme',
-                    'Cede' => 'vs-cede',
-                    default => '',
+                    'En sortie'     => 'vs-en-sortie',
+                    'Sorti'         => 'vs-sorti',
+                    'Annule'        => 'vs-annule',
+                    // Legacy
+                    'Reforme'       => 'vs-sorti',
+                    'Cede'          => 'vs-sorti',
+                    default         => '',
                 };
             @endphp
             <tr>

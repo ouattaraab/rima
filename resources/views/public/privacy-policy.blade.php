@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Politique de Confidentialite - PRIMA</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full font-sans antialiased bg-white">
@@ -51,7 +51,7 @@
                     {{-- 2. Responsable du traitement --}}
                     <section>
                         <h2 class="text-lg font-semibold text-slate-900 mb-3">2. Responsable du traitement</h2>
-                        <div class="bg-slate-50 rounded-lg p-4 text-sm">
+                        <div class="bg-slate-50  p-4 text-sm">
                             <p><strong>SODECI</strong> — Societe de Distribution d'Eau de la Cote d'Ivoire</p>
                             <p class="mt-1">1, Avenue Christiani — Treichville, Abidjan, Cote d'Ivoire</p>
                             <p class="mt-1">Email : <a href="mailto:contact@sodeci.ci" class="text-[#2DB56B] underline">contact@sodeci.ci</a></p>
@@ -99,7 +99,7 @@
                     <section>
                         <h2 class="text-lg font-semibold text-slate-900 mb-3">4. Permissions de l'appareil</h2>
                         <p class="mb-3">L'application requiert les permissions suivantes :</p>
-                        <div class="overflow-hidden rounded-lg border border-slate-200">
+                        <div class="overflow-hidden ">
                             <table class="w-full text-sm">
                                 <thead class="bg-slate-50">
                                     <tr>

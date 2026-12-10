@@ -10,7 +10,9 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Expand the role enum on users table (MySQL enum requires raw SQL)
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('agent_cidec', 'supervisor_cidec', 'supervisor_sodeci', 'admin_sodeci', 'finance_dbcg', 'finance_dfc') NOT NULL");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('agent_cidec', 'supervisor_cidec', 'supervisor_sodeci', 'admin_sodeci', 'finance_dbcg', 'finance_dfc') NOT NULL");
+        }
 
         // 2. Add code_equipement to vehicles table
         Schema::table('vehicles', function (Blueprint $table) {
@@ -24,6 +26,8 @@ return new class extends Migration
             $table->dropColumn('code_equipement');
         });
 
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('agent_cidec', 'supervisor_cidec', 'supervisor_sodeci', 'admin_sodeci') NOT NULL");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('agent_cidec', 'supervisor_cidec', 'supervisor_sodeci', 'admin_sodeci') NOT NULL");
+        }
     }
 };

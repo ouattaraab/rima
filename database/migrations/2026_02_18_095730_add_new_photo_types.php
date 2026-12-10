@@ -10,6 +10,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
         DB::statement("ALTER TABLE vehicle_photos MODIFY COLUMN photo_type ENUM('front', 'rear', 'side', 'additional', 'registration_card', 'chassis', 'driver_license', 'registration_plate', 'temp_registration_plate') NOT NULL");
     }
 
@@ -18,6 +21,9 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
         DB::statement("ALTER TABLE vehicle_photos MODIFY COLUMN photo_type ENUM('front', 'rear', 'side', 'additional', 'registration_card', 'chassis') NOT NULL");
     }
 };

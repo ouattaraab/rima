@@ -1,13 +1,32 @@
 @import 'tailwindcss';
 
+/* ============================================
+   PRIMA Fonts - auto-hebergees (inspire GS2E)
+   ============================================ */
+@font-face{font-family:"Sora";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/sora-latin-600-normal.woff2") format("woff2");}
+@font-face{font-family:"Sora";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/sora-latin-700-normal.woff2") format("woff2");}
+@font-face{font-family:"Outfit";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/outfit-latin-400-normal.woff2") format("woff2");}
+@font-face{font-family:"Outfit";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/outfit-latin-500-normal.woff2") format("woff2");}
+@font-face{font-family:"Outfit";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/outfit-latin-600-normal.woff2") format("woff2");}
+@font-face{font-family:"Outfit";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/outfit-latin-700-normal.woff2") format("woff2");}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");}
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* ===== PRIMA Typographie (inspiree du design-system GS2E) =====
+       - Sora        : titres H1 à H5, hero, KPI (weights 600 / 700)
+       - Outfit      : body, labels, boutons, inputs (weights 400-700)
+       - JetBrains Mono : codes, référentiels, numéros techniques
+    */
+    --font-sans: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-heading: 'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+    /* Palette PRIMA SODECI - vert */
     --color-primary-50: #ECFDF5;
     --color-primary-100: #D1FAE5;
     --color-primary-200: #A7F3D0;
@@ -20,17 +39,87 @@
     --color-primary-900: #065F28;
 }
 
-/* Filter inputs: bottom-border only style (matches mobile) */
+/* ============================================
+   Tokens typographiques globaux (GS2E scale)
+   Utilisables partout via var(--font-size-X)
+   ============================================ */
+:root {
+    /* Echelle typo (taille / line-height / letter-spacing) */
+    --font-size-hero: 56px;    --line-height-hero: 64px;   --tracking-hero: -0.02em;
+    --font-size-h1: 44px;      --line-height-h1: 52px;     --tracking-h1: -0.01em;
+    --font-size-h2: 32px;      --line-height-h2: 40px;
+    --font-size-h3: 24px;      --line-height-h3: 32px;
+    --font-size-h4: 20px;      --line-height-h4: 28px;
+    --font-size-h5: 16px;      --line-height-h5: 24px;
+    --font-size-body-lg: 16px; --line-height-body-lg: 24px;
+    --font-size-body: 14px;    --line-height-body: 22px;
+    --font-size-body-sm: 13px; --line-height-body-sm: 20px;
+    --font-size-micro: 11px;   --line-height-micro: 16px;  --tracking-micro: 0.05em;
+    --font-size-btn-lg: 16px;  --line-height-btn-lg: 24px; --tracking-btn-lg: 0.04em;
+    --font-size-btn: 14px;     --line-height-btn: 20px;    --tracking-btn: 0.03em;
+    --font-size-btn-sm: 12px;  --line-height-btn-sm: 16px; --tracking-btn-sm: 0.02em;
+    --font-size-kpi: 32px;     --line-height-kpi: 40px;    --tracking-kpi: -0.02em;
+    --font-size-otp: 30px;     --line-height-otp: 36px;
+
+    /* Dimensions de controle */
+    --size-control: 44px;      /* inputs, boutons, cibles tactiles */
+    --size-control-sm: 36px;
+    --size-header: 56px;
+    --size-sidebar: 260px;
+
+    /* Rayons */
+    --radius-sm: 8px;
+    --radius-full: 9999px;
+}
+
+/* ============================================
+   Application globale des polices PRIMA
+   Outfit par defaut, Sora sur les titres
+   ============================================ */
+html,
+body,
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-sans), 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: 'ss01', 'cv11';
+}
+h1, h2, h3, h4, h5,
+.font-heading,
+[data-heading] {
+    font-family: var(--font-heading), 'Sora', ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+code, pre, kbd, samp, .font-mono {
+    font-family: var(--font-mono), ui-monospace, Consolas, monospace;
+}
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+}
+
+/* ============================================
+   PRIMA Design System v3
+   Inputs/selects/cards = CARRE
+   Boutons = rounded-full (pilule)
+   ============================================ */
+
+/* --- Filter inputs (sharp corners) --- */
 .filter-input {
     height: 2.5rem;
     padding: 0 0.75rem;
-    background-color: #F8FAF8;
+    background-color: #FFFFFF;
     border: none;
     border-bottom: 1.5px solid #E2E8F0;
+    border-radius: 0;
     font-size: 13px;
     color: #334155;
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.2s;
 }
 .filter-input:focus {
     border-bottom-color: #2DB56B;
@@ -49,15 +138,178 @@ input[type="date"].filter-input {
     color-scheme: light;
 }
 
-/* Scrollbar */
+/* --- Base look applied by default to ALL form fields unless overridden --- */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="url"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="search"],
+textarea,
+select {
+    height: 2.5rem;                       /* 40px */
+    padding: 0 0.75rem;
+    background-color: #FFFFFF;
+    border: none;
+    border-bottom: 1.5px solid #E2E8F0;
+    border-radius: 0 !important;
+    font-size: 13px;
+    color: #334155;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: var(--font-sans);
+    width: 100%;
+}
+textarea {
+    height: auto;
+    min-height: 80px;
+    padding: 0.625rem 0.75rem;
+    line-height: 1.5;
+}
+
+/* Native select arrow on all selects */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394A3B8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2rem;
+    cursor: pointer;
+}
+input[type="date"] { color-scheme: light; }
+
+/* Focus state */
+input:focus,
+select:focus,
+textarea:focus {
+    border-bottom-color: #2DB56B;
+    box-shadow: 0 0 0 2px rgba(45, 181, 107, 0.08);
+}
+
+/* Placeholder */
+input::placeholder, textarea::placeholder {
+    color: #94A3B8;
+}
+
+/* Disabled state */
+input:disabled, select:disabled, textarea:disabled {
+    background-color: #F1F5F9;
+    color: #94A3B8;
+    cursor: not-allowed;
+}
+
+/* Checkbox + radio keep natural shape */
+input[type="checkbox"], input[type="radio"] {
+    height: auto;
+    width: auto;
+    padding: 0;
+    border-radius: 0.125rem !important;
+    background: initial;
+    border: initial;
+}
+input[type="checkbox"]:focus, input[type="radio"]:focus {
+    box-shadow: none;
+}
+
+/* File input keeps basic look */
+input[type="file"] {
+    height: auto;
+    padding: 0.5rem;
+    background: transparent;
+    border: 1px dashed #CBD5E1;
+}
+
+/* ============================================
+   Force SHARP CORNERS everywhere (PRIMA design)
+   rounded-full / rounded-[9999] are kept for pills, avatars, dots
+   ============================================ */
+.rounded,
+.rounded-sm,
+.rounded-md,
+.rounded-lg,
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl {
+    border-radius: 0 !important;
+}
+.rounded-t, .rounded-t-sm, .rounded-t-md, .rounded-t-lg, .rounded-t-xl,
+.rounded-b, .rounded-b-sm, .rounded-b-md, .rounded-b-lg, .rounded-b-xl,
+.rounded-l, .rounded-l-sm, .rounded-l-md, .rounded-l-lg, .rounded-l-xl,
+.rounded-r, .rounded-r-sm, .rounded-r-md, .rounded-r-lg, .rounded-r-xl,
+.rounded-tl, .rounded-tr, .rounded-bl, .rounded-br {
+    border-radius: 0 !important;
+}
+/* rounded-full stays for pills, avatars, badge dots */
+
+/* --- Scrollbar --- */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-/* Transitions */
-.fade-in { animation: fadeIn 0.3s ease-in-out; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+/* --- Animations --- */
+.fade-in { animation: fadeIn 0.3s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-/* Table styles */
+/* --- Table row hover --- */
 .table-row-hover:hover { background-color: #f8fafc; }
+
+/* --- Card (flat, no border, no shadow) --- */
+.card {
+    background: #ffffff;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* --- Table wrapper (flat, no border, no shadow) --- */
+.table-wrapper {
+    background: #ffffff;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+/* --- PRIMA table (used by x-table component) --- */
+.prima-table thead th {
+    background: #F8FAFC;
+    color: #64748B;
+    font-weight: 600;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 12px 20px;
+    text-align: left;
+    border-bottom: 1px solid #E2E8F0;
+    white-space: nowrap;
+}
+.prima-table tbody td {
+    padding: 14px 20px;
+    border-bottom: 1px solid #F1F5F9;
+    color: #334155;
+    vertical-align: middle;
+    font-size: 13px;
+}
+.prima-table tbody tr:last-child td { border-bottom: 0; }
+.prima-table tbody tr:hover { background: #F8FAFC; }
+.prima-table tbody tr.row-striped:nth-child(even) { background: #FAFBFC; }
+
+/* --- Classes utilitaires typo PRIMA (basees sur echelle GS2E) --- */
+.text-hero   { font-size: var(--font-size-hero);    line-height: var(--line-height-hero);    letter-spacing: var(--tracking-hero); }
+.text-h1     { font-size: var(--font-size-h1);      line-height: var(--line-height-h1);      letter-spacing: var(--tracking-h1); }
+.text-h2     { font-size: var(--font-size-h2);      line-height: var(--line-height-h2); }
+.text-h3     { font-size: var(--font-size-h3);      line-height: var(--line-height-h3); }
+.text-h4     { font-size: var(--font-size-h4);      line-height: var(--line-height-h4); }
+.text-h5     { font-size: var(--font-size-h5);      line-height: var(--line-height-h5); }
+.text-body-lg { font-size: var(--font-size-body-lg); line-height: var(--line-height-body-lg); }
+.text-body-sm { font-size: var(--font-size-body-sm); line-height: var(--line-height-body-sm); }
+.text-micro  { font-size: var(--font-size-micro);   line-height: var(--line-height-micro);   letter-spacing: var(--tracking-micro); text-transform: uppercase; }
+.text-kpi    { font-size: var(--font-size-kpi);     line-height: var(--line-height-kpi);     letter-spacing: var(--tracking-kpi); font-family: var(--font-heading); font-weight: 700; }
+.text-btn    { font-size: var(--font-size-btn);     line-height: var(--line-height-btn);     letter-spacing: var(--tracking-btn); }
+.text-btn-lg { font-size: var(--font-size-btn-lg);  line-height: var(--line-height-btn-lg);  letter-spacing: var(--tracking-btn-lg); }
+.text-btn-sm { font-size: var(--font-size-btn-sm);  line-height: var(--line-height-btn-sm);  letter-spacing: var(--tracking-btn-sm); }

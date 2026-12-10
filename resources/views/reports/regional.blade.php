@@ -4,19 +4,20 @@
 @section('header', 'Avancement par structure')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-5" x-data="{ tab: 'direction' }">
 
     {{-- Header --}}
     <div class="flex items-center justify-between">
         <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Avancement par structure</p>
-        <a href="{{ route('reports.regional.export', ['structures' => $selectedStructures ?? [], 'directions' => $selectedDirections ?? [], 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+        <a href="{{ route('reports.regional.export', ['structures' => $selectedStructures ?? [], 'directions' => $selectedDirections ?? [], 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
+           class="inline-flex items-center gap-2 rounded-full bg-white text-slate-900 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
             Exporter Excel
         </a>
     </div>
 
     {{-- Filters --}}
-    <form method="GET" action="{{ route('reports.regional') }}" class="relative z-30 border-b border-slate-200 pb-4">
+    <form method="GET" action="{{ route('reports.regional') }}" class="relative z-30 border-t border-dashed border-slate-200 pt-4 pb-4">
         <div class="flex flex-wrap items-center gap-3">
             <x-structure-multiselect :structures="$structures" :selected="$selectedStructures ?? []" />
 
@@ -56,13 +57,13 @@
                     </button>
                 </div>
                 <div x-show="open" x-transition.opacity.duration.150ms
-                     class="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden" x-cloak>
+                     class="absolute z-50 mt-1 w-full bg-white shadow-xl overflow-hidden" x-cloak>
                     <div style="max-height: 240px; overflow-y: scroll; overscroll-behavior: contain;" x-on:wheel.stop>
                         <template x-for="item in filtered" :key="item.id">
                             <label class="flex items-center gap-2 px-3 py-1.5 hover:bg-slate-50 cursor-pointer text-[13px] text-slate-700"
                                    :class="{ 'bg-emerald-50/60': has(item.id) }">
                                 <input type="checkbox" :checked="has(item.id)" @change="toggle(item.id)"
-                                       class="w-3.5 h-3.5 rounded border-slate-300 text-[#2DB56B] focus:ring-0 focus:ring-offset-0 cursor-pointer shrink-0">
+                                       class="w-3.5 h-3.5 border-slate-300 text-[#2DB56B] focus:ring-0 focus:ring-offset-0 cursor-pointer shrink-0">
                                 <span x-text="item.l" class="truncate"></span>
                             </label>
                         </template>
@@ -81,36 +82,48 @@
 
             <input type="date" name="date_from" value="{{ $dateFrom }}" class="filter-input">
             <input type="date" name="date_to" value="{{ $dateTo }}" class="filter-input">
-            <button type="submit" class="inline-flex items-center justify-center rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] font-medium h-10 px-4 transition-colors">Filtrer</button>
+            <button type="submit"
+                    style="background-color: #2DB56B; color: #fff;"
+                    class="inline-flex items-center justify-center rounded-full text-[13px] font-medium h-10 px-4 transition cursor-pointer hover:brightness-95">Filtrer</button>
             @if(!empty($selectedStructures) || !empty($selectedDirections) || $dateFrom || $dateTo)
                 <a href="{{ route('reports.regional') }}" class="text-[12px] text-slate-500 hover:text-slate-900 underline transition-colors">Reinitialiser</a>
             @endif
         </div>
     </form>
 
-    {{-- KPI Cards --}}
+    {{-- KPI Cards (style compliance: gros nombres + label uppercase + hint subtle) --}}
     <div class="grid grid-cols-2 gap-0 lg:grid-cols-4">
-        <div class="p-5">
+        <div class="p-5 transition-all hover:bg-slate-50/50" style="border-bottom: 3px solid transparent;">
             <p class="text-3xl font-bold text-slate-900">{{ number_format($total) }}</p>
-            <p class="mt-1 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Total inventories</p>
+            <p class="mt-1 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Total inventaires</p>
+            <p class="mt-1.5 text-[10px] font-medium text-slate-300">collectes sur la periode</p>
         </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold text-slate-900">{{ number_format($validated) }}</p>
+        <div class="p-5 border-l border-dashed border-slate-200 transition-all hover:bg-slate-50/50" style="border-bottom: 3px solid transparent;">
+            <p class="text-3xl font-bold" style="color: #2DB56B;">{{ number_format($validated) }}</p>
             <p class="mt-1 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Validees</p>
+            <p class="mt-1.5 text-[10px] font-medium text-slate-300">fiches confirmees</p>
         </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold text-emerald-600">{{ $completionRate }}%</p>
-            <p class="mt-1 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Taux completude</p>
+        <div class="p-5 border-l border-dashed border-slate-200 transition-all hover:bg-slate-50/50"
+             style="background-color: {{ $completionRate >= 80 ? '#e6f7ed' : 'transparent' }}; border-bottom: 3px solid {{ $completionRate >= 80 ? '#2DB56B' : 'transparent' }};">
+            <p class="text-3xl font-bold" style="color: {{ $completionRate >= 80 ? '#2DB56B' : '#0f172a' }};">{{ $completionRate }}%</p>
+            <p class="mt-1 text-[11px] font-medium uppercase tracking-wide" style="color: {{ $completionRate >= 80 ? '#2DB56B' : '#94a3b8' }};">Taux completude</p>
+            <p class="mt-1.5 text-[10px] font-medium" style="color: {{ $completionRate >= 80 ? '#2DB56B' : '#cbd5e1' }};">
+                {{ $completionRate >= 80 ? 'Objectif atteint' : 'Sous l\'objectif (80%)' }}
+            </p>
         </div>
-        <div class="p-5 border-l border-dashed border-slate-200">
-            <p class="text-3xl font-bold {{ $rejectionRate > 5 ? 'text-red-600' : 'text-slate-900' }}">{{ $rejectionRate }}%</p>
-            <p class="mt-1 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Taux rejet</p>
+        <div class="p-5 border-l border-dashed border-slate-200 transition-all hover:bg-slate-50/50"
+             style="background-color: {{ $rejectionRate > 5 ? '#fef2f2' : 'transparent' }}; border-bottom: 3px solid {{ $rejectionRate > 5 ? '#dc2626' : 'transparent' }};">
+            <p class="text-3xl font-bold" style="color: {{ $rejectionRate > 5 ? '#dc2626' : '#0f172a' }};">{{ $rejectionRate }}%</p>
+            <p class="mt-1 text-[11px] font-medium uppercase tracking-wide" style="color: {{ $rejectionRate > 5 ? '#dc2626' : '#94a3b8' }};">Taux rejet</p>
+            <p class="mt-1.5 text-[10px] font-medium" style="color: {{ $rejectionRate > 5 ? '#dc2626' : '#cbd5e1' }};">
+                {{ $rejectionRate > 5 ? 'Au-dessus du seuil (5%)' : 'Sous controle' }}
+            </p>
         </div>
     </div>
 
     {{-- Bar Chart by Direction --}}
     @if($byDirection->count() > 0)
-    <div class="p-6 border-t border-dashed border-slate-200 border-b">
+    <div class="border-t border-dashed border-slate-200 pt-5">
         <h3 class="mb-4 text-[13px] font-semibold uppercase tracking-wide text-slate-900">Vehicules par direction</h3>
         <div class="relative" style="height: {{ max(300, $byDirection->count() * 32 + 80) }}px;">
             <canvas id="directionChart"></canvas>
@@ -118,119 +131,135 @@
     </div>
     @endif
 
-    {{-- Tabs: Direction / Structure --}}
-    <div x-data="{ tab: 'direction' }">
-        {{-- Tab bar --}}
-        <div class="flex items-center gap-0 border-b border-slate-200 px-5">
-            <button @click="tab = 'direction'" type="button"
-                    class="relative px-4 py-3 text-[13px] font-semibold uppercase tracking-wide transition-colors"
-                    :class="tab === 'direction' ? 'text-[#2DB56B]' : 'text-slate-400 hover:text-slate-600'">
-                Synthese par direction
-                <span class="ml-1 text-[11px] font-normal" :class="tab === 'direction' ? 'text-[#2DB56B]' : 'text-slate-300'">({{ $byDirection->count() }})</span>
-                <span class="absolute bottom-0 left-0 right-0 h-[2px] rounded-full transition-colors"
-                      :class="tab === 'direction' ? 'bg-[#2DB56B]' : 'bg-transparent'"></span>
+    {{-- Tabs Direction / Structure : style compliance (card-tabs avec bg actif) --}}
+    <div class="border-t border-dashed border-slate-200 pt-5">
+        <p class="mb-3 text-[11px] font-medium text-slate-400 uppercase tracking-wider">Vue detaillee</p>
+        <div class="grid grid-cols-2 gap-0">
+            <button type="button" @click="tab = 'direction'"
+                    :style="tab === 'direction' ? 'background-color: #e6f7ed; border-bottom: 3px solid #2DB56B;' : 'border-bottom: 3px solid transparent;'"
+                    class="p-5 text-left transition-all cursor-pointer hover:bg-slate-50/50">
+                <p class="text-3xl font-bold" :style="tab === 'direction' ? 'color: #2DB56B;' : 'color: #0f172a;'">{{ $byDirection->count() }}</p>
+                <p class="mt-1 text-[11px] font-medium uppercase tracking-wide" :style="tab === 'direction' ? 'color: #2DB56B;' : 'color: #94a3b8;'">Synthese par direction</p>
+                <p class="mt-1.5 text-[10px] font-medium transition-all" :style="tab === 'direction' ? 'color: #2DB56B;' : 'color: #94a3b8;'">
+                    <span x-show="tab === 'direction'" class="flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3"/></svg>
+                        Detail ci-dessous
+                    </span>
+                    <span x-show="tab !== 'direction'" class="flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        Cliquez pour voir
+                    </span>
+                </p>
             </button>
-            <button @click="tab = 'structure'" type="button"
-                    class="relative px-4 py-3 text-[13px] font-semibold uppercase tracking-wide transition-colors"
-                    :class="tab === 'structure' ? 'text-[#2DB56B]' : 'text-slate-400 hover:text-slate-600'">
-                Detail par structure
-                <span class="ml-1 text-[11px] font-normal" :class="tab === 'structure' ? 'text-[#2DB56B]' : 'text-slate-300'">({{ $byRegion->count() }})</span>
-                <span class="absolute bottom-0 left-0 right-0 h-[2px] rounded-full transition-colors"
-                      :class="tab === 'structure' ? 'bg-[#2DB56B]' : 'bg-transparent'"></span>
+            <button type="button" @click="tab = 'structure'"
+                    :style="tab === 'structure' ? 'background-color: #e6f7ed; border-bottom: 3px solid #2DB56B;' : 'border-bottom: 3px solid transparent;'"
+                    class="p-5 text-left transition-all cursor-pointer hover:bg-slate-50/50 border-l border-dashed border-slate-200">
+                <p class="text-3xl font-bold" :style="tab === 'structure' ? 'color: #2DB56B;' : 'color: #0f172a;'">{{ $byRegion->count() }}</p>
+                <p class="mt-1 text-[11px] font-medium uppercase tracking-wide" :style="tab === 'structure' ? 'color: #2DB56B;' : 'color: #94a3b8;'">Detail par structure</p>
+                <p class="mt-1.5 text-[10px] font-medium transition-all" :style="tab === 'structure' ? 'color: #2DB56B;' : 'color: #94a3b8;'">
+                    <span x-show="tab === 'structure'" class="flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3"/></svg>
+                        Detail ci-dessous
+                    </span>
+                    <span x-show="tab !== 'structure'" class="flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        Cliquez pour voir
+                    </span>
+                </p>
             </button>
         </div>
+    </div>
 
-        {{-- Tab content: Synthese par direction --}}
-        <div x-show="tab === 'direction'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="overflow-x-auto">
-            <table class="w-full">
-                <thead>
-                    <tr class="border-b border-slate-200">
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Direction</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Total</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Validees</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">En attente</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Rejetees</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Taux completude</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($byDirection as $row)
-                    <tr class="hover:bg-slate-50/50 transition-colors">
-                        <td class="px-5 py-3.5">
-                            <span class="text-[13px] font-medium text-slate-900">{{ $row->direction_code }}</span>
-                            <span class="block text-[12px] text-slate-400">{{ $row->direction_name }}</span>
-                        </td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-900 text-right font-mono border-l border-slate-100">{{ $row->total }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-emerald-600 text-right font-mono border-l border-slate-100">{{ $row->validated }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-amber-600 text-right font-mono border-l border-slate-100">{{ $row->synchronized }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-red-600 text-right font-mono border-l border-slate-100">{{ $row->rejected }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100">
-                            {{ $row->total > 0 ? round(($row->validated / $row->total) * 100, 1) : 0 }}%
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="6" class="px-5 py-16 text-center">
-                            <p class="text-[13px] text-slate-400">Aucune donnee disponible</p>
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+    {{-- Tab content: Synthese par direction --}}
+    <div x-show="tab === 'direction'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-slate-200">
+                    <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Direction</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Total</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Validees</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">En attente</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Rejetees</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Taux completude</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @forelse($byDirection as $row)
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <span class="text-[13px] font-medium text-slate-900">{{ $row->direction_code }}</span>
+                        <span class="block text-[12px] text-slate-400">{{ $row->direction_name }}</span>
+                    </td>
+                    <td class="px-5 py-3.5 text-[13px] text-slate-900 text-right font-mono border-l border-slate-100">{{ $row->total }}</td>
+                    <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100" style="color: #2DB56B;">{{ $row->validated }}</td>
+                    <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100" style="color: #d97706;">{{ $row->synchronized }}</td>
+                    <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100" style="color: #dc2626;">{{ $row->rejected }}</td>
+                    <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100">
+                        {{ $row->total > 0 ? round(($row->validated / $row->total) * 100, 1) : 0 }}%
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="6" class="px-5 py-16 text-center">
+                        <p class="text-[13px] text-slate-400">Aucune donnee disponible</p>
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-        {{-- Tab content: Detail par structure --}}
-        <div x-show="tab === 'structure'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="overflow-x-auto" x-cloak>
-            @if($byRegion->count() > 0)
-            <table class="w-full">
-                <thead>
-                    <tr class="border-b border-slate-200">
-                        <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Structure / CI</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Total</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Validees</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">En attente</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Rejetees</th>
-                        <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Taux completude</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach($byRegion as $row)
-                    <tr class="hover:bg-slate-50/50 transition-colors">
-                        <td class="px-5 py-3.5">
-                            <span class="text-[13px] font-medium text-slate-900">{{ $row->structure_ci }}-{{ $row->structure_name }}</span>
-                            @if($row->structure_sigle)
-                                <span class="text-[12px] text-slate-400"> ({{ $row->structure_sigle }})</span>
-                            @endif
-                        </td>
-                        <td class="px-5 py-3.5 text-[13px] text-slate-900 text-right font-mono border-l border-slate-100">{{ $row->total }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100">
-                            @if($row->validated > 0)
-                                <a href="{{ route('vehicles.index', ['form_status' => 'validated', 'structures' => [$row->structure_ci]]) }}" class="text-emerald-600 hover:underline">{{ $row->validated }}</a>
-                            @else
-                                <span class="text-emerald-600">{{ $row->validated }}</span>
-                            @endif
-                        </td>
-                        <td class="px-5 py-3.5 text-[13px] text-amber-600 text-right font-mono border-l border-slate-100">{{ $row->synchronized }}</td>
-                        <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100">
-                            @if($row->rejected > 0)
-                                <a href="{{ route('vehicles.index', ['form_status' => 'rejected', 'structures' => [$row->structure_ci]]) }}" class="text-red-600 hover:underline">{{ $row->rejected }}</a>
-                            @else
-                                <span class="text-red-600">{{ $row->rejected }}</span>
-                            @endif
-                        </td>
-                        <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100">
-                            {{ $row->total > 0 ? round(($row->validated / $row->total) * 100, 1) : 0 }}%
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            @else
-            <div class="px-5 py-16 text-center">
-                <p class="text-[13px] text-slate-400">Aucune donnee disponible</p>
-            </div>
-            @endif
+    {{-- Tab content: Detail par structure --}}
+    <div x-show="tab === 'structure'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="overflow-x-auto" x-cloak>
+        @if($byRegion->count() > 0)
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-slate-200">
+                    <th class="text-left px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide">Structure / CI</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Total</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Validees</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">En attente</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Rejetees</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-medium text-slate-400 uppercase tracking-wide border-l border-slate-200">Taux completude</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach($byRegion as $row)
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <span class="text-[13px] font-medium text-slate-900">{{ $row->structure_ci }}-{{ $row->structure_name }}</span>
+                        @if($row->structure_sigle)
+                            <span class="text-[12px] text-slate-400"> ({{ $row->structure_sigle }})</span>
+                        @endif
+                    </td>
+                    <td class="px-5 py-3.5 text-[13px] text-slate-900 text-right font-mono border-l border-slate-100">{{ $row->total }}</td>
+                    <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100">
+                        @if($row->validated > 0)
+                            <a href="{{ route('vehicles.index', ['form_status' => 'validated', 'structures' => [$row->structure_ci]]) }}" class="hover:underline" style="color: #2DB56B;">{{ $row->validated }}</a>
+                        @else
+                            <span style="color: #2DB56B;">{{ $row->validated }}</span>
+                        @endif
+                    </td>
+                    <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100" style="color: #d97706;">{{ $row->synchronized }}</td>
+                    <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100">
+                        @if($row->rejected > 0)
+                            <a href="{{ route('vehicles.index', ['form_status' => 'rejected', 'structures' => [$row->structure_ci]]) }}" class="hover:underline" style="color: #dc2626;">{{ $row->rejected }}</a>
+                        @else
+                            <span style="color: #dc2626;">{{ $row->rejected }}</span>
+                        @endif
+                    </td>
+                    <td class="px-5 py-3.5 text-[13px] text-right font-mono border-l border-slate-100">
+                        {{ $row->total > 0 ? round(($row->validated / $row->total) * 100, 1) : 0 }}%
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @else
+        <div class="px-5 py-16 text-center">
+            <p class="text-[13px] text-slate-400">Aucune donnee disponible</p>
         </div>
+        @endif
     </div>
 </div>
 @endsection
@@ -285,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 legend: {
                     position: 'top',
                     labels: {
-                        font: { size: 12, family: 'DM Sans' },
+                        font: { size: 12, family: 'Baloo 2' },
                         usePointStyle: true,
                         pointStyle: 'rect',
                         padding: 16,
@@ -303,12 +332,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 x: {
                     stacked: true,
                     grid: { color: 'rgba(226, 232, 240, 0.5)' },
-                    ticks: { font: { size: 11, family: 'DM Sans' }, color: '#94a3b8' },
+                    ticks: { font: { size: 11, family: 'Baloo 2' }, color: '#94a3b8' },
                 },
                 y: {
                     stacked: true,
                     grid: { display: false },
-                    ticks: { font: { size: 12, family: 'DM Sans' }, color: '#0f172a' },
+                    ticks: { font: { size: 12, family: 'Baloo 2' }, color: '#0f172a' },
                 },
             },
         },

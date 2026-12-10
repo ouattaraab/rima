@@ -7,6 +7,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
         // Add '01' suffix to ALL vehicles (motos + autos) whose registration
         // ends with a letter (no digit at the end).
         // Examples: AA119KC → AA119KC01, 2399KN → 2399KN01
@@ -24,6 +27,9 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
         // Remove trailing '01' that was added (only where it ends with letter+01)
         DB::table('vehicles')
             ->whereNotNull('registration_number')

@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
-use App\Models\Vehicle;
+use App\Domain\User\Models\User;
+use App\Domain\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -119,7 +119,7 @@ class VehicleFactory extends Factory
             'coverage_type' => null,
             'insurance_start_date' => null,
             'insurance_end_date' => null,
-            'status' => 'Reforme',
+            'status' => 'Sorti',
         ]);
     }
 }

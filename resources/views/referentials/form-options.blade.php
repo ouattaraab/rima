@@ -52,7 +52,7 @@
         <div class="flex items-center gap-2">
             {{-- Type filter --}}
             <form method="GET" action="{{ route('referentials.form-options') }}" class="flex items-center gap-2">
-                <select name="type" onchange="this.form.submit()" class="h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-600 focus:outline-none focus:border-[#2DB56B]">
+                <select name="type" onchange="this.form.submit()" class="filter-input w-auto min-w-[180px] text-[13px]">
                     <option value="">Tous les types</option>
                     @foreach($types as $t)
                         <option value="{{ $t }}" {{ $currentType === $t ? 'selected' : '' }}>{{ $t }}</option>
@@ -136,7 +136,7 @@
     {{-- Add Modal --}}
     <template x-teleport="body">
         <div x-show="showAddModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showAddModal = false" x-cloak>
-            <div x-show="showAddModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
+            <div x-show="showAddModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white w-full max-w-md mx-4 overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200">
                     <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Ajouter une option</p>
                 </div>
@@ -146,8 +146,8 @@
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Type</label>
                             <select name="type" x-ref="add_type"
-                                class="w-full h-10 px-3 border bg-white text-[13px] text-slate-900 focus:outline-none focus:ring-0 transition"
-                                :class="addErrors.type ? 'border-red-400 focus:border-red-400' : 'border-slate-200 focus:border-[#2DB56B]'">
+                                class="filter-input w-full text-[13px]"
+                                :class="addErrors.type ? 'border-b-rose-400 focus:border-b-rose-500' : ''">
                                 <option value="">Sélectionner un type</option>
                                 @foreach($types as $t)
                                     <option value="{{ $t }}">{{ $t }}</option>
@@ -158,8 +158,8 @@
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Valeur</label>
                             <input type="text" name="value" x-ref="add_value" placeholder="Ex: Essence, Blanc..."
-                                class="w-full h-10 px-3 border bg-white text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0 transition"
-                                :class="addErrors.value ? 'border-red-400 focus:border-red-400' : 'border-slate-200 focus:border-[#2DB56B]'"
+                                class="filter-input w-full text-[13px]"
+                                :class="addErrors.value ? 'border-b-rose-400 focus:border-b-rose-500' : ''"
                                 @input="delete addErrors.value">
                             <p x-show="addErrors.value" x-text="addErrors.value" class="mt-1 text-[12px] text-red-500"></p>
                             @error('value')
@@ -170,22 +170,22 @@
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Type parent</label>
                                 <input type="text" name="parent_type" placeholder="Ex: vehicle_type"
-                                    class="w-full h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0 focus:border-[#2DB56B] transition">
+                                    class="filter-input w-full text-[13px]">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Valeur parent</label>
                                 <input type="text" name="parent_value" placeholder="Ex: Auto"
-                                    class="w-full h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0 focus:border-[#2DB56B] transition">
+                                    class="filter-input w-full text-[13px]">
                             </div>
                         </div>
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Ordre d'affichage</label>
                             <input type="number" name="sort_order" value="0" min="0"
-                                class="w-full h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-900 focus:outline-none focus:ring-0 focus:border-[#2DB56B] transition">
+                                class="filter-input w-full text-[13px]">
                         </div>
                     </div>
                     <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                        <button type="button" @click="showAddModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
+                        <button type="button" @click="showAddModal = false" class="rounded-full bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
                         <button type="submit" class="rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] px-4 h-10 transition-colors">Enregistrer</button>
                     </div>
                 </form>
@@ -196,7 +196,7 @@
     {{-- Edit Modal --}}
     <template x-teleport="body">
         <div x-show="showEditModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showEditModal = false" x-cloak>
-            <div x-show="showEditModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
+            <div x-show="showEditModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white w-full max-w-md mx-4 overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200">
                     <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Modifier l'option</p>
                 </div>
@@ -207,13 +207,13 @@
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Type</label>
                             <input type="text" disabled :value="editItem.type"
-                                class="w-full h-10 px-3 border border-slate-200 bg-slate-50 text-[13px] text-slate-500">
+                                class="filter-input w-full text-[13px] bg-slate-100 text-slate-500">
                         </div>
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Valeur</label>
                             <input type="text" name="value" x-model="editItem.value"
-                                class="w-full h-10 px-3 border bg-white text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0 transition"
-                                :class="editErrors.value ? 'border-red-400 focus:border-red-400' : 'border-slate-200 focus:border-[#2DB56B]'"
+                                class="filter-input w-full text-[13px]"
+                                :class="editErrors.value ? 'border-b-rose-400 focus:border-b-rose-500' : ''"
                                 @input="delete editErrors.value">
                             <p x-show="editErrors.value" x-text="editErrors.value" class="mt-1 text-[12px] text-red-500"></p>
                         </div>
@@ -221,18 +221,18 @@
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Type parent</label>
                                 <input type="text" name="parent_type" x-model="editItem.parent_type"
-                                    class="w-full h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0 focus:border-[#2DB56B] transition">
+                                    class="filter-input w-full text-[13px]">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Valeur parent</label>
                                 <input type="text" name="parent_value" x-model="editItem.parent_value"
-                                    class="w-full h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:ring-0 focus:border-[#2DB56B] transition">
+                                    class="filter-input w-full text-[13px]">
                             </div>
                         </div>
                         <div>
                             <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Ordre d'affichage</label>
                             <input type="number" name="sort_order" x-model="editItem.sort_order" min="0"
-                                class="w-full h-10 px-3 border border-slate-200 bg-white text-[13px] text-slate-900 focus:outline-none focus:ring-0 focus:border-[#2DB56B] transition">
+                                class="filter-input w-full text-[13px]">
                         </div>
                         <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
                             <div>
@@ -250,7 +250,7 @@
                         </div>
                     </div>
                     <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                        <button type="button" @click="showEditModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
+                        <button type="button" @click="showEditModal = false" class="rounded-full bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
                         <button type="submit" class="rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] px-4 h-10 transition-colors">Mettre à jour</button>
                     </div>
                 </form>

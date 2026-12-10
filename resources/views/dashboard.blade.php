@@ -5,21 +5,21 @@
 
 @section('content')
     {{-- Filters --}}
-    <div class="mb-6">
-        <form method="GET" action="{{ route('dashboard') }}" class="border-b border-slate-200 pb-4">
-            <div class="flex flex-wrap items-center gap-3">
-                    <x-structure-multiselect :structures="$structures" :selected="request('structures', [])" />
-                <input type="date" name="date_from" value="{{ request('date_from') }}"
-                       class="filter-input">
-                <input type="date" name="date_to" value="{{ request('date_to') }}"
-                       class="filter-input">
-                <button type="submit" class="inline-flex items-center justify-center rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] font-medium h-10 px-5 transition-colors">Filtrer</button>
-                @if(request()->hasAny(['structures', 'date_from', 'date_to']))
-                    <a href="{{ route('dashboard') }}" class="text-[12px] text-slate-500 hover:text-slate-900 underline transition-colors">Réinitialiser</a>
-                @endif
-            </div>
-        </form>
-    </div>
+    <form method="GET" action="{{ route('dashboard') }}" class="pb-4 mb-6 border-b border-slate-100">
+        <div class="flex flex-wrap items-end gap-3">
+            <x-structure-multiselect :structures="$structures" :selected="request('structures', [])" />
+            <x-date-range fromName="date_from" toName="date_to" label="Période" class="min-w-[280px] flex-1" />
+            <x-btn type="submit" icon="filter">Filtrer</x-btn>
+            @if(request()->hasAny(['structures', 'date_from', 'date_to']))
+                <x-btn variant="ghost" href="{{ route('dashboard') }}">Réinitialiser</x-btn>
+            @endif
+        </div>
+    </form>
+
+    {{-- F16 : KPIs incorporation (MVP1) injectes dans le dashboard principal --}}
+    @isset($incorporationWidgets)
+        <x-incorporation-kpis :widgets="$incorporationWidgets" />
+    @endisset
 
     {{-- KPI Cards --}}
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-0 mb-8">
@@ -189,7 +189,7 @@
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false, cutout: '65%',
-                    plugins: { legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, family: 'DM Sans' } } } }
+                    plugins: { legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, family: 'Baloo 2' } } } }
                 }
             });
         }
@@ -207,7 +207,7 @@
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false, cutout: '65%',
-                    plugins: { legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, family: 'DM Sans' } } } }
+                    plugins: { legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, family: 'Baloo 2' } } } }
                 }
             });
         }
@@ -231,8 +231,8 @@
                     responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11, family: 'DM Sans' } }, grid: { color: '#f1f5f9' } },
-                        x: { ticks: { font: { size: 11, family: 'DM Sans' } }, grid: { display: false } }
+                        y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11, family: 'Baloo 2' } }, grid: { color: '#f1f5f9' } },
+                        x: { ticks: { font: { size: 11, family: 'Baloo 2' } }, grid: { display: false } }
                     }
                 }
             });
@@ -280,7 +280,7 @@
                 }).addTo(map);
 
                 var mapStatusLabels = { 'validated': 'Validé', 'synchronized': 'Synchronisé', 'rejected': 'Rejeté', 'draft': 'Brouillon' };
-                var popupContent = '<div style="font-family: DM Sans, sans-serif; font-size: 11px; line-height: 1.4; font-weight: 400;">'
+                var popupContent = '<div style="font-family: 'Baloo 2', sans-serif; font-size: 11px; line-height: 1.4; font-weight: 400;">'
                     + '<span style="font-weight: 500;">' + (props.registration_number || '-') + '</span><br>'
                     + '<span style="color: #64748b;">' + ((props.brand || '') + ' ' + (props.model || '')).trim() + '</span><br>'
                     + '<span style="color: ' + color + '; font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;">' + (mapStatusLabels[props.form_status] || props.form_status || '-') + '</span>'

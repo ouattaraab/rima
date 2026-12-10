@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Brand;
-use App\Models\VehicleModel;
+use App\Domain\Referential\Models\Brand;
+use App\Domain\Referential\Models\VehicleModel;
 use Illuminate\Database\Seeder;
 
 class VehicleModelSeeder extends Seeder

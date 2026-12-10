@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Structure;
+use App\Domain\Referential\Models\Structure;
 use Illuminate\Database\Seeder;
 
 class StructureSeeder extends Seeder

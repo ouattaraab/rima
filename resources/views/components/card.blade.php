@@ -9,28 +9,28 @@
     $paddings = [
         'none' => '',
         'sm' => 'p-4',
-        'md' => 'p-5 sm:p-6',
-        'lg' => 'p-6 sm:p-8',
+        'md' => 'p-4 sm:p-5',
+        'lg' => 'p-5 sm:p-6',
     ];
     $bodyPadding = $paddings[$padding] ?? $paddings['md'];
 @endphp
 
 <div {{ $attributes->merge(['class' => 'prima-card']) }}>
     @if($title || isset($header))
-    <div class="flex items-center justify-between gap-3 px-5 sm:px-6 pt-5">
+    <div class="flex items-center justify-between gap-3 px-4 sm:px-5 pt-4">
         @if(isset($header))
             {{ $header }}
         @else
             <div class="flex items-center gap-3 min-w-0">
                 @if($icon)
-                    <div class="w-10 h-10 rounded-md flex items-center justify-center bg-white text-[#009845] shrink-0">
+                    <div class="w-8 h-8 rounded-md flex items-center justify-center bg-white text-[#009845] shrink-0">
                         <x-icon :name="$icon" size="sm" />
                     </div>
                 @endif
                 <div class="min-w-0">
-                    <h3 class="font-heading text-[16px] font-bold text-slate-900 leading-tight truncate">{{ $title }}</h3>
+                    <h3 class="font-heading text-[15px] font-bold text-slate-900 leading-tight truncate">{{ $title }}</h3>
                     @if($description)
-                        <p class="text-[13px] text-slate-500 mt-0.5 truncate">{{ $description }}</p>
+                        <p class="text-[12px] text-slate-500 mt-0.5 truncate">{{ $description }}</p>
                     @endif
                 </div>
             </div>

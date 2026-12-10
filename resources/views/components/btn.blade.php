@@ -11,9 +11,9 @@
     $base = 'inline-flex items-center justify-center gap-2 rounded-full font-bold uppercase tracking-[0.03em] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
     $sizes = [
-        'sm' => 'h-9 px-4 text-[12px]',
-        'md' => 'h-11 px-5 text-[13px]',
-        'lg' => 'h-12 px-6 text-[14px]',
+        'sm' => 'h-8 px-3 text-[11px]',
+        'md' => 'h-9 px-4 text-[12px]',
+        'lg' => 'h-10 px-5 text-[13px]',
     ];
 
     $variants = [

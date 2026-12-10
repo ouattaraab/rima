@@ -4,6 +4,18 @@ import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 Alpine.start();
 
+// ---- Filtres : la liste se met à jour dès qu'un choix change ----------
+document.addEventListener('change', (e) => {
+    const form = e.target.closest('form[data-auto-submit]');
+    if (form && e.target.matches('select, input[type="date"], input[type="checkbox"][data-submit]')) form.requestSubmit();
+});
+// Les champs vides ne polluent pas l'adresse.
+document.addEventListener('submit', (e) => {
+    if (!e.target.matches('form[data-auto-submit]')) return;
+    e.target.querySelectorAll('input, select').forEach((c) => { if (c.name && c.value === '') c.disabled = true; });
+});
+window.addEventListener('pageshow', () => document.querySelectorAll('form[data-auto-submit] :disabled').forEach((c) => (c.disabled = false)));
+
 // ---- Modales communes -------------------------------------------------
 document.addEventListener('click', (e) => {
     const ouvrir = e.target.closest('[data-modal-open]');

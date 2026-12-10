@@ -15,7 +15,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 9px 12px;
+            padding: 7px 10px;
             border-radius: 5px;
             font-size: 13px;
             color: #475569;
@@ -41,7 +41,8 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 7px 12px 7px 40px;
+            padding: 6px 10px 6px 38px;
+            border-radius: 5px;
             font-size: 12.5px;
             color: #64748B;
             font-weight: 500;
@@ -67,7 +68,7 @@
             text-transform: uppercase;
             letter-spacing: 0.08em;
             padding: 0 12px;
-            margin: 20px 0 8px 0;
+            margin: 14px 0 4px 0;
         }
 
         /* Collapsible group button */
@@ -75,7 +76,8 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 9px 12px;
+            padding: 7px 10px;
+            border-radius: 5px;
             font-size: 13px;
             color: #475569;
             font-weight: 500;
@@ -113,11 +115,10 @@
              SIDEBAR - blanche, 240px
              ============================================ --}}
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-               class="fixed inset-y-0 left-0 z-50 w-[292px] bg-white border-r border-slate-200 transition-transform duration-200 lg:translate-x-0 lg:static lg:z-auto flex flex-col">
+               class="fixed inset-y-0 left-0 z-50 w-[260px] bg-white border-r border-slate-200 transition-transform duration-200 lg:translate-x-0 lg:static lg:z-auto flex flex-col">
 
             {{-- Logo header (fond teinte vert tres pale) --}}
-            <div class="h-16 flex items-center gap-3 px-5 shrink-0 border-b border-slate-100"
-                 style="background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);">
+            <div class="h-14 flex items-center gap-3 px-4 shrink-0 border-b border-slate-100">
                 <img src="{{ asset('logo_sodeci.png') }}" alt="SODECI" class="h-9 w-auto" style="object-fit: contain;">
                 <div class="pl-3 border-l border-emerald-200/70">
                     <span class="font-heading font-bold text-[15px] text-slate-900 tracking-tight">PRIMA</span>
@@ -126,7 +127,7 @@
             </div>
 
             {{-- Navigation --}}
-            <nav class="flex-1 px-0 py-3 overflow-y-auto sidebar-scroll">
+            <nav class="flex-1 px-2 py-2 overflow-y-auto sidebar-scroll" aria-label="Menu principal">
 
                 {{-- Tableau de bord (no label) --}}
                 @can('dashboard.view')
@@ -211,9 +212,6 @@
                         @can('registration.view')
                         <a href="{{ route('f08.index') }}" class="nav-subitem {{ request()->routeIs('f08.*') ? 'active' : '' }}">Immatriculations</a>
                         @endcan
-                        @can('photos.manage')
-                        <a href="{{ route('vehicles.index') }}" class="nav-subitem">Dossier photographique</a>
-                        @endcan
                     </div>
                 </div>
                 @endif
@@ -224,7 +222,7 @@
                      Carburant (F24) + Maintenance (F25) + Conformite (F27/F28) = MVP 3, masques en MVP 1
                      ============================================ --}}
                 @can('vehicle.view')
-                <p class="section-label">Exploitation</p>
+                <p class="section-label">Parc</p>
 
                 <a href="{{ route('vehicles.index') }}" class="nav-item {{ request()->routeIs('vehicles.*') ? 'active' : '' }}">
                     <x-icon name="truck" />
@@ -237,23 +235,20 @@
                      ============================================ --}}
                 @can('report.view')
                 <p class="section-label">Analyse</p>
-
-                <a href="{{ route('reports.regional') }}" class="nav-item {{ request()->routeIs('reports.regional') ? 'active' : '' }}">
-                    <x-icon name="chart-line-data-01" />
-                    Avancement structures
-                </a>
-                <a href="{{ route('reports.compliance') }}" class="nav-item {{ request()->routeIs('reports.compliance*') ? 'active' : '' }}">
-                    <x-icon name="pie-chart" />
-                    Conformité réglementaire
-                </a>
-                <a href="{{ route('reports.financial-tracking') }}" class="nav-item {{ request()->routeIs('reports.financial-tracking') ? 'active' : '' }}">
-                    <x-icon name="money-03" />
-                    Suivi DFC / DBCG
-                </a>
-                <a href="{{ route('reports.agents') }}" class="nav-item {{ request()->routeIs('reports.agents') ? 'active' : '' }}">
-                    <x-icon name="user-group" />
-                    Stats agents
-                </a>
+                @php $openRap = request()->routeIs('reports.*'); @endphp
+                <div x-data="{ open: {{ $openRap ? 'true' : 'false' }} }">
+                    <button @click="open = !open" :class="open ? 'open' : ''" class="nav-group">
+                        <x-icon name="chart-line-data-01" />
+                        Rapports
+                        <x-icon name="arrow-right-01" class="chevron !w-[14px] !h-[14px]" />
+                    </button>
+                    <div x-show="open" x-transition x-cloak>
+                        <a href="{{ route('reports.regional') }}" class="nav-subitem {{ request()->routeIs('reports.regional') ? 'active' : '' }}">Avancement structures</a>
+                        <a href="{{ route('reports.compliance') }}" class="nav-subitem {{ request()->routeIs('reports.compliance*') ? 'active' : '' }}">Conformité réglementaire</a>
+                        <a href="{{ route('reports.financial-tracking') }}" class="nav-subitem {{ request()->routeIs('reports.financial-tracking') ? 'active' : '' }}">Suivi DFC / DBCG</a>
+                        <a href="{{ route('reports.agents') }}" class="nav-subitem {{ request()->routeIs('reports.agents*') ? 'active' : '' }}">Statistiques agents</a>
+                    </div>
+                </div>
                 @endcan
 
                 {{-- ============================================
@@ -311,56 +306,6 @@
 
             </nav>
 
-            {{-- User footer (avec dropup) --}}
-            <div class="border-t border-slate-100 shrink-0 relative" x-data="{ open: false }">
-                <button @click="open = !open" class="w-full flex items-center gap-2.5 px-4 py-3 hover:bg-slate-50 transition">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #2DB56B, #009845);">
-                        <span class="text-white text-[11px] font-bold">{{ auth()->user()->initials }}</span>
-                    </div>
-                    <div class="flex-1 min-w-0 text-left">
-                        <p class="text-[12.5px] font-semibold text-slate-900 truncate">{{ auth()->user()->full_name }}</p>
-                        <p class="text-[10.5px] text-slate-500 truncate">{{ auth()->user()->role_label }}</p>
-                    </div>
-                    <x-icon name="arrow-up-01" class="w-4 h-4 text-slate-400 transition-transform shrink-0" ::class="open ? 'rotate-180' : ''" />
-                </button>
-
-                {{-- Dropup menu --}}
-                <div x-show="open" @click.away="open = false"
-                     x-transition:enter="transition ease-out duration-150"
-                     x-transition:enter-start="opacity-0 translate-y-2"
-                     x-transition:enter-end="opacity-100 translate-y-0"
-                     x-cloak
-                     class="absolute left-3 right-3 bottom-[76px] bg-white z-50 origin-bottom-left"
-                     style="box-shadow: 0 -16px 40px -8px rgba(15, 23, 42, 0.14), 0 -4px 12px -4px rgba(15, 23, 42, 0.06);">
-
-                    <div class="px-4 py-3 border-b border-slate-100" style="background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);">
-                        <p class="text-[11.5px] font-semibold text-slate-900 truncate leading-tight">{{ auth()->user()->full_name }}</p>
-                        <p class="text-[10px] text-slate-500 truncate mt-0.5">{{ auth()->user()->email }}</p>
-                    </div>
-
-                    <div class="py-1.5">
-                        <a href="#" class="flex items-center gap-3 px-4 py-2 text-[12px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
-                            <x-icon name="user" class="w-4 h-4 text-slate-400" />
-                            Mon profil
-                        </a>
-                        <a href="#" class="flex items-center gap-3 px-4 py-2 text-[12px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
-                            <x-icon name="lock-password" class="w-4 h-4 text-slate-400" />
-                            Changer mot de passe
-                        </a>
-                        <a href="#" class="flex items-center gap-3 px-4 py-2 text-[12px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
-                            <x-icon name="settings-02" class="w-4 h-4 text-slate-400" />
-                            Préférences
-                        </a>
-                        <div class="border-t border-slate-100 my-1"></div>
-                        <form method="POST" action="{{ route('logout') }}">@csrf
-                            <button type="submit" class="w-full flex items-center gap-3 px-4 py-2 text-[12px] text-rose-600 hover:bg-rose-50/60 font-medium transition">
-                                <x-icon name="logout-02" class="w-4 h-4" />
-                                Déconnexion
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
         </aside>
 
         {{-- ============================================
@@ -369,7 +314,7 @@
         <div class="flex-1 flex flex-col min-w-0">
 
             {{-- Header blanc 60px --}}
-            <header class="h-[60px] bg-white border-b border-slate-200 flex items-center justify-between px-6 lg:px-8 shrink-0">
+            <header class="h-14 bg-white border-b border-slate-200 flex items-center justify-between gap-4 px-4 lg:px-6 shrink-0">
 
                 {{-- Left : hamburger + breadcrumb --}}
                 <div class="flex items-center gap-3 min-w-0">
@@ -378,21 +323,38 @@
                     </button>
 
                     @hasSection('breadcrumb')
-                        <nav class="flex items-center gap-2 text-[13px] truncate">
+                        <nav class="flex items-center gap-2 text-[13px] truncate" aria-label="Fil d'Ariane">
                             @yield('breadcrumb')
                         </nav>
                     @else
-                        <h1 class="text-[14px] font-semibold text-slate-900 truncate">@yield('header', 'Dashboard')</h1>
+                        @php
+                            // La barre indique la rubrique ; le titre de la page n'est écrit qu'une fois, dans la page.
+                            $rubrique = match (true) {
+                                request()->routeIs('f01.*', 'f02.*', 'f03.*') => 'Programme et besoins',
+                                request()->routeIs('f04.*', 'f05.*', 'f06.*') => 'Acquisition',
+                                request()->routeIs('f07.*', 'f08.*', 'f09.*') => 'Mise en parc',
+                                request()->routeIs('incorporation.*') => 'Incorporation',
+                                request()->routeIs('vehicles.*') => 'Parc',
+                                request()->routeIs('reports.*') => 'Rapports',
+                                request()->routeIs('f41.*', 'f42.*', 'referentials.*') => 'Référentiels',
+                                request()->routeIs('users.*', 'roles.*', 'audit.*') => 'Administration',
+                                default => 'PRIMA',
+                            };
+                        @endphp
+                        <p class="text-[13px] font-medium text-slate-500 truncate">{{ $rubrique }}</p>
                     @endif
                 </div>
 
+                @can('vehicle.view')
+                <form method="GET" action="{{ route('vehicles.index') }}" class="hidden md:block flex-1 max-w-[420px] relative" role="search">
+                    <input type="hidden" name="form_status[]" value="all">
+                    <x-icon name="search-01" size="sm" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                    <input type="search" name="search" placeholder="Trouver un véhicule : immatriculation, châssis, marque" aria-label="Trouver un véhicule" class="!pl-9 !border-transparent !bg-[#F5F7FA] focus:!border-[#009845] focus:!bg-white">
+                </form>
+                @endcan
+
                 {{-- Right : role chip + bell + avatar --}}
                 <div class="flex items-center gap-2">
-
-                    {{-- Role chip (pill, no border, no dot) --}}
-                    <span class="hidden sm:inline-flex items-center px-3 py-1 bg-emerald-50 rounded-full">
-                        <span class="text-[10.5px] font-semibold text-emerald-700 uppercase tracking-wider">{{ auth()->user()->role_label }}</span>
-                    </span>
 
                     {{-- ============================================
                          NOTIFICATIONS - dropdown
@@ -404,8 +366,9 @@
                             ->limit(6)
                             ->get();
                     @endphp
+                    @can('notification.view')
                     <div x-data="{ open: false }" class="relative">
-                        <button @click="open = !open" class="relative text-slate-500 hover:text-slate-900 transition p-2 hover:bg-slate-50 rounded-full">
+                        <button @click="open = !open" aria-label="Notifications" class="relative text-slate-500 hover:text-slate-900 transition p-2 hover:bg-slate-50 rounded-full">
                             <x-icon name="notification-01" class="w-[19px] h-[19px]" />
                             @if($unreadNotificationsCount > 0)
                                 <span class="absolute top-0.5 right-0.5 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-white text-[9.5px] font-bold rounded-full border-2 border-white" style="background: #DC2626;">{{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}</span>
@@ -482,6 +445,8 @@
                         </div>
                     </div>
 
+                    @endcan
+
                     {{-- ============================================
                          PROFIL (header) - dropdown
                          ============================================ --}}
@@ -515,19 +480,7 @@
 
                             {{-- Menu items --}}
                             <div class="py-2">
-                                <a href="#" class="flex items-center gap-3 px-5 py-2.5 text-[12.5px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
-                                    <x-icon name="user" class="w-4 h-4 text-slate-400" />
-                                    Mon profil
-                                </a>
-                                <a href="#" class="flex items-center gap-3 px-5 py-2.5 text-[12.5px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
-                                    <x-icon name="lock-password" class="w-4 h-4 text-slate-400" />
-                                    Changer mot de passe
-                                </a>
-                                <a href="#" class="flex items-center gap-3 px-5 py-2.5 text-[12.5px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
-                                    <x-icon name="settings-02" class="w-4 h-4 text-slate-400" />
-                                    Préférences
-                                </a>
-                                <div class="border-t border-slate-100 my-1.5"></div>
+                                <p class="px-5 pb-2 text-[12px] text-slate-500">Connecté en tant que <span class="font-semibold text-slate-800">{{ auth()->user()->username }}</span></p>
                                 <form method="POST" action="{{ route('logout') }}">@csrf
                                     <button type="submit" class="w-full flex items-center gap-3 px-5 py-2.5 text-[12.5px] text-rose-600 hover:bg-rose-50/60 font-medium transition">
                                         <x-icon name="logout-02" class="w-4 h-4" />
@@ -555,7 +508,7 @@
                  style="box-shadow: 0 10px 40px rgba(15, 23, 42, 0.15), 0 4px 10px rgba(15, 23, 42, 0.08);"
                  x-cloak>
                 @if(session('success'))
-                <div class="flex items-start gap-3 px-4 py-3 bg-white border-l-4" style="border-left-color: #2DB56B;">
+                <div class="flex items-start gap-3 px-4 py-3 rounded-md bg-white border-l-4" style="border-left-color: #2DB56B;">
                     <span class="shrink-0 mt-0.5" style="color: #2DB56B;">
                         <x-icon name="checkmark-circle-02" class="w-5 h-5" />
                     </span>
@@ -566,7 +519,7 @@
                 </div>
                 @endif
                 @if(session('error'))
-                <div class="flex items-start gap-3 px-4 py-3 bg-white border-l-4" style="border-left-color: #dc2626;">
+                <div class="flex items-start gap-3 px-4 py-3 rounded-md bg-white border-l-4" style="border-left-color: #dc2626;">
                     <span class="shrink-0 mt-0.5" style="color: #dc2626;">
                         <x-icon name="alert-circle" class="w-5 h-5" />
                     </span>
@@ -580,7 +533,7 @@
             @endif
 
             {{-- Content --}}
-            <main class="flex-1 px-6 lg:px-8 py-6 overflow-y-auto">
+            <main class="flex-1 px-4 lg:px-6 py-5 overflow-y-auto">
                 @yield('content')
             </main>
         </div>

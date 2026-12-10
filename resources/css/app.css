@@ -58,11 +58,11 @@
     --font-size-btn-lg: 16px;  --line-height-btn-lg: 24px; --tracking-btn-lg: 0.04em;
     --font-size-btn: 14px;     --line-height-btn: 20px;    --tracking-btn: 0.03em;
     --font-size-btn-sm: 12px;  --line-height-btn-sm: 16px; --tracking-btn-sm: 0.02em;
-    --font-size-kpi: 32px;     --line-height-kpi: 40px;    --tracking-kpi: -0.02em;
+    --font-size-kpi: 26px;     --line-height-kpi: 32px;    --tracking-kpi: -0.02em;
     --font-size-otp: 30px;     --line-height-otp: 36px;
 
     /* Dimensions de controle */
-    --size-control: 44px;      /* inputs, boutons, cibles tactiles */
+    --size-control: 36px;      /* champs et boutons : compact */
     --size-control-sm: 36px;
     --size-header: 56px;
     --size-sidebar: 260px;
@@ -127,15 +127,15 @@ textarea, select {
     border: 1px solid var(--border-input);
     border-radius: var(--radius) !important;
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 13px;
     color: #0F172A;
     outline: none;
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 textarea {
     height: auto;
-    min-height: 88px;
-    padding: 0.625rem 0.75rem;
+    min-height: 64px;
+    padding: 0.5rem 0.75rem;
     line-height: 1.5;
 }
 
@@ -226,6 +226,7 @@ input[type="file"] {
 .prima-card-link:hover { background: var(--surface-card-hover); }
 
 /* --- Tableau commun --- */
+.prima-table th { padding: 9px 14px; }
 .prima-table thead th {
     background: #E8ECF2;
     color: #475569;
@@ -233,12 +234,12 @@ input[type="file"] {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 12px 16px;
+    padding: 9px 14px;
     text-align: left;
     white-space: nowrap;
 }
 .prima-table tbody td {
-    padding: 12px 16px;
+    padding: 9px 14px;
     border-bottom: 2px solid #FFFFFF;
     color: #334155;
     vertical-align: middle;
@@ -280,3 +281,21 @@ body:has(dialog.prima-modal[open]) { overflow: hidden; }
 /* Menus déroulants et panneaux écrits à la main (ils portent une ombre) : 5px.
    :where() garde une priorité nulle, rounded-full reste prioritaire. */
 :where([class*="shadow-"]) { border-radius: var(--radius); }
+
+/* ============================================
+   Compléments : tableaux, listes de détails, filtres
+   ============================================ */
+.prima-table th.num, .prima-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.prima-table th.actions, .prima-table td.actions { text-align: right; white-space: nowrap; }
+
+/* Fiche : libellé au-dessus de la valeur */
+.prima-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 24px; }
+.prima-dl dt { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #64748B; }
+.prima-dl dd { margin-top: 2px; font-size: 13px; color: #0F172A; overflow-wrap: anywhere; }
+
+/* Barre de filtres : une ligne, qui passe à la suite proprement */
+.prima-filters select.filter-input, .prima-filters select { width: auto; min-width: 160px; max-width: 240px; }
+.prima-filters input[type="date"] { width: 150px; }
+@media (max-width: 767px) {
+    .prima-filters select, .prima-filters input[type="date"] { width: 100%; max-width: none; }
+}

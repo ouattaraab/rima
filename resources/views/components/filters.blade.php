@@ -1,0 +1,40 @@
+@props([
+    'action' => null,
+    'search' => null,            // nom du paramètre de recherche, ex. "search"
+    'searchPlaceholder' => 'Rechercher…',
+    'keys' => [],                // paramètres de filtre, pour « Réinitialiser »
+    'moreKeys' => [],            // paramètres placés dans « Plus de filtres »
+])
+
+@php
+    $action = $action ?? url()->current();
+    $actifs = collect(array_merge($keys, $moreKeys, array_filter([$search])))->contains(fn ($k) => filled(request($k)));
+    $ouvert = collect($moreKeys)->contains(fn ($k) => filled(request($k)));
+@endphp
+
+{{-- La liste se met à jour dès qu'un choix change ; Entrée valide la recherche. --}}
+<form method="GET" action="{{ $action }}" data-auto-submit x-data="{ plus: {{ $ouvert ? 'true' : 'false' }} }"
+      {{ $attributes->merge(['class' => 'prima-filters mb-4']) }}>
+    <div class="flex flex-wrap items-center gap-2">
+        @if($search)
+            <div class="relative flex-1 min-w-[220px]">
+                <x-icon name="search-01" size="sm" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input type="search" name="{{ $search }}" value="{{ request($search) }}" placeholder="{{ $searchPlaceholder }}" aria-label="{{ $searchPlaceholder }}" class="filter-input !pl-9">
+            </div>
+        @endif
+        {{ $slot }}
+        @if(isset($more))
+            <button type="button" @click="plus = !plus" :aria-expanded="plus" class="h-9 inline-flex items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+                <x-icon name="filter" size="sm" /> <span x-text="plus ? 'Moins de filtres' : 'Plus de filtres'">Plus de filtres</span>
+            </button>
+        @endif
+        @if($actifs)
+            <a href="{{ $action }}" class="h-9 inline-flex items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-slate-600 hover:bg-slate-100">
+                <x-icon name="cancel-01" size="sm" /> Réinitialiser
+            </a>
+        @endif
+    </div>
+    @if(isset($more))
+        <div x-show="plus" x-cloak class="flex flex-wrap items-center gap-2 mt-2">{{ $more }}</div>
+    @endif
+</form>

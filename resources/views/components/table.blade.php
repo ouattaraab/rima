@@ -9,7 +9,7 @@
 --}}
 
 <div {{ $attributes->only('class')->merge(['class' => 'prima-card overflow-hidden']) }}>
-    <div class="overflow-x-auto">
+    <div class="relative overflow-x-auto">
         <table class="prima-table min-w-full text-[13px]">
             {{ $slot }}
         </table>

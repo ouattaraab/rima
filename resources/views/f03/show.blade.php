@@ -65,7 +65,7 @@
 
                 @if (in_array($request->state, ['draft', 'complement_requested'], true) && $proprietaire)
                     <x-btn variant="outline" icon="edit-02" :href="route('f03.edit', $request)">{{ $request->state === 'draft' ? 'Modifier' : 'Compléter' }}</x-btn>
-                    <form method="POST" action="{{ route('f03.submit', $request) }}">
+                    <form method="POST" action="{{ route('f03.submit', $request) }}" data-confirm="La demande sera transmise à la DBCG et ne sera plus modifiable." data-confirm-title="Soumettre la demande ?" data-confirm-label="Soumettre">
                         @csrf
                         <x-btn type="submit" icon="upload-02">{{ $request->state === 'draft' ? 'Soumettre à la DBCG' : 'Soumettre à nouveau' }}</x-btn>
                     </form>
@@ -120,7 +120,7 @@
     </x-card>
 
     <x-card title="Justification">
-        <p class="text-[13px] text-slate-700 whitespace-pre-line">{{ $request->detailed_justification }}</p>
+        <p class="text-[13px] text-slate-700 whitespace-pre-line">{{ $request->detailed_justification ?: '—' }}</p>
     </x-card>
 
     <x-card :title="'Pièces jointes (' . $request->attachments->count() . ')'">

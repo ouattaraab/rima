@@ -1,5 +1,6 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
+import { afficher } from './loading';
 
 window.Alpine = Alpine;
 Alpine.start();
@@ -58,5 +59,5 @@ document.addEventListener('click', (e) => {
     const lien = e.target.closest('a[data-confirm]');
     if (!lien) return;
     e.preventDefault();
-    demanderConfirmation(lien, () => { window.location.href = lien.href; });
+    demanderConfirmation(lien, () => { afficher(); window.location.href = lien.href; });
 });

@@ -104,26 +104,6 @@
             @endforeach
         </select>
 
-        {{-- État de la fiche (choix multiple) --}}
-        <fieldset class="w-full flex flex-wrap items-center gap-1.5">
-            <legend class="sr-only">État de la fiche</legend>
-            <span class="text-[12px] font-semibold text-slate-500 mr-1" aria-hidden="true">État de la fiche</span>
-            <label class="cursor-pointer">
-                <input type="checkbox" id="cb-all" name="form_status[]" value="all" class="sr-only peer" data-submit
-                       onchange="document.querySelectorAll('.status-cb').forEach(c => c.checked = false)"
-                       @checked($isAll)>
-                <span class="inline-block text-[12px] font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#2DB56B] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#009845]">Tous</span>
-            </label>
-            @foreach($etatsFiche as $value => [$label])
-                <label class="cursor-pointer">
-                    <input type="checkbox" name="form_status[]" value="{{ $value }}" class="sr-only peer status-cb" data-submit
-                           onchange="document.getElementById('cb-all').checked = false"
-                           @checked(in_array($value, $selectedStatuses))>
-                    <span class="inline-block text-[12px] font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#2DB56B] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#009845]">{{ $label }}</span>
-                </label>
-            @endforeach
-        </fieldset>
-
         <x-slot name="more">
             <select name="category" aria-label="Catégorie">
                 <option value="">Catégorie : toutes</option>
@@ -146,12 +126,35 @@
             <div class="w-full sm:w-72">
                 <x-structure-multiselect :structures="$structures" :selected="request('structures', [])" />
             </div>
-            <label class="flex items-center gap-2 text-[12px] text-slate-500">Collecté du
-                <input type="date" name="date_from" value="{{ request('date_from') }}" class="filter-input">
+            <div class="flex flex-wrap items-center gap-2">
+                <label class="flex items-center gap-2 text-[12px] text-slate-500">Collecté du
+                    <input type="date" name="date_from" value="{{ request('date_from') }}" class="filter-input">
+                </label>
+                <label class="flex items-center gap-2 text-[12px] text-slate-500">au
+                    <input type="date" name="date_to" value="{{ request('date_to') }}" class="filter-input">
+                </label>
+            </div>
+        </x-slot>
+        <x-slot name="below">
+        {{-- État de la fiche (choix multiple) --}}
+        <fieldset class="w-full flex flex-wrap items-center gap-1.5">
+            <legend class="sr-only">État de la fiche</legend>
+            <span class="text-[12px] font-semibold text-slate-500 mr-1" aria-hidden="true">État de la fiche</span>
+            <label class="cursor-pointer">
+                <input type="checkbox" id="cb-all" name="form_status[]" value="all" class="sr-only peer" data-submit
+                       onchange="document.querySelectorAll('.status-cb').forEach(c => c.checked = false)"
+                       @checked($isAll)>
+                <span class="inline-block text-[12px] font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#2DB56B] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#009845]">Tous</span>
             </label>
-            <label class="flex items-center gap-2 text-[12px] text-slate-500">au
-                <input type="date" name="date_to" value="{{ request('date_to') }}" class="filter-input">
-            </label>
+            @foreach($etatsFiche as $value => [$label])
+                <label class="cursor-pointer">
+                    <input type="checkbox" name="form_status[]" value="{{ $value }}" class="sr-only peer status-cb" data-submit
+                           onchange="document.getElementById('cb-all').checked = false"
+                           @checked(in_array($value, $selectedStatuses))>
+                    <span class="inline-block text-[12px] font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#2DB56B] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#009845]">{{ $label }}</span>
+                </label>
+            @endforeach
+        </fieldset>
         </x-slot>
     </x-filters>
 

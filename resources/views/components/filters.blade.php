@@ -9,7 +9,8 @@
 @php
     $action = $action ?? url()->current();
     $actifs = collect(array_merge($keys, $moreKeys, array_filter([$search])))->contains(fn ($k) => filled(request($k)));
-    $ouvert = collect($moreKeys)->contains(fn ($k) => filled(request($k)));
+    $nbPlus = collect($moreKeys)->filter(fn ($k) => filled(request($k)))->count();
+    $ouvert = $nbPlus > 0;
 @endphp
 
 {{-- La liste se met à jour dès qu'un choix change ; Entrée valide la recherche. --}}
@@ -24,8 +25,11 @@
         @endif
         {{ $slot }}
         @if(isset($more))
-            <button type="button" @click="plus = !plus" :aria-expanded="plus" class="h-9 inline-flex items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-                <x-icon name="filter" size="sm" /> <span x-text="plus ? 'Moins de filtres' : 'Plus de filtres'">Plus de filtres</span>
+            <button type="button" @click="plus = !plus" :aria-expanded="plus" class="prima-plus">
+                <x-icon name="filter" size="sm" />
+                <span x-text="plus ? 'Moins de filtres' : 'Plus de filtres'">Plus de filtres</span>
+                @if($nbPlus)<span class="prima-plus__nb" aria-label="{{ $nbPlus }} filtre(s) actif(s)">{{ $nbPlus }}</span>@endif
+                <x-icon name="arrow-down-01" size="sm" class="prima-plus__fleche" />
             </button>
         @endif
         @if($actifs)
@@ -35,6 +39,9 @@
         @endif
     </div>
     @if(isset($more))
-        <div x-show="plus" x-cloak class="flex flex-wrap items-center gap-2 mt-2">{{ $more }}</div>
+        <div x-show="plus" x-cloak x-transition.opacity class="prima-plus__panneau">{{ $more }}</div>
     @endif
+    @isset($below)
+        <div class="mt-3">{{ $below }}</div>
+    @endisset
 </form>

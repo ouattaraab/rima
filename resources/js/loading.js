@@ -14,8 +14,9 @@ function creer() {
     el.setAttribute('role', 'status');
     // « popover » : passe aussi au-dessus d'une modale ouverte.
     el.setAttribute('popover', 'manual');
-    el.innerHTML = '<div class="prima-loading__boite"><span class="prima-loading__roue" aria-hidden="true"></span>'
-        + '<span class="prima-loading__texte"></span></div>';
+    // Cercle de points blancs, sans cadre ; le texte reste lu par les lecteurs d'écran.
+    const points = Array.from({ length: 12 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
+    el.innerHTML = `<span class="prima-loading__roue" aria-hidden="true">${points}</span><span class="prima-loading__texte sr-only"></span>`;
     document.body.appendChild(el);
     return el;
 }

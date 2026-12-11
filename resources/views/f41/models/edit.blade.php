@@ -4,11 +4,12 @@
 @section('header', 'Modifier le modèle ' . $model->code)
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Modifier ' . $model->code"
                :description="$model->brand . ' ' . $model->model . ' · chaque modification est conservée dans l\'historique.'"
                :back="route('f41.models.show', [$grid, $model])" />
 
-<form method="POST" action="{{ route('f41.models.update', [$grid, $model]) }}" class="max-w-5xl space-y-4">
+<form method="POST" action="{{ route('f41.models.update', [$grid, $model]) }}" class="space-y-4">
     @csrf
     @method('PUT')
 
@@ -23,4 +24,5 @@
         <x-btn type="submit">Enregistrer</x-btn>
     </div>
 </form>
+</div>
 @endsection

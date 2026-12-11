@@ -4,13 +4,14 @@
 @section('header', 'Nouveau référentiel')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 @php
     $noms = ['ORG' => 'Organisation', 'VEH' => 'Véhicules', 'STA' => 'Statuts', 'BUD' => 'Budget', 'PAR' => 'Partenaires', 'MOT' => 'Motifs', 'PRM' => 'Paramètres', 'RGL' => 'Règles'];
 @endphp
 
 <x-page-header title="Nouveau référentiel" description="Ajoutez une entrée au catalogue de référence." :back="route('f42.index')" />
 
-<form method="POST" action="{{ route('f42.store') }}" class="max-w-5xl space-y-4">
+<form method="POST" action="{{ route('f42.store') }}" class="space-y-4">
     @csrf
 
     <x-card title="Identification">
@@ -43,4 +44,5 @@
         <x-btn type="submit">Créer le référentiel</x-btn>
     </div>
 </form>
+</div>
 @endsection

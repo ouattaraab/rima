@@ -4,9 +4,10 @@
 @section('header', 'Créer un programme budgétaire')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header title="Créer un programme budgétaire" description="Nouveau programme sans import de fichier." :back="route('f01.index')" />
 
-<div class="max-w-5xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Veuillez corriger les erreurs">
             <ul class="list-disc list-inside">
@@ -39,5 +40,6 @@
             <x-btn type="submit">Créer le programme</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

@@ -5,6 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
+<div>
     <x-page-header title="Nouveau rôle" :back="route('roles.index')" />
 
     <form action="{{ route('roles.store') }}" method="POST" class="space-y-4">
@@ -23,5 +24,6 @@
             <x-btn type="submit" variant="primary">Créer le rôle</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

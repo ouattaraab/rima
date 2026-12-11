@@ -4,6 +4,7 @@
 @section('header', 'Nouvelle version de ' . $value->code)
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 @php
     $typesValeur = ['text' => 'Texte', 'number' => 'Nombre', 'amount' => 'Montant', 'duration' => 'Durée', 'date' => 'Date', 'list' => 'Liste', 'boolean' => 'Oui / Non'];
     $sansCode = fn ($texte) => preg_replace('/^(CT|RG)-F\d+-\d+\s*:\s*/', '', $texte);
@@ -16,7 +17,7 @@
                :description="$referential->code . ' · ' . $value->code . ' — ' . $value->label . ' (effet depuis le ' . $value->effective_from?->format('d/m/Y') . ')'"
                :back="route('f42.show', $referential)" />
 
-<form method="POST" action="{{ route('f42.values.update', [$referential, $value]) }}" class="max-w-5xl space-y-4">
+<form method="POST" action="{{ route('f42.values.update', [$referential, $value]) }}" class="space-y-4">
     @csrf
     @method('PUT')
 
@@ -68,4 +69,5 @@
         <x-btn type="submit">Créer la nouvelle version</x-btn>
     </div>
 </form>
+</div>
 @endsection

@@ -25,9 +25,10 @@
 @endphp
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header title="Nouvelle demande hors budget" description="La justification et les pièces demandées selon la nature et le motif sont obligatoires." :back="route('f03.index')" />
 
-<div class="max-w-5xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Validation impossible">
             <ul class="list-disc list-inside">
@@ -151,5 +152,6 @@
             <x-btn type="submit" icon="plus-sign">Créer la demande</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

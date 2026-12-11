@@ -4,9 +4,10 @@
 @section('header', "Modifier programme {$program->exercise_year}")
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Modifier le programme ' . $program->exercise_year" description="Possible uniquement tant que le programme est en brouillon." :back="route('f01.show', $program)" />
 
-<div class="max-w-5xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Veuillez corriger les erreurs">
             <ul class="list-disc list-inside">
@@ -40,5 +41,6 @@
             <x-btn type="submit">Enregistrer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

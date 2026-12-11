@@ -4,9 +4,10 @@
 @section('header', 'Reporter la demande')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Reporter la demande ' . $request->request_number" description="La demande reviendra à l’ordre du jour à la date de réexamen." :back="route('f03.show', $request)" />
 
-<div class="max-w-3xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Report impossible">{{ $errors->first() }}</x-alert>
     @endif
@@ -26,5 +27,6 @@
             <x-btn type="submit" icon="clock-01">Reporter</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

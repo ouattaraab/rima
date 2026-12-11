@@ -5,6 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
+<div>
     <x-page-header
         title="Valider le sourcing"
         description="Validation collégiale : au moins un représentant de chaque direction (DLA, DCGFL, DBCG)."
@@ -107,5 +108,6 @@
             </div>
         </form>
     </div>
+</div>
 </div>
 @endsection

@@ -5,6 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
+<div>
     <x-page-header title="Nouvel utilisateur" :back="route('users.index')" />
 
     <form action="{{ route('users.store') }}" method="POST" class="space-y-4">
@@ -54,5 +55,6 @@
             <x-btn type="submit" variant="primary">Créer l'utilisateur</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

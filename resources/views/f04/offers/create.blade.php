@@ -5,6 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
+<div>
     <x-page-header title="Ajouter une offre comparative" description="Offre reçue d'un concessionnaire pour ce sourcing." :back="route('f04.show', $sourcing)" />
 
     @if ($errors->any())
@@ -55,5 +56,6 @@
             <x-btn type="submit" icon="plus-sign">Enregistrer l'offre</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

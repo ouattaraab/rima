@@ -4,11 +4,12 @@
 @section('header', "Réviser le programme {$program->exercise_year}")
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 @php $cibles = ['line_create' => 'Ajout de ligne', 'line_update' => 'Ligne modifiée', 'line_delete' => 'Ligne supprimée']; @endphp
 
 <x-page-header :title="'Réviser le programme ' . $program->exercise_year" description="Chaque révision est appliquée immédiatement et conservée dans l’historique." :back="route('f01.show', $program)" />
 
-<div class="max-w-5xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Veuillez corriger les erreurs">
             <ul class="list-disc list-inside">
@@ -84,5 +85,6 @@
             </div>
         </x-card>
     @endif
+</div>
 </div>
 @endsection

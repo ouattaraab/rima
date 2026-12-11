@@ -4,7 +4,8 @@
 @section('header', 'Sourcing véhicules')
 
 @section('content')
-<div class="mx-auto max-w-4xl">
+<div class="mx-auto max-w-5xl">
+<div>
     <x-page-header title="Modifier le sourcing" description="Date de livraison annoncée et commentaires." :back="route('f04.show', $sourcing)" />
 
     @if ($errors->any())
@@ -26,5 +27,6 @@
             <x-btn type="submit">Enregistrer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

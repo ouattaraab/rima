@@ -4,9 +4,10 @@
 @section('header', 'Rejeter la demande')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Rejeter la demande ' . $request->request_number" description="Le motif sera envoyé au demandeur." :back="route('f03.show', $request)" />
 
-<div class="max-w-3xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Rejet impossible">{{ $errors->first() }}</x-alert>
     @endif
@@ -27,5 +28,6 @@
             <x-btn type="submit" variant="danger" icon="cancel-01">Rejeter définitivement</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

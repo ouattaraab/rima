@@ -4,7 +4,8 @@
 @section('header', 'Financement')
 
 @section('content')
-<div class="mx-auto max-w-4xl" x-data="{ mode: '{{ old('mode', $defaultMode) }}', defaultMode: '{{ $defaultMode }}' }">
+<div class="mx-auto max-w-5xl">
+<div x-data="{ mode: '{{ old('mode', $defaultMode) }}', defaultMode: '{{ $defaultMode }}' }">
     <x-page-header :title="'Nouveau financement — commande ' . $order->order_number" description="Mode de financement et paramètres initiaux." :back="route('f05.show', $order)" />
 
     @if ($errors->any())
@@ -50,5 +51,6 @@
             <x-btn type="submit" icon="plus-sign">Créer le financement</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

@@ -4,9 +4,10 @@
 @section('header', 'Demander un complément (DCGFL)')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Demander des compléments (DCGFL) — ' . $request->request_number" description="Le gestionnaire DBCG sera notifié. Après nouvelle soumission, la demande revient directement à la DCGFL." :back="route('f03.show', $request)" />
 
-<div class="max-w-3xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Demande impossible">{{ $errors->first() }}</x-alert>
     @endif
@@ -26,5 +27,6 @@
             <x-btn type="submit" icon="help-circle">Envoyer la demande</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

@@ -4,7 +4,7 @@
 @section('header', 'Importer un programme')
 
 @section('content')
-<div class="max-w-5xl">
+<div class="mx-auto max-w-5xl">
 <x-page-header title="Importer un programme budgétaire" description="Charger le fichier Excel validé par la DBCG." :back="route('f01.index')">
     <x-slot name="actions">
         <x-btn variant="secondary" icon="download-02" :href="route('f01.template')">Télécharger le modèle</x-btn>

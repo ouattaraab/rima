@@ -4,11 +4,12 @@
 @section('header', 'Nouveau modèle dans ' . $grid->version)
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header title="Nouveau modèle"
                :description="'Ajout dans la grille ' . $grid->version"
                :back="route('f41.show', $grid)" />
 
-<form method="POST" action="{{ route('f41.models.store', $grid) }}" class="max-w-5xl space-y-4">
+<form method="POST" action="{{ route('f41.models.store', $grid) }}" class="space-y-4">
     @csrf
 
     @include('f41.models._champs', ['source' => null, 'obligatoire' => true, 'codeFige' => false, 'datePrix' => null])
@@ -22,4 +23,5 @@
         <x-btn type="submit">Créer le modèle</x-btn>
     </div>
 </form>
+</div>
 @endsection

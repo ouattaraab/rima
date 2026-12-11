@@ -4,11 +4,12 @@
 @section('header', 'Nouvelle version de grille')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header title="Nouvelle version de grille"
                description="Créez une version pour y ajouter ou substituer des modèles de référence."
                :back="route('f41.index')" />
 
-<form method="POST" action="{{ route('f41.store') }}" class="max-w-3xl space-y-4">
+<form method="POST" action="{{ route('f41.store') }}" class="space-y-4">
     @csrf
 
     <x-card title="Identification">
@@ -24,4 +25,5 @@
         <x-btn type="submit">Créer la grille</x-btn>
     </div>
 </form>
+</div>
 @endsection

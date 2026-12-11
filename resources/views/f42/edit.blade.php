@@ -4,6 +4,7 @@
 @section('header', 'Modifier le référentiel ' . $referential->code)
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 @php
     $noms = ['ORG' => 'Organisation', 'VEH' => 'Véhicules', 'STA' => 'Statuts', 'BUD' => 'Budget', 'PAR' => 'Partenaires', 'MOT' => 'Motifs', 'PRM' => 'Paramètres', 'RGL' => 'Règles'];
 @endphp
@@ -12,7 +13,7 @@
                description="Le code et la famille sont fixes. Les valeurs se modifient depuis la fiche."
                :back="route('f42.show', $referential)" />
 
-<form method="POST" action="{{ route('f42.update', $referential) }}" class="max-w-5xl space-y-4">
+<form method="POST" action="{{ route('f42.update', $referential) }}" class="space-y-4">
     @csrf
     @method('PUT')
 
@@ -50,4 +51,5 @@
         <x-btn type="submit">Enregistrer</x-btn>
     </div>
 </form>
+</div>
 @endsection

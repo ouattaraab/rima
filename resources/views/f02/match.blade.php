@@ -4,9 +4,10 @@
 @section('header', 'Rapprochement')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Rapprocher ' . $line->equipment_code" description="Choisissez le véhicule à remplacer pour cette ligne du programme." :back="route('f02.index')" />
 
-<div class="max-w-5xl space-y-4">
+<div class="space-y-4">
 
     <x-card>
         <dl class="prima-dl">
@@ -55,5 +56,6 @@
             </div>
         </form>
     @endif
+</div>
 </div>
 @endsection

@@ -4,6 +4,7 @@
 @section('header', 'Ajouter une valeur à ' . $referential->code)
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 @php
     $typesValeur = ['text' => 'Texte', 'number' => 'Nombre', 'amount' => 'Montant', 'duration' => 'Durée', 'date' => 'Date', 'list' => 'Liste', 'boolean' => 'Oui / Non'];
     $sansCode = fn ($texte) => preg_replace('/^(CT|RG)-F\d+-\d+\s*:\s*/', '', $texte);
@@ -13,7 +14,7 @@
                :description="$referential->code . ' — ' . $referential->label"
                :back="route('f42.show', $referential)" />
 
-<form method="POST" action="{{ route('f42.values.store', $referential) }}" class="max-w-5xl space-y-4" enctype="multipart/form-data">
+<form method="POST" action="{{ route('f42.values.store', $referential) }}" class="space-y-4" enctype="multipart/form-data">
     @csrf
 
     @if($errors->any())
@@ -65,4 +66,5 @@
         <x-btn type="submit">Ajouter la valeur</x-btn>
     </div>
 </form>
+</div>
 @endsection

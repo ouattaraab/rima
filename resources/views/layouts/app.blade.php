@@ -553,32 +553,6 @@
         </div>
     </div>
 
-    {{-- Loading overlay --}}
-    <div id="loadingOverlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-white/80 backdrop-blur-sm" style="display:none;">
-        <div class="flex flex-col items-center gap-4 bg-white shadow-xl px-8 py-6">
-            <svg class="w-8 h-8 animate-spin text-[#2DB56B]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <p class="text-[13px] font-medium text-slate-900">Traitement en cours...</p>
-        </div>
-    </div>
-
-    <script>
-        document.addEventListener('submit', function(e) {
-            const form = e.target;
-            if (form.tagName !== 'FORM') return;
-            if (form.closest('[data-no-loading]')) return;
-            if (form.action && form.action.includes('/logout')) return;
-            if (form.method && form.method.toUpperCase() === 'GET') return;
-            setTimeout(function() {
-                if (!e.defaultPrevented) {
-                    var overlay = document.getElementById('loadingOverlay');
-                    if (overlay) overlay.style.display = 'flex';
-                }
-            }, 0);
-        });
-    </script>
     <x-confirm-dialog />
     @stack('scripts')
 </body>

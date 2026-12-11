@@ -4,7 +4,8 @@
 @section('header', 'Lettres de commande')
 
 @section('content')
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto max-w-5xl">
+<div>
     <x-page-header :title="'Version signée — ' . $order->order_number . ' v' . $version->version_number" description="Scan de la lettre signée par le signataire mandaté." :back="route('f05.show', $order)" />
 
     @if ($errors->any())
@@ -30,5 +31,6 @@
             <x-btn type="submit" icon="upload-02">Joindre le fichier</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

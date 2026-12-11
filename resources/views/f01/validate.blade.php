@@ -4,9 +4,10 @@
 @section('header', "Valider programme {$program->exercise_year}")
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Valider le programme ' . $program->exercise_year" description="Validation définitive." :back="route('f01.show', $program)" />
 
-<div class="max-w-3xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Veuillez corriger les erreurs">
             <ul class="list-disc list-inside">
@@ -35,5 +36,6 @@
             <x-btn type="submit" icon="tick-02">Valider définitivement</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

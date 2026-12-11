@@ -4,7 +4,8 @@
 @section('header', 'Lettres de commande')
 
 @section('content')
-<div class="mx-auto max-w-4xl">
+<div class="mx-auto max-w-5xl">
+<div>
     <x-page-header :title="'Aperçu — ' . $order->order_number . ' v' . $versionNumber" description="Prévisualisation de la lettre de commande (PDF et Word)." :back="route('f05.show', $order)" />
 
     <div class="prima-card p-3">
@@ -86,5 +87,6 @@
     </div>
 
     <p class="text-[11px] text-slate-500 text-center mt-3">Modèle de lettre provisoire, à valider par le client.</p>
+</div>
 </div>
 @endsection

@@ -4,7 +4,8 @@
 @section('header', 'Lettres de commande')
 
 @section('content')
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto max-w-5xl">
+<div>
     <x-page-header :title="'Accusé de réception — ' . $order->order_number" description="Accusé reçu du concessionnaire." :back="route('f05.show', $order)" />
 
     @if ($errors->any())
@@ -30,5 +31,6 @@
             <x-btn type="submit" icon="checkmark-circle-02">Enregistrer l'accusé</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

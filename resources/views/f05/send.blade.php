@@ -4,7 +4,8 @@
 @section('header', 'Lettres de commande')
 
 @section('content')
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto max-w-5xl">
+<div>
     <x-page-header :title="'Envoyer la commande ' . $order->order_number" description="Enregistrement de l'envoi au concessionnaire." :back="route('f05.show', $order)" />
 
     <div class="space-y-4">
@@ -30,5 +31,6 @@
             </div>
         </form>
     </div>
+</div>
 </div>
 @endsection

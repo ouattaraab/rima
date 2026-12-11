@@ -4,9 +4,10 @@
 @section('header', 'Décision DCGFL')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Décision DCGFL — ' . $request->request_number" description="Validez la demande, ou demandez un complément, reportez-la ou rejetez-la." :back="route('f03.show', $request)" />
 
-<div class="max-w-3xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Décision impossible">{{ $errors->first() }}</x-alert>
     @endif
@@ -38,5 +39,6 @@
             <x-btn variant="danger-outline" icon="cancel-01" :href="route('f03.reject.dcgfl.form', $request)">Rejeter</x-btn>
         </div>
     </div>
+</div>
 </div>
 @endsection

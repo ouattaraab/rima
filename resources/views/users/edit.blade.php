@@ -5,6 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
+<div>
     <x-page-header title="Modifier utilisateur" :back="route('users.index')" />
 
     <form action="{{ route('users.update', $user->id) }}" method="POST" class="space-y-4">
@@ -65,5 +66,6 @@
             <x-btn type="submit" variant="primary">Mettre à jour</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

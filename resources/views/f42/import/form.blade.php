@@ -4,7 +4,7 @@
 @section('header', 'Import CSV des référentiels')
 
 @section('content')
-<div class="max-w-3xl">
+<div class="mx-auto max-w-5xl">
 <x-page-header title="Importer des valeurs" description="Les contrôles sont les mêmes qu'à la saisie, ligne par ligne." :back="route('f42.index')">
     <x-slot name="actions">
         <x-btn variant="secondary" icon="download-02" :href="route('f42.import.template')">Télécharger le modèle</x-btn>

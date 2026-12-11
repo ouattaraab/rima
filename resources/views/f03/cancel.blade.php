@@ -4,9 +4,10 @@
 @section('header', 'Annuler la demande')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Annuler la demande ' . $request->request_number" description="L’annulation est tracée et définitive." :back="route('f03.show', $request)" />
 
-<div class="max-w-3xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Annulation impossible">{{ $errors->first() }}</x-alert>
     @endif
@@ -29,5 +30,6 @@
             <x-btn type="submit" variant="danger" icon="cancel-01">Annuler la demande</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

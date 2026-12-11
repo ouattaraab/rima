@@ -45,7 +45,7 @@ export function masquer() {
 // Écoute sur window : passe après les contrôles qui peuvent annuler l'envoi.
 window.addEventListener('submit', (e) => {
     const form = e.target;
-    if (e.defaultPrevented || form.hasAttribute('data-no-loading') || form.target === '_blank') return;
+    if (e.defaultPrevented || form.closest('[data-no-loading]') || form.target === '_blank') return;
     // getAttribute : un champ nommé « method » ou « action » masquerait la propriété du formulaire.
     const methode = (e.submitter?.getAttribute('formmethod') || form.getAttribute('method') || 'get').toLowerCase();
     if (methode === 'dialog') return;
@@ -61,7 +61,7 @@ window.addEventListener('submit', (e) => {
 window.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const lien = e.target.closest?.('a[href]');
-    if (!lien || lien.target === '_blank' || lien.hasAttribute('download') || lien.hasAttribute('data-no-loading')) return;
+    if (!lien || lien.target === '_blank' || lien.hasAttribute('download') || lien.closest('[data-no-loading]')) return;
     const adresse = new URL(lien.href, location.href);
     if (adresse.origin !== location.origin || FICHIER.test(adresse.pathname)) return;
     if (lien.getAttribute('href').startsWith('#') || (adresse.hash && adresse.pathname === location.pathname && adresse.search === location.search)) return;

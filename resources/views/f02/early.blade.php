@@ -4,9 +4,10 @@
 @section('header', 'Renouvellement anticipé')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header title="Renouvellement anticipé" description="Un renouvellement avant l’échéance théorique doit être justifié." :back="route('f02.index')" />
 
-<div class="max-w-5xl space-y-4">
+<div class="space-y-4">
     <x-alert type="warning">
         La demande est transmise en <strong>besoin hors budget</strong> pour validation DBCG puis DCGFL.
     </x-alert>
@@ -62,5 +63,6 @@
             <x-btn type="submit" icon="flag-01">Créer la demande</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

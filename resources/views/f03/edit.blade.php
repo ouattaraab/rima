@@ -10,9 +10,10 @@
 @endphp
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Modifier la demande ' . $request->request_number" :back="route('f03.show', $request)" />
 
-<div class="max-w-5xl space-y-4">
+<div class="space-y-4">
     @if ($errors->any())
         <x-alert type="danger" title="Validation impossible">
             <ul class="list-disc list-inside">
@@ -76,5 +77,6 @@
             <x-btn type="submit" icon="tick-02">Enregistrer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

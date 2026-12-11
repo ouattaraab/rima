@@ -5,6 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
+<div>
     <x-page-header
         :title="'Crédit-bail — commande ' . optional($financing->order)->order_number"
         :description="'Banque : ' . (optional($financing->bank)->name ?? '—')"
@@ -54,5 +55,6 @@
             <x-btn type="submit">Enregistrer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

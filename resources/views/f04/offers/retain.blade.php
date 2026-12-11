@@ -4,7 +4,8 @@
 @section('header', 'Sourcing véhicules')
 
 @section('content')
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto max-w-5xl">
+<div>
     <x-page-header title="Retenir cette offre" description="Modèle soumis à la séance de validation DLA, DCGFL et DBCG." :back="route('f04.show', $sourcing)" />
 
     <div class="space-y-4">
@@ -49,5 +50,6 @@
             </div>
         </form>
     </div>
+</div>
 </div>
 @endsection

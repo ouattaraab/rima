@@ -5,6 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl">
+<div>
     <x-page-header title="Modifier l'offre" description="Mise à jour de l'offre et de ses pièces jointes." :back="route('f04.show', $sourcing)" />
 
     @if ($errors->any())
@@ -55,5 +56,6 @@
             <x-btn type="submit">Enregistrer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

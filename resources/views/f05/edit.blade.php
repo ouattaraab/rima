@@ -4,7 +4,8 @@
 @section('header', 'Lettres de commande')
 
 @section('content')
-<div class="mx-auto max-w-4xl">
+<div class="mx-auto max-w-5xl">
+<div>
     <x-page-header :title="'Modifier ' . $order->order_number" description="Financement et conditions de livraison." :back="route('f05.show', $order)" />
 
     @if ($errors->any())
@@ -33,5 +34,6 @@
             <x-btn type="submit">Enregistrer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

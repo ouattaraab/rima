@@ -4,7 +4,8 @@
 @section('header', 'Financement')
 
 @section('content')
-<div class="mx-auto max-w-4xl">
+<div class="mx-auto max-w-5xl">
+<div>
     <x-page-header
         :title="'Fonds propres — commande ' . optional($financing->order)->order_number"
         description="Référence J@DE et pro forma validée par la DCGFL."
@@ -32,5 +33,6 @@
             <x-btn type="submit">Enregistrer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

@@ -4,9 +4,10 @@
 @section('header', 'Validation DBCG')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Validation DBCG — ' . $request->request_number" :back="route('f03.show', $request)" />
 
-<div class="max-w-3xl space-y-4">
+<div class="space-y-4">
     @if ($requiresDcgfl)
         <x-alert type="warning" title="Co-validation DCGFL après votre décision">
             @if ($request->need_type === 'renouvellement_anticipe')
@@ -41,5 +42,6 @@
             <x-btn type="submit" icon="tick-02">Valider la demande</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

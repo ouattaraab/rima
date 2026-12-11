@@ -4,7 +4,8 @@
 @section('header', 'Lettres de commande')
 
 @section('content')
-<div class="mx-auto max-w-5xl" x-data="{ dealer: '{{ old('dealer_id') }}' }">
+<div class="mx-auto max-w-5xl">
+<div x-data="{ dealer: '{{ old('dealer_id') }}' }">
     <x-page-header title="Nouvelle lettre de commande" description="Une commande regroupe des sourcings validés d'un même concessionnaire." :back="route('f05.index')" />
 
     @if ($errors->any())
@@ -72,5 +73,6 @@
             </div>
         </form>
     @endif
+</div>
 </div>
 @endsection

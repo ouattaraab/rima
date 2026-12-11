@@ -4,11 +4,12 @@
 @section('header', 'Substituer ' . $model->code)
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <x-page-header :title="'Substituer ' . $model->code"
                :description="$model->brand . ' ' . $model->model . ' · ' . number_format($model->reference_price, 0, ',', ' ') . ' FCFA'"
                :back="route('f41.models.show', [$grid, $model])" />
 
-<form method="POST" action="{{ route('f41.models.substitute', [$grid, $model]) }}" class="max-w-5xl space-y-4" enctype="multipart/form-data">
+<form method="POST" action="{{ route('f41.models.substitute', [$grid, $model]) }}" class="space-y-4" enctype="multipart/form-data">
     @csrf
 
     <x-alert type="warning">Le modèle actuel sera désactivé et le nouveau sera créé en brouillon. Le lien entre les deux est conservé.</x-alert>
@@ -31,4 +32,5 @@
         <x-btn type="submit" icon="refresh">Substituer</x-btn>
     </div>
 </form>
+</div>
 @endsection

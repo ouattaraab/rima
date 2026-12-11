@@ -4,13 +4,14 @@
 @section('header', 'Import CSV des référentiels')
 
 @section('content')
+<div class="max-w-3xl">
 <x-page-header title="Importer des valeurs" description="Les contrôles sont les mêmes qu'à la saisie, ligne par ligne." :back="route('f42.index')">
     <x-slot name="actions">
         <x-btn variant="secondary" icon="download-02" :href="route('f42.import.template')">Télécharger le modèle</x-btn>
     </x-slot>
 </x-page-header>
 
-<div class="max-w-3xl space-y-4">
+<div class="space-y-4">
     @if(session('import_errors'))
         <x-alert type="danger" title="Aucune ligne n'a été importée">
             <ul class="list-disc list-inside space-y-0.5">
@@ -45,5 +46,6 @@
             <x-btn type="submit" icon="upload-02">Importer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

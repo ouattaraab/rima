@@ -347,3 +347,9 @@ form[data-modifie] .prima-appliquer { background: #009845; border-color: #009845
     .prima-filtres-ligne__dates { flex: none; flex-wrap: nowrap; }
     .prima-filtres-ligne__dates input[type="date"] { width: 136px; }
 }
+
+/* Cartes cliquables : une invitation visible, et la carte choisie bien distinguée */
+.prima-consigne { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #065F46; background: #ECFDF5; border-radius: var(--radius); padding: 9px 12px; }
+.prima-kpi__action { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 700; color: #007A37; }
+.prima-card-link:hover .prima-kpi__action { text-decoration: underline; }
+.prima-onglet[aria-pressed="true"] { background: #ECFDF5; outline: 2px solid #009845; outline-offset: -2px; }

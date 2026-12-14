@@ -44,22 +44,29 @@
     goTo(tab, page) { this.pages[tab] = page; }
 }">
 
-    <x-page-header title="Conformité réglementaire" description="Anomalies détectées sur le parc. Cliquez sur un indicateur pour afficher le détail.">
+    <x-page-header title="Conformité réglementaire" description="Anomalies détectées sur le parc.">
         <x-slot name="actions">
             <x-btn variant="outline" icon="download-02" :href="route('reports.compliance.export')">Exporter Excel</x-btn>
         </x-slot>
     </x-page-header>
 
     {{-- Indicateurs cliquables (onglets) --}}
+    <p class="prima-consigne">
+        <x-icon name="information-circle" size="sm" />
+        <span><strong>Cliquez sur une carte</strong> pour afficher la liste des véhicules concernés.</span>
+    </p>
+
     <x-stat-grid :cols="4">
         @foreach($tabs as $key => $tab)
             <x-kpi :label="$tab['label']" :value="$tab['count']" :icon="$tab['icon']" :tone="$tab['count'] > 0 ? 'danger' : 'default'"
                    role="button" tabindex="0"
                    x-on:click="activeTab = '{{ $key }}'; pages['{{ $key }}'] = 1"
                    x-on:keydown.enter="activeTab = '{{ $key }}'; pages['{{ $key }}'] = 1"
-                   x-bind:class="activeTab === '{{ $key }}' ? 'ring-2 ring-[#2DB56B]' : ''"
                    x-bind:aria-pressed="activeTab === '{{ $key }}'"
-                   class="prima-card-link cursor-pointer" />
+                   class="prima-card-link prima-onglet cursor-pointer">
+                <span class="prima-kpi__action" x-show="activeTab !== '{{ $key }}'">Voir la liste <x-icon name="arrow-right-01" size="sm" /></span>
+                <span class="prima-kpi__action" x-show="activeTab === '{{ $key }}'" x-cloak>Liste affichée ci-dessous <x-icon name="arrow-down-01" size="sm" /></span>
+            </x-kpi>
         @endforeach
     </x-stat-grid>
 
@@ -77,6 +84,10 @@
         </select>
         <x-btn size="sm" variant="ghost" icon="cancel-01" x-show="search.length > 0 || structureFilter" x-cloak x-on:click="search = ''; structureFilter = ''">Réinitialiser</x-btn>
     </div>
+
+    <h3 class="font-heading text-[15px] font-bold text-slate-900">
+        <span x-text="({{ \Illuminate\Support\Js::from(collect($tabs)->map(fn ($t) => $t['label'])) }})[activeTab]"></span>
+    </h3>
 
     {{-- Assurances expirées --}}
     <div x-show="activeTab === 'insurance'" x-cloak>
@@ -104,7 +115,7 @@
                         <td><x-badge tone="danger">{{ $v->insurance_end_date?->format('d/m/Y') }}</x-badge></td>
                         <td>{{ $v->insurance_end_date?->diffForHumans() }}</td>
                         <td>
-                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
+                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ filled($struct?->sigle) ? ' - ' . $struct->sigle : '' }}</div>
                             @if($struct && $struct->direction)<div class="text-[11px] text-slate-400">({{ $struct->direction }})</div>@endif
                         </td>
                     </tr>
@@ -141,7 +152,7 @@
                         <td><x-badge tone="danger">{{ $v->technical_inspection_date?->format('d/m/Y') }}</x-badge></td>
                         <td>{{ $v->technical_inspection_date?->diffForHumans() }}</td>
                         <td>
-                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
+                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ filled($struct?->sigle) ? ' - ' . $struct->sigle : '' }}</div>
                             @if($struct && $struct->direction)<div class="text-[11px] text-slate-400">({{ $struct->direction }})</div>@endif
                         </td>
                     </tr>
@@ -177,7 +188,7 @@
                         <td>{{ $v->brand }} {{ $v->model }}</td>
                         <td>{{ $v->vehicle_type }}</td>
                         <td>
-                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
+                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ filled($struct?->sigle) ? ' - ' . $struct->sigle : '' }}</div>
                             @if($struct && $struct->direction)<div class="text-[11px] text-slate-400">({{ $struct->direction }})</div>@endif
                         </td>
                         <td>@if($v->status)<x-badge>{{ ['En reparation' => 'En réparation', 'Annule' => 'Annulé'][$v->status] ?? $v->status }}</x-badge>@endif</td>
@@ -215,7 +226,7 @@
                         <td>{{ $v->vehicle_type }}</td>
                         <td>@if($v->status)<x-badge>{{ ['En reparation' => 'En réparation', 'Annule' => 'Annulé'][$v->status] ?? $v->status }}</x-badge>@endif</td>
                         <td>
-                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ $struct ? ' - ' . $struct->sigle : '' }}</div>
+                            <div class="font-medium">{{ $v->structure_ci ?? '—' }}{{ filled($struct?->sigle) ? ' - ' . $struct->sigle : '' }}</div>
                             @if($struct && $struct->direction)<div class="text-[11px] text-slate-400">({{ $struct->direction }})</div>@endif
                         </td>
                     </tr>

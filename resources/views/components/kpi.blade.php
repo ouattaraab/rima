@@ -26,4 +26,8 @@
     </div>
     <p class="text-kpi {{ $tones[$tone] ?? $tones['default'] }}">{{ $value }}</p>
     @if($hint)<p class="text-[12px] text-slate-500">{{ $hint }}</p>@endif
+    {{ $slot }}
+    @if($href)
+        <span class="prima-kpi__action">Voir la liste <x-icon name="arrow-right-01" size="sm" /></span>
+    @endif
 </{{ $tag }}>

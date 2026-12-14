@@ -237,12 +237,10 @@
                             <td x-show="columns.agent" class="whitespace-nowrap" title="{{ $vehicle->collector?->full_name }}">{{ $vehicle->collector ? Str::limit($vehicle->collector->full_name, 18) : '—' }}</td>
                             <td x-show="columns.date" class="whitespace-nowrap">{{ $vehicle->collected_at?->format('d/m/Y') ?? '—' }}</td>
                             <td x-show="columns.dbcg">
-                                <x-icon :name="$vehicle->is_dbcg_complete ? 'checkmark-circle-02' : 'cancel-circle'" size="sm" class="{{ $vehicle->is_dbcg_complete ? 'text-emerald-500' : 'text-slate-300' }}" />
-                                <span class="sr-only">{{ $vehicle->is_dbcg_complete ? 'Complet' : 'Incomplet' }}</span>
+                                <x-etat-donnees source="DBCG" :complet="(bool) $vehicle->is_dbcg_complete" />
                             </td>
                             <td x-show="columns.dfc">
-                                <x-icon :name="$vehicle->is_dfc_complete ? 'checkmark-circle-02' : 'cancel-circle'" size="sm" class="{{ $vehicle->is_dfc_complete ? 'text-emerald-500' : 'text-slate-300' }}" />
-                                <span class="sr-only">{{ $vehicle->is_dfc_complete ? 'Complet' : 'Incomplet' }}</span>
+                                <x-etat-donnees source="DFC" :complet="(bool) $vehicle->is_dfc_complete" />
                             </td>
                             <td class="actions"><x-btn size="sm" variant="outline" icon="view" :href="route('vehicles.show', $vehicle)">Ouvrir</x-btn></td>
                         </tr>
@@ -252,6 +250,11 @@
                     <x-slot name="footer"><div class="w-full">{{ $vehicles->links() }}</div></x-slot>
                 @endif
             </x-table>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] text-slate-500">
+                <span class="font-semibold">Données DBCG et DFC :</span>
+                <span class="inline-flex items-center gap-1.5"><x-etat-donnees source="DBCG / DFC" :complet="true" /> saisies</span>
+                <span class="inline-flex items-center gap-1.5"><x-etat-donnees source="DBCG / DFC" /> à saisir</span>
+            </div>
         @endif
     </div>
 

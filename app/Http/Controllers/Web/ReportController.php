@@ -49,7 +49,7 @@ class ReportController extends Controller
         $total = (clone $query)->count();
         $validated = (clone $query)->where('form_status', 'validated')->count();
         $rejected = (clone $query)->where('form_status', 'rejected')->count();
-        $synchronized = (clone $query)->where('form_status', 'synchronized')->count();
+        $synchronized = (clone $query)->whereIn('form_status', ['synchronized', 'validated'])->count();
 
         $completionRate = $total > 0 ? round(($validated / $total) * 100, 1) : 0;
         $rejectionRate = $total > 0 ? round(($rejected / $total) * 100, 1) : 0;
@@ -112,15 +112,16 @@ class ReportController extends Controller
         $expiredInsurance = Vehicle::where('is_insured', true)
             ->whereNotNull('insurance_end_date')
             ->whereDate('insurance_end_date', '<', $today)
-            ->where('form_status', 'validated')
+            ->whereIn('form_status', ['validated', 'synchronized'])
             ->with('collector')
             ->orderBy('insurance_end_date')
             ->get();
 
         // Vehicles with technical inspection > 1 year
         $expiredInspection = Vehicle::whereNotNull('technical_inspection_date')
+            ->where('vehicle_type', '!=', 'Moto')
             ->whereDate('technical_inspection_date', '<', $today->copy()->subYear())
-            ->where('form_status', 'validated')
+            ->whereIn('form_status', ['validated', 'synchronized'])
             ->with('collector')
             ->orderBy('technical_inspection_date')
             ->get();
@@ -129,7 +130,7 @@ class ReportController extends Controller
         $noRegistration = Vehicle::where(function ($q) {
                 $q->whereNull('registration_number')->orWhere('registration_number', '');
             })
-            ->where('form_status', 'validated')
+            ->whereIn('form_status', ['validated', 'synchronized'])
             ->with('collector')
             ->orderByDesc('collected_at')
             ->get();
@@ -139,13 +140,23 @@ class ReportController extends Controller
             ->where(function ($q) {
                 $q->where('is_insured', false)->orWhereNull('is_insured');
             })
-            ->where('form_status', 'validated')
+            ->whereIn('form_status', ['validated', 'synchronized'])
             ->with('collector')
             ->orderByDesc('collected_at')
             ->get();
 
+        // Build structure lookup: code => 'CODE - NOM (Direction)'
+        $structureLookup = \App\Models\Structure::where('is_active', true)
+            ->get()
+            ->keyBy('code')
+            ->map(fn ($s) => [
+                'label' => $s->code . ' - ' . $s->name,
+                'direction' => $s->direction ?? '',
+            ])
+            ->toArray();
+
         return view('reports.compliance', compact(
-            'expiredInsurance', 'expiredInspection', 'noRegistration', 'noInsurance'
+            'expiredInsurance', 'expiredInspection', 'noRegistration', 'noInsurance', 'structureLookup'
         ));
     }
 
@@ -167,6 +178,61 @@ class ReportController extends Controller
             new \App\Exports\ComplianceExport(),
             'PRIMA_CONFORMITE_' . now()->format('Ymd_His') . '.xlsx'
         );
+    }
+
+
+    public function financialTracking(Request $request)
+    {
+        $totalSynchronized = Vehicle::whereIn('form_status', ['synchronized', 'validated'])->count();
+
+        $dfcComplete = Vehicle::whereIn('form_status', ['synchronized', 'validated'])
+            ->whereNotNull('code_immo_dfc')->where('code_immo_dfc', '!=', '')
+            ->whereNotNull('financing_mode')->where('financing_mode', '!=', '')
+            ->where(function ($q) {
+                $q->where('financing_mode', 'Direct')
+                  ->orWhere(function ($q2) {
+                      $q2->where('financing_mode', 'Leasing')
+                         ->whereNotNull('bank_name')->where('bank_name', '!=', '')
+                         ->whereNotNull('contract_number')->where('contract_number', '!=', '')
+                         ->whereNotNull('withdrawal_start_date')
+                         ->whereNotNull('withdrawal_end_date');
+                  });
+            })->count();
+
+        $dbcgComplete = Vehicle::whereIn('form_status', ['synchronized', 'validated'])
+            ->whereNotNull('code_immo_dbcg')->where('code_immo_dbcg', '!=', '')
+            ->whereNotNull('code_equipement')->where('code_equipement', '!=', '')
+            ->where(function ($q) {
+                $q->where(function ($q2) {
+                    $q2->where('contract_type', '!=', 'Sous contrat')->orWhereNull('contract_type');
+                })->orWhere(function ($q2) {
+                    $q2->where('contract_type', 'Sous contrat')
+                       ->whereNotNull('contract_start_date')
+                       ->whereNotNull('provision_date');
+                });
+            })->count();
+
+        $dfcRate = $totalSynchronized > 0 ? round(($dfcComplete / $totalSynchronized) * 100, 1) : 0;
+        $dbcgRate = $totalSynchronized > 0 ? round(($dbcgComplete / $totalSynchronized) * 100, 1) : 0;
+
+        $byStructure = Vehicle::whereIn('form_status', ['synchronized', 'validated'])
+            ->selectRaw("vehicles.structure_ci,
+                COALESCE(structures.name, vehicles.structure_ci, 'N/A') as structure_name,
+                COALESCE(structures.sigle, '') as structure_sigle,
+                COALESCE(directions.name, 'Sans direction') as direction_name, COUNT(*) as total, SUM(CASE WHEN vehicles.code_immo_dfc IS NOT NULL AND vehicles.code_immo_dfc != '' AND vehicles.financing_mode IS NOT NULL AND vehicles.financing_mode != '' THEN 1 ELSE 0 END) as dfc_done, SUM(CASE WHEN vehicles.code_immo_dbcg IS NOT NULL AND vehicles.code_immo_dbcg != '' AND vehicles.code_equipement IS NOT NULL AND vehicles.code_equipement != '' THEN 1 ELSE 0 END) as dbcg_done")
+            ->leftJoin('structures', 'vehicles.structure_ci', '=', 'structures.code')
+            ->leftJoin('directions', 'structures.direction_id', '=', 'directions.id')
+            ->whereNotNull('vehicles.structure_ci')
+            ->where('vehicles.structure_ci', '!=', '')
+            ->groupBy('vehicles.structure_ci', 'structures.name', 'structures.sigle', 'directions.name')
+            ->orderBy('directions.name')
+            ->orderByDesc('total')
+            ->get();
+
+        return view('reports.financial-tracking', compact(
+            'totalSynchronized', 'dfcComplete', 'dbcgComplete',
+            'dfcRate', 'dbcgRate', 'byStructure'
+        ));
     }
 
     public function agents(Request $request)
@@ -196,7 +262,7 @@ class ReportController extends Controller
             $total = (clone $vehicles)->count();
             $validated = (clone $vehicles)->where('form_status', 'validated')->count();
             $rejected = (clone $vehicles)->where('form_status', 'rejected')->count();
-            $synchronized = (clone $vehicles)->where('form_status', 'synchronized')->count();
+            $synchronized = (clone $vehicles)->whereIn('form_status', ['synchronized', 'validated'])->count();
             $lastCollection = (clone $vehicles)->max('collected_at');
 
             // Temps moyen de collecte
@@ -248,7 +314,7 @@ class ReportController extends Controller
         $total = (clone $kpiQuery)->count();
         $validated = (clone $kpiQuery)->where('form_status', 'validated')->count();
         $rejected = (clone $kpiQuery)->where('form_status', 'rejected')->count();
-        $synchronized = (clone $kpiQuery)->where('form_status', 'synchronized')->count();
+        $synchronized = (clone $kpiQuery)->whereIn('form_status', ['synchronized', 'validated'])->count();
         $rejectionRate = $total > 0 ? round(($rejected / $total) * 100, 1) : 0;
 
         // Temps moyen de collecte

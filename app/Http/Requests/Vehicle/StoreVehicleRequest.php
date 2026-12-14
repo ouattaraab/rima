@@ -34,7 +34,7 @@ class StoreVehicleRequest extends FormRequest
                 'required_without:temporary_registration',
             ],
             'temporary_registration' => [
-                'nullable', 'string', 'max:30', 'regex:/^[A-Z0-9\s\-]+$/i',
+                'nullable', 'string', 'max:25', 'regex:/^[A-Z0-9\s\-]+$/i',
                 'required_without:registration_number',
                 Rule::unique('vehicles')->ignore($this->route('vehicle')),
             ],

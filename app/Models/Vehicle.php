@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Vehicle extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
         // Identification
@@ -43,6 +44,7 @@ class Vehicle extends Model
         // Donnees post-inventaires (Section 5.9 - V1.4)
         'financing_mode', 'bank_name', 'contract_number',
         'withdrawal_start_date', 'withdrawal_end_date',
+        'withdrawal_amount', 'withdrawal_duration_months',
         'contract_start_date', 'provision_date',
         'code_immo_dfc', 'code_immo_dbcg', 'code_equipement',
         'revision',
@@ -57,6 +59,8 @@ class Vehicle extends Model
             'insurance_end_date' => 'date',
             'withdrawal_start_date' => 'date',
             'withdrawal_end_date' => 'date',
+            'withdrawal_amount' => 'decimal:2',
+            'withdrawal_duration_months' => 'integer',
             'contract_start_date' => 'date',
             'provision_date' => 'date',
             'collected_at' => 'datetime',
@@ -108,6 +112,16 @@ class Vehicle extends Model
     {
         return $this->hasOne(VehicleDriver::class)->where('is_primary', true);
     }
+    public function beneficiaries()
+    {
+        return $this->hasMany(VehicleBeneficiary::class)->orderBy('position');
+    }
+
+    public function primaryBeneficiary()
+    {
+        return $this->hasOne(VehicleBeneficiary::class)->where('is_primary', true);
+    }
+
 
     // Scopes
     public function scopeDraft($query)
@@ -155,8 +169,13 @@ class Vehicle extends Model
             'vehicle_type', 'category', 'brand', 'model',
             'commissioning_date', 'contract_type', 'color',
             'chassis_readable', 'fuel_type', 'seats_count', 'mileage',
-            'status', 'technical_inspection_date',
+            'status',
         ];
+
+        // Les motos ne font pas de controle technique
+        if ($this->vehicle_type !== 'Moto') {
+            $required[] = 'technical_inspection_date';
+        }
 
         $missing = [];
         foreach ($required as $field) {

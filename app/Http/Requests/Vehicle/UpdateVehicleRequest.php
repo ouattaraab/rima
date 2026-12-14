@@ -40,7 +40,7 @@ class UpdateVehicleRequest extends FormRequest
                 Rule::unique('vehicles')->ignore($this->route('vehicle')),
             ],
             'temporary_registration' => [
-                'nullable', 'string', 'max:30', 'regex:/^[A-Z0-9\s\-]+$/i',
+                'nullable', 'string', 'max:25', 'regex:/^[A-Z0-9\s\-]+$/i',
                 Rule::unique('vehicles')->ignore($this->route('vehicle')),
             ],
             'chassis_number' => [

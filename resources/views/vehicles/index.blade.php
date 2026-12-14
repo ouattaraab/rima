@@ -4,33 +4,81 @@
 @section('header', 'Véhicules')
 
 @section('content')
-<div class="space-y-5" x-data="{ showMotoImportModal: false }">
-
+<div class="space-y-5" x-data="{ showMotoImportModal: false, showAutoImportModal: false, showDfcImportModal: false, showDbcgImportModal: false }">
     {{-- Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <p class="text-[13px] text-slate-500">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <p class="text-[13px] text-slate-500 sm:mt-7">
             <span class="font-semibold text-slate-900">{{ $vehicles->total() }}</span> véhicule(s) trouvé(s)
         </p>
         @if(!auth()->user()->isLimitedRole())
-        <div class="flex items-center gap-2">
-            <a href="{{ route('vehicles.export') }}?{{ request()->getQueryString() }}"
-               class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-slate-600 bg-white border border-slate-200 rounded-full hover:bg-slate-50 transition">
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-                Exporter Excel
-            </a>
-            <a href="{{ route('vehicles.exportPdf') }}?{{ request()->getQueryString() }}"
-               class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-slate-600 bg-white border border-slate-200 rounded-full hover:bg-slate-50 transition">
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                Exporter PDF
-            </a>
-            <button @click="showMotoImportModal = true" class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-slate-600 bg-white border border-slate-200 rounded-full hover:bg-slate-50 transition">
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                Importer motos
-            </button>
+        <div class="flex flex-col sm:flex-row items-start gap-5">
+
+            {{-- Section EXPORT --}}
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2" style="min-width: 180px;">
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Export</span>
+                    <div style="flex: 1 1 auto; height: 1px; background-color: #E2E8F0;"></div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('vehicles.export') }}?{{ request()->getQueryString() }}"
+                       title="Exporter en Excel"
+                       class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-slate-700 bg-white border border-slate-200 rounded-full hover:bg-slate-50 transition cursor-pointer">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="#107C41"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M10.92,10.81L12,13.08L13.08,10.81H14.87L13.04,14L14.88,17.19H13.07L12,14.92L10.93,17.19H9.12L10.96,14L9.13,10.81H10.92Z"/></svg>
+                        Excel
+                    </a>
+                    <a href="{{ route('vehicles.exportPdf') }}?{{ request()->getQueryString() }}"
+                       title="Exporter en PDF"
+                       class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-slate-700 bg-white border border-slate-200 rounded-full hover:bg-slate-50 transition cursor-pointer">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="#DC2626"><path d="M12,10.5H13V13.5H12V10.5M7,11.5H8V10.5H7V11.5M20,6V18A2,2 0 0,1 18,20H6A2,2 0 0,1 4,18V6A2,2 0 0,1 6,4H18A2,2 0 0,1 20,6M9.5,10.5A1.5,1.5 0 0,0 8,9H5.5V15H7V13H8A1.5,1.5 0 0,0 9.5,11.5V10.5M14.5,10.5A1.5,1.5 0 0,0 13,9H10.5V15H13A1.5,1.5 0 0,0 14.5,13.5V10.5M18.5,9H15.5V15H17V13H18.5V11.5H17V10.5H18.5V9Z"/></svg>
+                        PDF
+                    </a>
+                </div>
+            </div>
+
+            {{-- Section IMPORT --}}
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2" style="min-width: 280px;">
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Import</span>
+                    <div style="flex: 1 1 auto; height: 1px; background-color: #E2E8F0;"></div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button @click="showAutoImportModal = true"
+                            title="Importer des autos (voitures, SUV, pick-up...)"
+                            style="background-color: #f0f9ff; border-color: #bae6fd; color: #0369a1;"
+                            class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold border rounded-full transition cursor-pointer hover:brightness-95">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5,11L6.5,6.5H17.5L19,11M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6Z"/></svg>
+                        Autos
+                    </button>
+                    <button @click="showMotoImportModal = true"
+                            title="Importer des motos"
+                            class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-slate-700 bg-white border border-slate-200 rounded-full hover:bg-slate-50 transition cursor-pointer">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="#64748B"><path d="M19.44 9.03L15.41 5H11V7H14.59L16.75 9.16C14.56 9.75 12.92 11.64 12.67 13.93H10.24L8.09 13.04L8.29 12.55C8.67 11.6 9.57 11 10.59 11H11V9H9C7.45 9 6.09 10.03 5.57 11.47L2.81 9.95C3.22 8.25 4.67 7 6.37 7H8.73L11.91 5.91C12.33 5.78 12.77 5.85 13.13 6.09L16.29 8H18V9.5C18.72 10.57 19.21 11.78 19.41 13.06C18.59 12.38 17.59 12 16.5 12C15.96 12 15.46 12.12 15 12.34V14.34C15.45 14.14 15.95 14 16.5 14C17.88 14 19 15.12 19 16.5C19 17.88 17.88 19 16.5 19C15.12 19 14 17.88 14 16.5H12C12 18.98 14 21 16.5 21C19 21 21 18.98 21 16.5C21 15.59 20.73 14.75 20.27 14.05L20.75 14.33L21.72 12.62L17.81 10.38M5.5 14C2.5 14 0 16.5 0 19.5C0 22.5 2.5 25 5.5 25C8.5 25 11 22.5 11 19.5C11 16.5 8.5 14 5.5 14M5.5 23C3.57 23 2 21.43 2 19.5C2 17.57 3.57 16 5.5 16C7.43 16 9 17.57 9 19.5C9 21.43 7.43 23 5.5 23Z"/></svg>
+                        Motos
+                    </button>
+                    @if(in_array(auth()->user()->role, ['admin_sodeci', 'finance_dfc']))
+                    <button @click="showDfcImportModal = true"
+                            title="Importer les donnees DFC"
+                            style="background-color: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8;"
+                            class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold border rounded-full transition cursor-pointer hover:brightness-95">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                        DFC
+                    </button>
+                    @endif
+                    @if(in_array(auth()->user()->role, ['admin_sodeci', 'finance_dbcg']))
+                    <button @click="showDbcgImportModal = true"
+                            title="Importer les donnees DBCG"
+                            style="background-color: #fffbeb; border-color: #fde68a; color: #b45309;"
+                            class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold border rounded-full transition cursor-pointer hover:brightness-95">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                        DBCG
+                    </button>
+                    @endif
+                </div>
+            </div>
+
         </div>
         @endif
     </div>
-
     {{-- Search + Statut fiche --}}
     @php
         $defaultStatuses = ['synchronized', 'validated'];
@@ -311,6 +359,35 @@
         @endif
     </div>
 
+    {{-- Auto Import Modal --}}
+    <div x-show="showAutoImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showAutoImportModal = false" x-cloak>
+        <div x-show="showAutoImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Importer des autos</p>
+                <p class="text-[12px] text-slate-500 mt-1">Voitures, SUV, pick-up, camions...</p>
+            </div>
+            <form action="{{ route('vehicles.autos.import') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="p-6 space-y-4">
+                    <p class="text-[13px] text-slate-500">Selectionnez un fichier Excel (.xlsx, .xls) ou CSV contenant les colonnes attendues.</p>
+                    <a href="{{ route('vehicles.autos.template') }}" style="color: #0369a1;" class="inline-flex items-center gap-1.5 text-[12px] font-medium transition cursor-pointer hover:brightness-90">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                        Telecharger le template Excel
+                    </a>
+                    <div>
+                        <label for="auto-import-file" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Fichier</label>
+                        <input type="file" name="file" id="auto-import-file" accept=".xlsx,.xls,.csv" required
+                            class="w-full text-[13px] text-slate-900 file:mr-3 file:py-2 file:px-4 file:border-0 file:text-[13px] file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer file:rounded-full">
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
+                    <button type="button" @click="showAutoImportModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors cursor-pointer">Annuler</button>
+                    <button type="submit" style="background-color: #0369a1; color: #ffffff;" class="rounded-full text-[13px] font-semibold px-4 h-10 transition cursor-pointer hover:brightness-95">Importer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     {{-- Moto Import Modal --}}
     <div x-show="showMotoImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showMotoImportModal = false" x-cloak>
         <div x-show="showMotoImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
@@ -332,11 +409,73 @@
                     </div>
                 </div>
                 <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                    <button type="button" @click="showMotoImportModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors">Annuler</button>
-                    <button type="submit" class="rounded-full bg-[#2DB56B] hover:bg-[#2AAE64] text-white text-[13px] px-4 h-10 transition-colors">Importer</button>
+                    <button type="button" @click="showMotoImportModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors cursor-pointer">Annuler</button>
+                    <button type="submit" style="background-color: #2DB56B; color: #ffffff;" class="rounded-full text-[13px] font-semibold px-4 h-10 transition cursor-pointer hover:brightness-95">Importer</button>
                 </div>
             </form>
         </div>
     </div>
+
+    {{-- DFC Import Modal --}}
+    @if(in_array(auth()->user()->role, ['admin_sodeci', 'finance_dfc']))
+    <div x-show="showDfcImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showDfcImportModal = false" x-cloak>
+        <div x-show="showDfcImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Importer donnees DFC</p>
+                <p class="text-[12px] text-slate-500 mt-1">Mise a jour des vehicules existants par immatriculation</p>
+            </div>
+            <form action="{{ route('vehicles.dfc.import') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="p-6 space-y-4">
+                    <p class="text-[13px] text-slate-500">Fichier Excel DFC : code immo, mode financement, banque, contrat, prelevements.</p>
+                    <a href="{{ route('vehicles.dfc.template') }}" style="color: #1D4ED8;" class="inline-flex items-center gap-1.5 text-[12px] font-medium transition cursor-pointer hover:brightness-90">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                        Telecharger le template DFC
+                    </a>
+                    <div>
+                        <label for="dfc-import-file" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Fichier</label>
+                        <input type="file" name="file" id="dfc-import-file" accept=".xlsx,.xls,.csv" required
+                            class="w-full text-[13px] text-slate-900 file:mr-3 file:py-2 file:px-4 file:border-0 file:text-[13px] file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer file:rounded-full">
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
+                    <button type="button" @click="showDfcImportModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors cursor-pointer">Annuler</button>
+                    <button type="submit" style="background-color: #1D4ED8; color: #ffffff;" class="rounded-full text-[13px] font-semibold px-4 h-10 transition cursor-pointer hover:brightness-95">Importer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
+
+    {{-- DBCG Import Modal --}}
+    @if(in_array(auth()->user()->role, ['admin_sodeci', 'finance_dbcg']))
+    <div x-show="showDbcgImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" @click.self="showDbcgImportModal = false" x-cloak>
+        <div x-show="showDbcgImportModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <p class="text-[13px] font-semibold uppercase tracking-wide text-slate-900">Importer donnees DBCG</p>
+                <p class="text-[12px] text-slate-500 mt-1">Mise a jour des vehicules existants par immatriculation</p>
+            </div>
+            <form action="{{ route('vehicles.dbcg.import') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="p-6 space-y-4">
+                    <p class="text-[13px] text-slate-500">Fichier Excel DBCG : code immo, code equipement, dates contrat et mise a disposition.</p>
+                    <a href="{{ route('vehicles.dbcg.template') }}" style="color: #b45309;" class="inline-flex items-center gap-1.5 text-[12px] font-medium transition cursor-pointer hover:brightness-90">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                        Telecharger le template DBCG
+                    </a>
+                    <div>
+                        <label for="dbcg-import-file" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Fichier</label>
+                        <input type="file" name="file" id="dbcg-import-file" accept=".xlsx,.xls,.csv" required
+                            class="w-full text-[13px] text-slate-900 file:mr-3 file:py-2 file:px-4 file:border-0 file:text-[13px] file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer file:rounded-full">
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
+                    <button type="button" @click="showDbcgImportModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition-colors cursor-pointer">Annuler</button>
+                    <button type="submit" style="background-color: #b45309; color: #ffffff;" class="rounded-full text-[13px] font-semibold px-4 h-10 transition cursor-pointer hover:brightness-95">Importer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 </div>
 @endsection

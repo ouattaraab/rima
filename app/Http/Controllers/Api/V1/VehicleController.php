@@ -387,5 +387,40 @@ class VehicleController extends Controller
                 'position' => 0,
             ]);
         }
+
+        // Init beneficiaire (Demande #10) si pas encore present
+        $this->ensureBeneficiary($vehicle);
+    }
+
+    /**
+     * Initialise le beneficiaire principal depuis le conducteur principal
+     * UNIQUEMENT s'il n'existe pas encore. Preserve les modifs back-office.
+     */
+    private function ensureBeneficiary($vehicle): void
+    {
+        $vehicle->refresh()->load(['drivers', 'beneficiaries']);
+
+        if ($vehicle->beneficiaries->where('is_primary', true)->isNotEmpty()) {
+            return;
+        }
+
+        $primaryDriver = $vehicle->drivers->where('is_primary', true)->first()
+            ?? $vehicle->drivers->first();
+
+        if (!$primaryDriver) {
+            return;
+        }
+
+        try {
+            $vehicle->beneficiaries()->create([
+                'direction' => $primaryDriver->direction,
+                'matricule' => $primaryDriver->matricule,
+                'driver_license' => $primaryDriver->driver_license,
+                'is_primary' => true,
+                'position' => 0,
+            ]);
+        } catch (\Throwable $e) {
+            // Doublon possible (unique constraint), on ignore
+        }
     }
 }

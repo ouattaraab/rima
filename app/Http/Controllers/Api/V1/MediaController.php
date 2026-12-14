@@ -23,7 +23,7 @@ class MediaController extends Controller
             ], 403);
         }
 
-        if (!$vehicle->isEditable()) {
+        if (!$vehicle->isEditable() && !$vehicle->isSynchronized()) {
             return response()->json([
                 'success' => false,
                 'error' => ['code' => 'MODIFICATION_NOT_ALLOWED', 'message' => 'Photos uniquement pour les fiches en brouillon ou rejetees.'],

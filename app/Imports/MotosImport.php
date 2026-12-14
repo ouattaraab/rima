@@ -44,17 +44,29 @@ class MotosImport extends DefaultValueBinder implements ToCollection, WithHeadin
             try {
                 $this->processRow($row);
             } catch (\Exception $e) {
-                $this->errors[] = "Ligne [{$ref}]: {$e->getMessage()}";
-                Log::warning('MotosImport row failed', ['ref' => $ref, 'error' => $e->getMessage()]);
+                $userMsg = $this->humanizeError($e);
+                $this->errors[] = "Ligne [{$ref}]: {$userMsg}";
+                Log::warning('MotosImport row failed', ['ref' => $ref, 'user_msg' => $userMsg, 'raw_error' => $e->getMessage()]);
                 $this->skipped++;
             }
         }
     }
 
+    /**
+     * Get a value from the row, trying multiple possible key names.
+     */
+    private function getField(array $row, array $keys, $default = null)
+    {
+        foreach ($keys as $key) {
+            if (!empty($row[$key])) return trim((string) $row[$key]);
+        }
+        return $default;
+    }
+
     private function processRow(array $row): void
     {
         $registrationNumber = trim($row['immatriculation'] ?? '');
-        $chassisNumber = trim($row['n_chassis'] ?? $row['chassis'] ?? '');
+        $chassisNumber = $this->getField($row, ['n_chassis', 'chassis', 'n_de_chassis'], '');
 
         if (empty($registrationNumber) && empty($chassisNumber)) {
             $this->skipped++;
@@ -79,9 +91,13 @@ class MotosImport extends DefaultValueBinder implements ToCollection, WithHeadin
 
         // Use DB::table to bypass Eloquent date casts entirely
         $now = now();
+        $vehicleId = Str::uuid()->toString();
+        $matricule = $this->getField($row, ['matricule_du_conducteur', 'matricule_conducteur', 'matricule_agent']);
+        $driverLicense = $this->getField($row, ['n_permis_du_conducteur', 'permis_conducteur', 'n_permis_conducteur', 'permis']);
+        $direction = $this->extractDirectionFromStructure($row['structure'] ?? '');
 
         DB::table('vehicles')->insert([
-            'id' => Str::uuid()->toString(),
+            'id' => $vehicleId,
             'vehicle_type' => 'Moto',
             'category' => trim($row['categorie'] ?? 'Moto') ?: 'Moto',
             'brand' => trim($row['marque'] ?? '') ?: 'Inconnu',
@@ -100,17 +116,17 @@ class MotosImport extends DefaultValueBinder implements ToCollection, WithHeadin
             'status' => $this->validEnum($row['statut'] ?? '', ['En service', 'En reparation', 'Reforme', 'Cede'], 'En service'),
             'structure_ci' => $this->extractStructureCode($row['structure'] ?? ''),
             'special_equipment' => !empty($row['equipements_speciaux']) ? trim($row['equipements_speciaux']) : null,
-            'commissioning_date' => $this->parseDate($row['date_mise_en_circulation'] ?? '') ?: $now->toDateString(),
-            'contract_type' => $this->validEnum($row['type_contrat'] ?? '', ['Sous contrat', 'Flotte'], 'Flotte'),
-            'technical_inspection_date' => $this->parseDate($row['date_controle_technique'] ?? '') ?: $now->toDateString(),
-            'is_insured' => !empty($row['assure']) ? (strtolower(trim($row['assure'])) === 'oui') : false,
-            'insurance_company' => !empty($row['compagnie_assurance']) ? trim($row['compagnie_assurance']) : null,
-            'policy_number' => !empty($row['numero_police']) ? trim($row['numero_police']) : null,
+            'commissioning_date' => $this->parseDate($this->getField($row, ['date_de_mise_en_circulation', 'date_mise_en_circulation'])) ?: $now->toDateString(),
+            'contract_type' => $this->validEnum($this->getField($row, ['type_de_contrat', 'type_contrat'], ''), ['Sous contrat', 'Flotte'], 'Flotte'),
+            'technical_inspection_date' => null, // Les motos ne font pas de contrôle technique
+            'is_insured' => strtolower($this->getField($row, ['assure'], '')) === 'oui',
+            'insurance_company' => $this->getField($row, ['compagnie_dassurance', 'compagnie_assurance']),
+            'policy_number' => $this->getField($row, ['n_de_police_dassurance', 'numero_police', 'n_police_dassurance']),
             'insurance_start_date' => $this->parseDate($row['debut_assurance'] ?? ''),
             'insurance_end_date' => $this->parseDate($row['fin_assurance'] ?? ''),
-            'user_matricule' => !empty($row['matricule_conducteur']) ? trim($row['matricule_conducteur']) : (!empty($row['matricule_agent']) ? trim($row['matricule_agent']) : null),
-            'user_driver_license' => !empty($row['permis_conducteur']) ? trim($row['permis_conducteur']) : null,
-            'user_direction' => $this->extractDirectionFromStructure($row['structure'] ?? ''),
+            'user_matricule' => $matricule,
+            'user_driver_license' => $driverLicense,
+            'user_direction' => $direction,
             'form_status' => 'synchronized',
             'data_origin' => 'import',
             'collected_by' => $this->userId,
@@ -118,6 +134,36 @@ class MotosImport extends DefaultValueBinder implements ToCollection, WithHeadin
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+
+        // Cree conducteur principal + beneficiaire principal si matricule renseigne
+        if (!empty($matricule)) {
+            $matriculeNorm = strtoupper(substr(trim($matricule), 0, 7));
+
+            DB::table('vehicle_drivers')->insert([
+                'id' => Str::uuid()->toString(),
+                'vehicle_id' => $vehicleId,
+                'direction' => $direction ?? '',
+                'matricule' => $matriculeNorm,
+                'driver_license' => $driverLicense ?? '',
+                'is_primary' => true,
+                'position' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            // Beneficiaire : init = conducteur principal (Demande #10)
+            DB::table('vehicle_beneficiaries')->insert([
+                'id' => Str::uuid()->toString(),
+                'vehicle_id' => $vehicleId,
+                'direction' => $direction ?? '',
+                'matricule' => $matriculeNorm,
+                'driver_license' => $driverLicense ?? '',
+                'is_primary' => true,
+                'position' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
 
         $this->imported++;
     }
@@ -180,4 +226,92 @@ class MotosImport extends DefaultValueBinder implements ToCollection, WithHeadin
         }
         return null;
     }
+
+    /**
+     * Convertit une exception technique en message lisible pour l'utilisateur.
+     */
+    private function humanizeError(\Throwable $e): string
+    {
+        $msg = $e->getMessage();
+
+        if (preg_match("/Data truncated for column '([^']+)'/", $msg, $m)) {
+            return "Champ '" . $this->columnLabel($m[1]) . "' : valeur non reconnue (verifiez l'orthographe)";
+        }
+        if (preg_match("/Data too long for column '([^']+)'/", $msg, $m)) {
+            return "Champ '" . $this->columnLabel($m[1]) . "' : valeur trop longue";
+        }
+        if (preg_match("/Field '([^']+)' doesn't have a default value/", $msg, $m)) {
+            return "Champ obligatoire manquant : " . $this->columnLabel($m[1]);
+        }
+        if (preg_match("/Column '([^']+)' cannot be null/", $msg, $m)) {
+            return "Champ obligatoire vide : " . $this->columnLabel($m[1]);
+        }
+        if (preg_match("/Duplicate entry '([^']+)' for key '([^']+)'/", $msg, $m)) {
+            return "Doublon : '{$m[1]}' deja existant en base";
+        }
+        if (str_contains($msg, "foreign key constraint")) {
+            return "Reference invalide (probablement structure, marque ou categorie inconnue)";
+        }
+        if (str_contains($msg, "Could not parse") || str_contains($msg, "Invalid date")) {
+            return "Format de date invalide (attendu : JJ/MM/AAAA)";
+        }
+        if (preg_match("/Out of range value for column '([^']+)'/", $msg, $m)) {
+            return "Champ '" . $this->columnLabel($m[1]) . "' : valeur hors limites";
+        }
+        if (strlen($msg) < 200 && !str_contains($msg, "SQLSTATE")) {
+            return $msg;
+        }
+        if (preg_match('/SQLSTATE\[[A-Z0-9]+\]:?\s*([^:]+):\s*\d*\s*([^\(]+)/', $msg, $m)) {
+            return "Erreur BDD : " . trim($m[2]);
+        }
+        return substr($msg, 0, 120) . "...";
+    }
+
+    private function columnLabel(string $col): string
+    {
+        $map = [
+            "vehicle_type" => "type_vehicule (doit etre Auto)",
+            "category" => "categorie",
+            "brand" => "marque",
+            "model" => "modele",
+            "registration_number" => "immatriculation",
+            "chassis_number" => "n_chassis",
+            "fuel_type" => "carburant",
+            "color" => "couleur",
+            "seats_count" => "places",
+            "load_capacity" => "charge_utile",
+            "mileage" => "kilometrage",
+            "status" => "statut",
+            "structure_ci" => "structure",
+            "commissioning_date" => "date_mise_en_circulation",
+            "contract_type" => "type_contrat",
+            "technical_inspection_date" => "date_controle_technique",
+            "is_insured" => "assure",
+            "insurance_company" => "compagnie_assurance",
+            "policy_number" => "numero_police",
+            "insurance_start_date" => "debut_assurance",
+            "insurance_end_date" => "fin_assurance",
+            "user_matricule" => "matricule_conducteur",
+            "user_driver_license" => "permis_conducteur",
+            "has_roll_bars" => "arceaux",
+            "engine_displacement" => "cylindree",
+            "transmission" => "transmission",
+            "special_equipment" => "equipements_speciaux",
+            "temporary_registration" => "immatriculation_provisoire",
+            "code_immo_dfc" => "code_immo_dfc",
+            "code_immo_dbcg" => "code_immo_dbcg",
+            "code_equipement" => "code_equipement",
+            "financing_mode" => "mode_financement",
+            "bank_name" => "banque",
+            "contract_number" => "numero_contrat",
+            "withdrawal_amount" => "montant_prelevement",
+            "withdrawal_duration_months" => "duree_prelevement_mois",
+            "withdrawal_start_date" => "date_debut_prelevement",
+            "withdrawal_end_date" => "date_fin_prelevement",
+            "contract_start_date" => "date_debut_contrat",
+            "provision_date" => "date_mise_disposition",
+        ];
+        return $map[$col] ?? $col;
+    }
+
 }

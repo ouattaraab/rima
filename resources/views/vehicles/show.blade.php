@@ -106,6 +106,7 @@
 <div x-data="{
     showValidateModal: false,
     showRejectModal: false,
+    showDeleteModal: false,
     rejectErrors: {},
     validateReject(e) {
         this.rejectErrors = {};
@@ -166,41 +167,89 @@
             @endif
         </div>
 
-        {{-- Action buttons --}}
-        <div class="flex flex-wrap items-center gap-2">
+        {{-- Action buttons : regroupes par categorie + tailles reduites --}}
+        <div class="flex flex-wrap items-center gap-3">
             @if(
-                in_array(auth()->user()->role, ['supervisor_sodeci', 'admin_sodeci', 'validateur_sodeci'])
+                in_array(auth()->user()->role, ['supervisor_sodeci', 'admin_sodeci'])
                 && $vehicle->form_status === 'synchronized'
             )
-                <button @click="showValidateModal = true"
-                        class="inline-flex items-center gap-2 rounded-full bg-[#2DB56B] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#2AAE64]">
-                    Valider
-                </button>
-                <button @click="showRejectModal = true"
-                        class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-red-600 transition hover:bg-slate-50">
-                    Rejeter
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button @click="showValidateModal = true"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-[#2DB56B] px-3 py-1.5 text-[12px] font-normal text-white transition hover:bg-[#2AAE64] cursor-pointer">
+                        Valider
+                    </button>
+                    <button @click="showRejectModal = true"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-normal text-red-600 transition hover:bg-slate-50 cursor-pointer">
+                        Rejeter
+                    </button>
+                </div>
+                <div class="h-5 w-px bg-slate-200"></div>
             @endif
 
-            @if(auth()->user()->isAdminSodeci())
-                <a href="{{ route('vehicles.edit', $vehicle) }}"
-                   class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-50">
-                    Modifier
-                </a>
-            @endif
-            @if(auth()->user()->canEditFinancial())
-                <a href="{{ route('vehicles.financial', $vehicle) }}"
-                   class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-50">
-                    Données financières
-                </a>
-            @endif
+            <div class="flex items-center gap-1.5">
+                @if(auth()->user()->role === 'admin_sodeci')
+                    <a href="{{ route('vehicles.edit', $vehicle) }}"
+                       class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-normal text-slate-700 transition hover:bg-slate-50 cursor-pointer">
+                        Modifier
+                    </a>
+                @endif
+                @if(in_array(auth()->user()->role, ['admin_sodeci', 'finance_dfc', 'finance_dbcg']))
+                    <a href="{{ route('vehicles.financial', $vehicle) }}"
+                       class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-normal text-slate-700 transition hover:bg-slate-50 cursor-pointer">
+                        Données financières
+                    </a>
+                @endif
+            </div>
+
+            <div class="h-5 w-px bg-slate-200"></div>
             <a href="{{ route('vehicles.downloadPdf', $vehicle) }}"
-               class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-50">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                Télécharger PDF
+               class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-normal text-slate-700 transition hover:bg-slate-50 cursor-pointer">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                PDF
             </a>
+            @if(auth()->user()->role === 'admin_sodeci')
+                <div class="h-5 w-px bg-slate-200"></div>
+                <button type="button" @click="showDeleteModal = true"
+                        style="background-color: #fee2e2; color: #b91c1c; border-color: #fecaca;"
+                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-normal transition cursor-pointer hover:brightness-95">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                    Supprimer
+                </button>
+            @endif
         </div>
     </div>
+
+    {{-- Modale confirmation suppression (admin uniquement) --}}
+    @if(auth()->user()->role === 'admin_sodeci')
+    <div x-show="showDeleteModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" @click.self="showDeleteModal = false" x-cloak>
+        <div x-show="showDeleteModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="bg-white border border-slate-200 w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200" style="background-color: #fef2f2;">
+                <p class="text-[13px] font-semibold uppercase tracking-wide" style="color: #b91c1c;">Supprimer le vehicule</p>
+                <p class="text-[12px] text-slate-600 mt-1">{{ $vehicle->registration_number }} - {{ $vehicle->brand }} {{ $vehicle->model }}</p>
+            </div>
+            <form action="{{ route('vehicles.destroy', $vehicle) }}" method="POST">
+                @csrf
+                @method('DELETE')
+                <div class="p-6 space-y-4">
+                    <div class="p-3 text-[12px] text-slate-700" style="background-color: #fffbeb;">
+                        <strong>Suppression logique</strong> : la fiche disparait de la liste mais les donnees restent en base et peuvent etre restaurees par un administrateur. L'operation est tracee dans les logs.
+                    </div>
+                    <div>
+                        <label for="delete_reason" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wide mb-1.5">Motif de suppression <span class="text-red-500">*</span></label>
+                        <textarea name="delete_reason" id="delete_reason" required minlength="5" maxlength="500" rows="3"
+                                  placeholder="Ex: Doublon, vehicule vendu, fiche erronee..."
+                                  class="w-full px-3 py-2 border border-slate-200 text-[13px] text-slate-900 placeholder-slate-300 focus:outline-none focus:border-red-400"></textarea>
+                        <p class="mt-1 text-[11px] text-slate-400">Minimum 5 caracteres. Ce motif sera enregistre dans le journal d'audit.</p>
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
+                    <button type="button" @click="showDeleteModal = false" class="rounded-full border border-slate-200 bg-white text-slate-600 text-[13px] px-4 h-10 hover:bg-slate-50 transition cursor-pointer">Annuler</button>
+                    <button type="submit" style="background-color: #dc2626; color: #fff;" class="rounded-full text-[13px] font-semibold px-4 h-10 transition cursor-pointer hover:brightness-95">Confirmer la suppression</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 
     {{-- Quality Control --}}
     @if($qualityData)
@@ -365,10 +414,12 @@
                     <p class="text-[11px] uppercase tracking-wide text-slate-400">Équipement spécial</p>
                     <p class="mt-0.5 text-[13px] text-slate-900">{{ $vehicle->special_equipment ?? '-' }}</p>
                 </div>
+                @if($vehicle->vehicle_type !== 'Moto')
                 <div>
                     <p class="text-[11px] uppercase tracking-wide text-slate-400">Contrôle technique</p>
                     <p class="mt-0.5 text-[13px] text-slate-900">{{ $vehicle->technical_inspection_date?->format('d/m/Y') ?? '-' }}</p>
                 </div>
+                @endif
             </div>
         </div>
 
@@ -466,13 +517,16 @@
                                     </div>
                                 </div>
                                 @if($driverPhoto)
-                                    <div class="mt-2">
+                                    <div class="mt-2 flex items-center gap-2">
+                                        <img src="{{ $driverPhoto['url'] }}" alt="Permis" class="w-16 h-12 object-cover border border-slate-200 cursor-pointer" @click="openGallery({{ $driverPhoto['index'] }})">
                                         <button type="button"
                                                 @click="openGallery({{ $driverPhoto['index'] }})"
                                                 class="text-[11px] font-medium text-emerald-600 underline hover:text-emerald-800 transition-colors">
-                                            Voir permis de conduire
+                                            Voir permis
                                         </button>
                                     </div>
+                                @else
+                                    <p class="mt-2 text-[11px] text-slate-400 italic">Aucune photo de permis</p>
                                 @endif
                             </div>
                         </div>
@@ -499,6 +553,39 @@
 
         <div class="border-t border-slate-100 mx-6"></div>
 
+        
+        {{-- 6bis. Beneficiaire (un seul) --}}
+        <div class="px-6 py-5">
+            <h3 class="mb-4 text-[13px] font-semibold uppercase tracking-wide text-slate-900">Beneficiaire</h3>
+
+            @php
+                $ben = $vehicle->beneficiaries->where('is_primary', true)->first() ?: $vehicle->beneficiaries->first();
+            @endphp
+
+            @if($ben)
+                <div class="p-3 rounded-lg bg-amber-50 border border-amber-200">
+                    <div class="grid grid-cols-2 gap-x-8 gap-y-2 lg:grid-cols-3">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wide text-slate-400">CI / Structure</p>
+                            <p class="mt-0.5 text-[13px] text-slate-900">{{ $structureLookup[$ben->direction] ?? $ben->direction ?? '-' }}</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wide text-slate-400">Matricule</p>
+                            <p class="mt-0.5 text-[13px] font-medium text-slate-900">{{ $ben->matricule ?? '-' }}</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wide text-slate-400">N permis</p>
+                            <p class="mt-0.5 text-[13px] text-slate-900">{{ $ben->driver_license ?: '-' }}</p>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <p class="text-[13px] text-slate-400 italic">Aucun beneficiaire renseigne</p>
+            @endif
+        </div>
+
+        <div class="border-t border-slate-100 mx-6"></div>
+
         {{-- 7. Financier --}}
         <div class="px-6 py-5">
             <h3 class="mb-4 text-[13px] font-semibold uppercase tracking-wide text-slate-900">Financier</h3>
@@ -514,6 +601,8 @@
                         ['Numéro de contrat', $vehicle->contract_number],
                         ['Début prélèvement', $vehicle->withdrawal_start_date?->format('d/m/Y')],
                         ['Fin prélèvement', $vehicle->withdrawal_end_date?->format('d/m/Y')],
+                        ['Montant prélèvement', $vehicle->withdrawal_amount ? number_format($vehicle->withdrawal_amount, 0, ',', ' ') . ' FCFA' : null],
+                        ['Durée prélèvement', $vehicle->withdrawal_duration_months ? $vehicle->withdrawal_duration_months . ' mois' : null],
                     ] as [$label, $value])
                     <div>
                         <p class="text-[11px] uppercase tracking-wide text-slate-400">{{ $label }}</p>
@@ -829,11 +918,11 @@
                     <div class="flex justify-end gap-3">
                         <button type="button"
                                 @click="showValidateModal = false"
-                                class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-50">
+                                class="rounded-full border border-slate-200 bg-white px-5 py-2 text-[13px] font-medium text-slate-900 transition hover:bg-slate-50 cursor-pointer">
                             Annuler
                         </button>
                         <button type="submit"
-                                class="rounded-full bg-[#2DB56B] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#2AAE64]">
+                                class="rounded-full bg-[#2DB56B] px-5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#2AAE64] cursor-pointer">
                             Confirmer la validation
                         </button>
                     </div>
@@ -903,11 +992,11 @@
                     <div class="flex justify-end gap-3">
                         <button type="button"
                                 @click="showRejectModal = false"
-                                class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-50">
+                                class="rounded-full border border-slate-200 bg-white px-5 py-2 text-[13px] font-medium text-slate-900 transition hover:bg-slate-50 cursor-pointer">
                             Annuler
                         </button>
                         <button type="submit"
-                                class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-red-600 transition hover:bg-slate-50">
+                                class="rounded-full border border-slate-200 bg-white px-5 py-2 text-[13px] font-semibold text-red-600 transition hover:bg-slate-50 cursor-pointer">
                             Confirmer le rejet
                         </button>
                     </div>

@@ -30,7 +30,16 @@ Route::middleware(['auth', 'audit'])->group(function () {
     Route::get('/vehicles/export-pdf', [VehicleController::class, 'exportPdf'])->name('vehicles.exportPdf');
     Route::get('/vehicles/motos/template', [VehicleController::class, 'motosTemplate'])->name('vehicles.motos.template');
     Route::post('/vehicles/motos/import', [VehicleController::class, 'importMotos'])->name('vehicles.motos.import');
-    Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('vehicles.show');
+    
+        Route::get('/vehicles/autos/template', [VehicleController::class, 'autosTemplate'])->name('vehicles.autos.template');
+        Route::post('/vehicles/autos/import', [VehicleController::class, 'importAutos'])->name('vehicles.autos.import');
+        // Import DFC
+    Route::get('/vehicles/dfc/template', [VehicleController::class, 'dfcTemplate'])->name('vehicles.dfc.template');
+    Route::post('/vehicles/dfc/import', [VehicleController::class, 'importDfc'])->name('vehicles.dfc.import');
+    // Import DBCG
+    Route::get('/vehicles/dbcg/template', [VehicleController::class, 'dbcgTemplate'])->name('vehicles.dbcg.template');
+    Route::post('/vehicles/dbcg/import', [VehicleController::class, 'importDbcg'])->name('vehicles.dbcg.import');
+Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('vehicles.show');
     Route::get('/vehicles/{vehicle}/pdf', [VehicleController::class, 'downloadPdf'])->name('vehicles.downloadPdf');
 
     // --- Validation/Rejet (supervisor_sodeci + admin_sodeci + validateur_sodeci) ---
@@ -43,6 +52,9 @@ Route::middleware(['auth', 'audit'])->group(function () {
     Route::middleware('role:admin_sodeci,finance_dbcg,finance_dfc')->group(function () {
         Route::get('/vehicles/{vehicle}/financial', [VehicleController::class, 'financial'])->name('vehicles.financial');
         Route::put('/vehicles/{vehicle}/financial', [VehicleController::class, 'updateFinancial'])->name('vehicles.updateFinancial');
+    
+    // Suppression logique (admin uniquement)
+    Route::middleware(['role:admin_sodeci'])->delete('/vehicles/{vehicle}', [VehicleController::class, 'destroy'])->name('vehicles.destroy');
     });
 
     // --- Edition admin (admin_sodeci uniquement) ---
@@ -138,6 +150,7 @@ Route::middleware(['auth', 'audit'])->group(function () {
         Route::get('/compliance/export', [ReportController::class, 'complianceExport'])->name('compliance.export');
         Route::get('/agents', [ReportController::class, 'agents'])->name('agents');
         Route::get('/agents/{user}', [ReportController::class, 'agentShow'])->name('agents.show');
+        Route::get('/financial-tracking', [ReportController::class, 'financialTracking'])->name('financial-tracking');
     });
 
     // --- Notifications (tous les authentifies) ---

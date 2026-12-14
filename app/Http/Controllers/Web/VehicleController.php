@@ -7,6 +7,7 @@ use App\Models\InsuranceCompany;
 use App\Models\Structure;
 use App\Models\Vehicle;
 use App\Models\VehicleHistory;
+use App\Models\VehiclePhoto;
 use App\Models\VehicleModel;
 use App\Models\User;
 use App\Exports\VehiclesExport;
@@ -28,7 +29,10 @@ class VehicleController extends Controller
 
         if ($user->isSupervisorCidec()) {
             $agentIds = User::where('role', 'agent_cidec')->pluck('id');
-            $query->whereIn('collected_by', $agentIds);
+            $query->where(function ($q) use ($agentIds) {
+                $q->whereIn('collected_by', $agentIds)
+                  ->orWhere('data_origin', 'import');
+            });
         }
 
         if ($request->filled('search')) {
@@ -181,7 +185,8 @@ class VehicleController extends Controller
             $userDirectionLabel = $structureLookup[$vehicle->user_direction] ?? $vehicle->user_direction;
         }
 
-        return view('vehicles.show', compact('vehicle', 'qualityData', 'structureLabel', 'userDirectionLabel', 'driversWithLabels'));
+        $vehicle->load('beneficiaries');
+        return view('vehicles.show', compact('vehicle', 'qualityData', 'structureLabel', 'userDirectionLabel', 'driversWithLabels', 'structureLookup'));
     }
 
     public function validateVehicle(Request $request, string $id)
@@ -278,13 +283,15 @@ class VehicleController extends Controller
         if ($user->isAdminSodeci() || $user->isFinanceDfc()) {
             $rules['code_immo_dfc'] = ['nullable', 'string', 'size:7', 'regex:/^[0-9]{7}$/'];
             $messages['code_immo_dfc.size'] = 'Le code IMMO DFC doit contenir exactement 7 chiffres.';
-            $messages['code_immo_dfc.regex'] = 'Le code IMMO DFC doit contenir uniquement des chiffres.';
+            $messages['code_immo_dfc.regex'] = 'Le code IMMO DFC doit contenir uniquement des lettres et chiffres.';
             $allowedFields[] = 'code_immo_dfc';
             $rules['financing_mode'] = 'required|in:Leasing,Direct';
             $rules['bank_name'] = 'nullable|string|max:50|required_if:financing_mode,Leasing';
             $rules['contract_number'] = 'nullable|string|max:50|required_if:financing_mode,Leasing';
             $rules['withdrawal_start_date'] = 'nullable|date|required_if:financing_mode,Leasing';
             $rules['withdrawal_end_date'] = 'nullable|date|after_or_equal:withdrawal_start_date|required_if:financing_mode,Leasing';
+            $rules['withdrawal_amount'] = 'nullable|numeric|min:0';
+            $rules['withdrawal_duration_months'] = 'nullable|integer|in:12,24,36,48,60';
 
             $messages['financing_mode.required'] = 'Le mode de financement est obligatoire.';
             $messages['financing_mode.in'] = 'Le mode de financement doit etre Leasing ou Direct.';
@@ -296,20 +303,20 @@ class VehicleController extends Controller
             $messages['withdrawal_end_date.required_if'] = 'La date de fin de prelevement est obligatoire pour le leasing.';
             $messages['withdrawal_end_date.after_or_equal'] = 'La date de fin de prelevement doit etre posterieure ou egale a la date de debut.';
 
-            array_push($allowedFields, 'financing_mode', 'bank_name', 'contract_number', 'withdrawal_start_date', 'withdrawal_end_date');
+            array_push($allowedFields, 'financing_mode', 'bank_name', 'contract_number', 'withdrawal_start_date', 'withdrawal_end_date', 'withdrawal_amount', 'withdrawal_duration_months');
         }
 
         // DBCG fields (code_equipement, code_immo_dbcg, contract dates)
         if ($user->isAdminSodeci() || $user->isFinanceDbcg()) {
-            $rules['code_immo_dbcg'] = ['nullable', 'string', 'size:7', 'regex:/^[0-9]{7}$/'];
-            $messages['code_immo_dbcg.size'] = 'Le code IMMO DBCG doit contenir exactement 7 chiffres.';
-            $messages['code_immo_dbcg.regex'] = 'Le code IMMO DBCG doit contenir uniquement des chiffres.';
-            $rules['code_equipement'] = ['nullable', 'string', 'size:4', 'regex:/^[0-9]{4}$/'];
+            $rules['code_immo_dbcg'] = ['nullable', 'string', 'max:13', 'regex:/^[A-Za-z0-9\-]{1,13}$/'];
+            $messages['code_immo_dbcg.max'] = 'Le code IMMO DBCG ne doit pas depasser 13 caracteres.';
+            $messages['code_immo_dbcg.regex'] = 'Le code IMMO DBCG doit contenir uniquement des lettres, chiffres et tirets (max 13).';
+            $rules['code_equipement'] = ['nullable', 'string', 'max:8', 'regex:/^[A-Za-z0-9]{1,8}$/'];
             $rules['contract_start_date'] = 'nullable|date';
             $rules['provision_date'] = $isSousContrat ? 'required|date' : 'nullable|date';
 
-            $messages['code_equipement.size'] = 'Le code equipement doit contenir exactement 4 chiffres.';
-            $messages['code_equipement.regex'] = 'Le code equipement doit contenir uniquement des chiffres.';
+            $messages['code_equipement.max'] = 'Le code equipement ne doit pas depasser 8 caracteres.';
+            $messages['code_equipement.regex'] = 'Le code equipement doit contenir uniquement des lettres et chiffres.';
             $messages['provision_date.required'] = 'La date de mise a disposition est obligatoire.';
             $messages['provision_date.date'] = 'La date de mise a disposition doit etre une date valide.';
             $messages['contract_start_date.date'] = 'La date de debut de contrat doit etre une date valide.';
@@ -329,6 +336,8 @@ class VehicleController extends Controller
             $data['contract_number'] = null;
             $data['withdrawal_start_date'] = null;
             $data['withdrawal_end_date'] = null;
+            $data['withdrawal_amount'] = null;
+            $data['withdrawal_duration_months'] = null;
         }
 
         // DBCG: Clear contract dates if vehicle is not "Sous contrat"
@@ -459,7 +468,7 @@ class VehicleController extends Controller
 
     public function edit(string $id)
     {
-        $vehicle = Vehicle::with('drivers')->findOrFail($id);
+        $vehicle = Vehicle::with(['drivers', 'beneficiaries', 'photos'])->findOrFail($id);
         $brands = Brand::where('is_active', true)->orderBy('name')->get();
         $vehicleModels = VehicleModel::with('brand')->where('is_active', true)->orderBy('name')->get();
         $categories = VehicleCategory::where('is_active', true)->orderBy('name')->get();
@@ -484,7 +493,7 @@ class VehicleController extends Controller
             'commissioning_date' => 'nullable|date|before_or_equal:today',
             'contract_type' => 'nullable|string|in:Sous contrat,Flotte',
             'registration_number' => 'nullable|string|max:10|regex:/^[A-Z0-9\s\-]+$/i',
-            'temporary_registration' => 'nullable|string|max:10|regex:/^[A-Z0-9\s\-]+$/i',
+            'temporary_registration' => 'nullable|string|max:25|regex:/^[A-Z0-9\s\-]+$/i',
             'chassis_number' => 'nullable|string|max:30|regex:/^[A-Z0-9]+$/i',
             'chassis_readable' => 'nullable|boolean',
             'fuel_type' => 'nullable|string|in:Essence,Gasoil,Hybride,Electrique',
@@ -505,10 +514,17 @@ class VehicleController extends Controller
             'insurance_end_date' => 'nullable|date|after:insurance_start_date',
             // Multi-driver validation
             'drivers' => 'nullable|array|min:1',
-            'drivers.*.direction' => 'required|string|max:100',
+            'drivers.*.direction' => 'nullable|string|max:100',
             'drivers.*.matricule' => 'nullable|string|size:7|regex:/^(?=.*[A-Z])[A-Z0-9]{7}$/i',
-            'drivers.*.driver_license' => 'required|string|max:50',
+            'drivers.*.driver_license' => 'nullable|string|max:50',
             'drivers.*.is_primary' => 'sometimes|boolean',
+            'beneficiaries' => 'nullable|array',
+            'beneficiaries.*.direction' => 'nullable|string|max:100',
+            'beneficiaries.*.matricule' => 'nullable|string|max:10',
+            'beneficiaries.*.driver_license' => 'nullable|string|max:50',
+            'beneficiaries.*.is_primary' => 'sometimes|boolean',
+            'photos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'driver_license_photos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ], [
             'modification_reason.required' => 'Le motif de modification est obligatoire.',
             'modification_reason.min' => 'Le motif doit contenir au moins 5 caracteres.',
@@ -529,35 +545,7 @@ class VehicleController extends Controller
 
         $vehicle = Vehicle::findOrFail($id);
 
-        $errors = [];
-        $category = $request->input('category', $vehicle->category);
-        $vehicleType = $request->input('vehicle_type', $vehicle->vehicle_type);
-        $status = $request->input('status', $vehicle->status);
-
-        // CDC ID-05: Version only for Berline
-        if (!empty($request->version) && $category !== 'Berline') {
-            $errors['version'] = 'La version ne concerne que les Berlines.';
-        }
-        // CDC ST-03: Special equipment only for Camion
-        if (!empty($request->special_equipment) && $category !== 'Camion') {
-            $errors['special_equipment'] = 'Les equipements speciaux ne concernent que les Camions.';
-        }
-        // CDC: Transmission prohibited for Moto
-        if (!empty($request->transmission) && $vehicleType === 'Moto') {
-            $errors['transmission'] = 'La transmission n\'est pas applicable pour les Motos.';
-        }
-        // CDC: Insurance required for "En service"
-        if ($status === 'En service' && $request->has('is_insured') && !$request->boolean('is_insured')) {
-            $errors['is_insured'] = 'L\'assurance est obligatoire pour les vehicules en service.';
-        }
-        // CDC: Structure required for "En service" / "En reparation"
-        if (in_array($status, ['En service', 'En reparation']) && empty($request->input('structure_ci', $vehicle->structure_ci))) {
-            $errors['structure_ci'] = 'La structure est obligatoire pour les vehicules en service ou en reparation.';
-        }
-
-        if (!empty($errors)) {
-            return back()->withErrors($errors)->withInput();
-        }
+        // Business rules ne bloquent plus l'update (flexible)
 
         $editableFields = [
             'vehicle_type', 'category', 'brand', 'model', 'version', 'color',
@@ -573,8 +561,61 @@ class VehicleController extends Controller
         $oldValues = $vehicle->only($editableFields);
         $newData = $request->only($editableFields);
 
+        // Les motos ne font pas de controle technique
+        $finalVehicleType = $newData['vehicle_type'] ?? $vehicle->vehicle_type;
+        if ($finalVehicleType === 'Moto') {
+            $newData['technical_inspection_date'] = null;
+        }
+
         $vehicle->update($newData);
         $vehicle->increment('revision');
+
+        // Handle photo uploads
+        // Boost timeout pour upload photos (5 min)
+        @set_time_limit(300);
+        @ini_set('memory_limit', '512M');
+
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photoType => $file) {
+                if ($file && $file->isValid()) {
+                    $path = $file->store("vehicles/{$vehicle->id}", 'public');
+                    $imageSize = @getimagesize($file->getRealPath());
+
+                    VehiclePhoto::create([
+                        'vehicle_id' => $vehicle->id,
+                        'photo_type' => $photoType,
+                        'file_path' => $path,
+                        'original_name' => $file->getClientOriginalName(),
+                        'size_bytes' => $file->getSize(),
+                        'width' => $imageSize[0] ?? null,
+                        'height' => $imageSize[1] ?? null,
+                        'comment' => 'Upload via back-office',
+                    ]);
+                }
+            }
+        }
+
+
+        
+        // Handle driver license photos
+        if ($request->hasFile('driver_license_photos')) {
+            foreach ($request->file('driver_license_photos') as $driverIndex => $file) {
+                if ($file && $file->isValid()) {
+                    $path = $file->store("vehicles/{$vehicle->id}/licenses", 'public');
+                    $imageSize = @getimagesize($file->getRealPath());
+                    VehiclePhoto::create([
+                        'vehicle_id' => $vehicle->id,
+                        'photo_type' => 'driver_license',
+                        'file_path' => $path,
+                        'original_name' => $file->getClientOriginalName(),
+                        'size_bytes' => $file->getSize(),
+                        'width' => $imageSize[0] ?? null,
+                        'height' => $imageSize[1] ?? null,
+                        'comment' => 'Permis conducteur #' . ($driverIndex + 1),
+                    ]);
+                }
+            }
+        }
 
         // Sync drivers (delete + re-insert)
         if ($request->has('drivers')) {
@@ -582,15 +623,18 @@ class VehicleController extends Controller
             $driversInput = $request->input('drivers', []);
             $hasPrimary = collect($driversInput)->contains(fn ($d) => !empty($d['is_primary']));
 
-            foreach ($driversInput as $i => $driverData) {
+            $i = 0;
+            foreach ($driversInput as $driverData) {
+                if (empty($driverData['matricule'])) continue;
                 \App\Models\VehicleDriver::create([
                     'vehicle_id' => $vehicle->id,
-                    'direction' => $driverData['direction'],
+                    'direction' => $driverData['direction'] ?? '',
                     'matricule' => strtoupper($driverData['matricule']),
-                    'driver_license' => $driverData['driver_license'],
+                    'driver_license' => $driverData['driver_license'] ?? '',
                     'is_primary' => !empty($driverData['is_primary']) || (!$hasPrimary && $i === 0),
                     'position' => $i,
                 ]);
+                $i++;
             }
 
             // Also update legacy fields from primary driver for backward compat
@@ -604,6 +648,24 @@ class VehicleController extends Controller
             }
         }
 
+        // Sync beneficiaire unique (Demande #10 bis)
+        if ($request->has('beneficiaries')) {
+            $vehicle->beneficiaries()->delete();
+            $benIn = $request->input('beneficiaries', []);
+            foreach ($benIn as $bd) {
+                if (empty($bd['matricule'])) continue;
+                \App\Models\VehicleBeneficiary::create([
+                    'vehicle_id' => $vehicle->id,
+                    'direction' => $bd['direction'] ?? '',
+                    'matricule' => strtoupper($bd['matricule']),
+                    'driver_license' => $bd['driver_license'] ?? '',
+                    'is_primary' => true,
+                    'position' => 0,
+                ]);
+                break; // un seul beneficiaire
+            }
+        }
+
         VehicleHistory::create([
             'vehicle_id' => $vehicle->id,
             'action' => 'updated',
@@ -614,5 +676,217 @@ class VehicleController extends Controller
         ]);
 
         return redirect()->route('vehicles.show', $vehicle->id)->with('success', 'Fiche vehicule modifiee avec succes.');
+    }
+
+    public function dfcTemplate()
+    {
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\DfcTemplateExport(), 'PRIMA_TEMPLATE_DFC.xlsx');
+    }
+
+    public function importDfc(\Illuminate\Http\Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        $import = new \App\Imports\DfcImport(auth()->id());
+
+        try {
+            \Maatwebsite\Excel\Facades\Excel::import($import, $request->file('file'));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('DFC import failed', ['error' => $e->getMessage()]);
+            return redirect()->route('vehicles.index')
+                ->with('error', "Erreur lors de l'import DFC: " . \Illuminate\Support\Str::limit($e->getMessage(), 200));
+        }
+
+        $message = "{$import->updated} vehicule(s) mis a jour (DFC).";
+
+        if (!empty($import->notFound)) {
+            $nf = count($import->notFound);
+            $message .= " {$nf} immatriculation(s) non trouvee(s): " . implode(', ', array_slice($import->notFound, 0, 10));
+        }
+
+        if (!empty($import->errors)) {
+            $message .= ' ' . count($import->errors) . ' erreur(s): ' . implode(' | ', array_slice($import->errors, 0, 5));
+        }
+
+
+        // Audit log for import traceability
+        \App\Models\AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'import_dfc',
+            'entity_type' => 'Vehicle',
+            'entity_id' => null,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'source' => 'web',
+            'request_body' => [
+                'filename' => $request->file('file')->getClientOriginalName(),
+                'updated' => $import->updated,
+                'not_found_count' => count($import->notFound),
+                'not_found_details' => array_slice($import->notFound, 0, 50),
+                'errors_count' => count($import->errors),
+                'error_details' => array_slice($import->errors, 0, 20),
+            ],
+            'response_status' => 200,
+        ]);
+
+        return redirect()->route('vehicles.index')->with('success', $message);
+    }
+
+    public function dbcgTemplate()
+    {
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\DbcgTemplateExport(), 'PRIMA_TEMPLATE_DBCG.xlsx');
+    }
+
+    public function importDbcg(\Illuminate\Http\Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        $import = new \App\Imports\DbcgImport(auth()->id());
+
+        try {
+            \Maatwebsite\Excel\Facades\Excel::import($import, $request->file('file'));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('DBCG import failed', ['error' => $e->getMessage()]);
+            return redirect()->route('vehicles.index')
+                ->with('error', "Erreur lors de l'import DBCG: " . \Illuminate\Support\Str::limit($e->getMessage(), 200));
+        }
+
+        $message = "{$import->updated} vehicule(s) mis a jour (DBCG).";
+
+        if (!empty($import->notFound)) {
+            $nf = count($import->notFound);
+            $message .= " {$nf} immatriculation(s) non trouvee(s): " . implode(', ', array_slice($import->notFound, 0, 10));
+        }
+
+        if (!empty($import->errors)) {
+            $message .= ' ' . count($import->errors) . ' erreur(s): ' . implode(' | ', array_slice($import->errors, 0, 5));
+        }
+
+
+        // Audit log for import traceability
+        \App\Models\AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'import_dbcg',
+            'entity_type' => 'Vehicle',
+            'entity_id' => null,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'source' => 'web',
+            'request_body' => [
+                'filename' => $request->file('file')->getClientOriginalName(),
+                'updated' => $import->updated,
+                'not_found_count' => count($import->notFound),
+                'not_found_details' => array_slice($import->notFound, 0, 50),
+                'errors_count' => count($import->errors),
+                'error_details' => array_slice($import->errors, 0, 20),
+            ],
+            'response_status' => 200,
+        ]);
+
+        return redirect()->route('vehicles.index')->with('success', $message);
+    }
+
+    public function autosTemplate()
+    {
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\AutosTemplateExport(), 'PRIMA_TEMPLATE_AUTOS.xlsx');
+    }
+
+    public function importAutos(\Illuminate\Http\Request $request)
+    {
+        $request->validate(['file' => 'required|file|mimes:xlsx,xls,csv|max:10240']);
+        $import = new \App\Imports\AutosImport(auth()->id());
+
+        try {
+            \Maatwebsite\Excel\Facades\Excel::import($import, $request->file('file'));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Auto import failed', ['error' => $e->getMessage()]);
+            return redirect()->route('vehicles.index')
+                ->with('error', "Erreur lors de l'import: " . \Illuminate\Support\Str::limit($e->getMessage(), 200));
+        }
+
+        $message = "{$import->imported} auto(s) importee(s).";
+        if (!empty($import->duplicates)) {
+            $message .= " {$import->skipped} doublon(s) rejete(s): " . implode(' | ', array_slice($import->duplicates, 0, 10));
+        }
+        if (!empty($import->errors)) {
+            $message .= ' ' . count($import->errors) . ' erreur(s): ' . implode(' | ', array_slice($import->errors, 0, 5));
+        }
+
+        \App\Models\AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'import_autos',
+            'entity_type' => 'Vehicle',
+            'entity_id' => null,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'source' => 'web',
+            'request_body' => [
+                'filename' => $request->file('file')->getClientOriginalName(),
+                'imported' => $import->imported,
+                'duplicates_rejected' => $import->skipped,
+                'errors_count' => count($import->errors),
+                'duplicate_details' => array_slice($import->duplicates, 0, 50),
+                'error_details' => array_slice($import->errors, 0, 20),
+            ],
+            'response_status' => 200,
+        ]);
+
+        return redirect()->route('vehicles.index')->with('success', $message);
+    }
+
+    /**
+     * Soft delete d'un vehicule (Demande #12).
+     * Reserve aux admin_sodeci. Action tracee dans audit_logs.
+     */
+    public function destroy(\Illuminate\Http\Request $request, string $id)
+    {
+        $vehicle = \App\Models\Vehicle::findOrFail($id);
+
+        $request->validate([
+            'delete_reason' => 'required|string|min:5|max:500',
+        ], [
+            'delete_reason.required' => 'Le motif de suppression est obligatoire.',
+            'delete_reason.min' => 'Le motif doit contenir au moins 5 caracteres.',
+        ]);
+
+        \App\Models\AuditLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'vehicle_soft_deleted',
+            'entity_type' => 'Vehicle',
+            'entity_id' => $vehicle->id,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'source' => 'web',
+            'request_body' => [
+                'reason' => $request->input('delete_reason'),
+                'registration_number' => $vehicle->registration_number,
+                'brand' => $vehicle->brand,
+                'model' => $vehicle->model,
+                'vehicle_type' => $vehicle->vehicle_type,
+                'category' => $vehicle->category,
+                'collected_at' => (string) $vehicle->collected_at,
+            ],
+            'response_status' => 200,
+        ]);
+
+        if (class_exists('\App\Models\VehicleHistory')) {
+            \App\Models\VehicleHistory::create([
+                'vehicle_id' => $vehicle->id,
+                'action' => 'soft_deleted',
+                'changed_by' => $request->user()->id,
+                'old_values' => ['deleted_at' => null],
+                'new_values' => ['deleted_at' => now()->toIso8601String()],
+                'comment' => 'Suppression logique: ' . $request->input('delete_reason'),
+            ]);
+        }
+
+        $vehicle->delete();
+
+        return redirect()->route('vehicles.index')
+            ->with('success', "Vehicule {$vehicle->registration_number} supprime logiquement. Les donnees restent en base et peuvent etre restaurees par un administrateur.");
     }
 }

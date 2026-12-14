@@ -15,10 +15,6 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 
-/**
- * Template Excel pour import des données DBCG.
- * Colonnes : immatriculation (clé) + 4 champs DBCG.
- */
 class DbcgTemplateExport implements FromArray, WithHeadings, WithStyles, WithColumnWidths, WithTitle, WithEvents
 {
     public function title(): string
@@ -73,7 +69,7 @@ class DbcgTemplateExport implements FromArray, WithHeadings, WithStyles, WithCol
 
         $sheet->getStyle("A1:{$lastCol}1")->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 10, 'name' => 'Calibri'],
-            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '9333EA']], // Violet DBCG
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '9333EA']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
             'borders' => [
                 'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '7E22CE']],
@@ -95,7 +91,6 @@ class DbcgTemplateExport implements FromArray, WithHeadings, WithStyles, WithCol
             AfterSheet::class => function (AfterSheet $event) {
                 $spreadsheet = $event->sheet->getParent();
 
-                // Feuille "Notice" avec les instructions
                 $notice = $spreadsheet->createSheet();
                 $notice->setTitle('Notice');
                 $notice->setCellValue('A1', 'NOTICE D\'IMPORT DBCG');
@@ -104,20 +99,20 @@ class DbcgTemplateExport implements FromArray, WithHeadings, WithStyles, WithCol
                 ]);
                 $instructions = [
                     '',
-                    '1. La colonne "immatriculation" est la CLÉ UNIQUE : chaque ligne met à jour le véhicule existant portant cette immatriculation.',
-                    '2. Aucun véhicule n\'est créé ni supprimé. Aucune donnée métier (marque, modèle, châssis) n\'est modifiée.',
-                    '3. Si l\'immatriculation ne correspond à aucun véhicule, la ligne est ignorée (signalée dans le rapport).',
+                    '1. La colonne "immatriculation" est la CLE UNIQUE : chaque ligne met a jour le vehicule existant.',
+                    '2. Aucun vehicule n\'est cree ni supprime. Aucune donnee metier (marque, modele, chassis) n\'est modifiee.',
+                    '3. Si l\'immatriculation ne correspond a aucun vehicule, la ligne est ignoree (signalee dans le rapport).',
                     '4. Les cellules vides ne modifient pas le champ existant. Pour effacer une valeur, utilisez le formulaire web.',
                     '',
                     'FORMATS ATTENDUS :',
-                    '  • code_immo_dbcg : 1 à 13 caracteres (lettres, chiffres et tirets autorises, ex: 22004M13-161)',
-                    '  • code_equipement : 1 à 8 caractères alphanumériques (lettres et chiffres, ex: AB12CD34)',
-                    '  • date_debut_contrat : format JJ/MM/AAAA',
-                    '  • date_mise_disposition : format JJ/MM/AAAA',
+                    '  - code_immo_dbcg : 1 a 13 caracteres (lettres, chiffres et tirets autorises, ex: 22004M13-161)',
+                    '  - code_equipement : 1 a 8 caracteres alphanumeriques (lettres et chiffres, ex: AB12CD34)',
+                    '  - date_debut_contrat : format JJ/MM/AAAA',
+                    '  - date_mise_disposition : format JJ/MM/AAAA',
                     '',
-                    'RÈGLES DE COMPLÉTUDE :',
-                    '  • Pour un véhicule "Sous contrat" : code_equipement, code_immo_dbcg, date_debut_contrat et date_mise_disposition sont attendus',
-                    '  • Pour un véhicule "Flotte" : code_equipement et code_immo_dbcg suffisent',
+                    'REGLES DE COMPLETUDE :',
+                    '  - Vehicule "Sous contrat" : les 4 champs sont attendus',
+                    '  - Vehicule "Flotte" : code_equipement et code_immo_dbcg suffisent',
                 ];
                 foreach ($instructions as $i => $line) {
                     $notice->setCellValue('A' . ($i + 2), $line);

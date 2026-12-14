@@ -2,7 +2,6 @@
 
 namespace App\Domain\Vehicle\Imports;
 
-use App\Domain\Vehicle\Imports\Concerns\HumanizesImportErrors;
 use App\Domain\Vehicle\Models\Vehicle;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -16,23 +15,8 @@ use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use Carbon\Carbon;
 
-/**
- * Import des données DBCG depuis Excel.
- *
- * Clé primaire: immatriculation (registration_number) -> UPDATE les véhicules existants.
- * Aucun véhicule n'est créé, aucune donnée métier (brand/model/chassis) n'est modifiée.
- *
- * Colonnes DBCG (toutes optionnelles sauf immatriculation):
- *  - immatriculation        (obligatoire)
- *  - code_immo_dbcg         (7 chiffres)
- *  - code_equipement        (max 8 caractères alphanumériques)
- *  - date_debut_contrat     (dd/mm/yyyy)
- *  - date_mise_disposition  (dd/mm/yyyy)
- */
 class DbcgImport extends DefaultValueBinder implements ToCollection, WithHeadingRow, SkipsEmptyRows, WithCustomValueBinder
 {
-    use HumanizesImportErrors;
-
     public int $updated = 0;
     public int $skipped = 0;
     public array $errors = [];
@@ -85,7 +69,6 @@ class DbcgImport extends DefaultValueBinder implements ToCollection, WithHeading
             return;
         }
 
-        // Lookup : immatriculation definitive en priorite, puis immat provisoire si non trouve
         $vehicle = Vehicle::where('registration_number', $registrationNumber)
             ->orWhere('temporary_registration', $registrationNumber)
             ->first();
@@ -109,7 +92,7 @@ class DbcgImport extends DefaultValueBinder implements ToCollection, WithHeading
         $codeEquipement = $this->getField($row, ['code_equipement', 'code_equip']);
         if ($codeEquipement !== null) {
             if (!preg_match('/^[A-Za-z0-9]{1,8}$/', $codeEquipement)) {
-                throw new \Exception("code_equipement invalide (max 8 alphanumériques): '{$codeEquipement}'");
+                throw new \Exception("code_equipement invalide (max 8 alphanumeriques): '{$codeEquipement}'");
             }
             $updates['code_equipement'] = $codeEquipement;
         }
@@ -163,4 +146,92 @@ class DbcgImport extends DefaultValueBinder implements ToCollection, WithHeading
             return null;
         }
     }
+
+    /**
+     * Convertit une exception technique en message lisible pour l'utilisateur.
+     */
+    private function humanizeError(\Throwable $e): string
+    {
+        $msg = $e->getMessage();
+
+        if (preg_match("/Data truncated for column '([^']+)'/", $msg, $m)) {
+            return "Champ '" . $this->columnLabel($m[1]) . "' : valeur non reconnue (verifiez l'orthographe)";
+        }
+        if (preg_match("/Data too long for column '([^']+)'/", $msg, $m)) {
+            return "Champ '" . $this->columnLabel($m[1]) . "' : valeur trop longue";
+        }
+        if (preg_match("/Field '([^']+)' doesn't have a default value/", $msg, $m)) {
+            return "Champ obligatoire manquant : " . $this->columnLabel($m[1]);
+        }
+        if (preg_match("/Column '([^']+)' cannot be null/", $msg, $m)) {
+            return "Champ obligatoire vide : " . $this->columnLabel($m[1]);
+        }
+        if (preg_match("/Duplicate entry '([^']+)' for key '([^']+)'/", $msg, $m)) {
+            return "Doublon : '{$m[1]}' deja existant en base";
+        }
+        if (str_contains($msg, "foreign key constraint")) {
+            return "Reference invalide (probablement structure, marque ou categorie inconnue)";
+        }
+        if (str_contains($msg, "Could not parse") || str_contains($msg, "Invalid date")) {
+            return "Format de date invalide (attendu : JJ/MM/AAAA)";
+        }
+        if (preg_match("/Out of range value for column '([^']+)'/", $msg, $m)) {
+            return "Champ '" . $this->columnLabel($m[1]) . "' : valeur hors limites";
+        }
+        if (strlen($msg) < 200 && !str_contains($msg, "SQLSTATE")) {
+            return $msg;
+        }
+        if (preg_match('/SQLSTATE\[[A-Z0-9]+\]:?\s*([^:]+):\s*\d*\s*([^\(]+)/', $msg, $m)) {
+            return "Erreur BDD : " . trim($m[2]);
+        }
+        return substr($msg, 0, 120) . "...";
+    }
+
+    private function columnLabel(string $col): string
+    {
+        $map = [
+            "vehicle_type" => "type_vehicule (doit etre Auto)",
+            "category" => "categorie",
+            "brand" => "marque",
+            "model" => "modele",
+            "registration_number" => "immatriculation",
+            "chassis_number" => "n_chassis",
+            "fuel_type" => "carburant",
+            "color" => "couleur",
+            "seats_count" => "places",
+            "load_capacity" => "charge_utile",
+            "mileage" => "kilometrage",
+            "status" => "statut",
+            "structure_ci" => "structure",
+            "commissioning_date" => "date_mise_en_circulation",
+            "contract_type" => "type_contrat",
+            "technical_inspection_date" => "date_controle_technique",
+            "is_insured" => "assure",
+            "insurance_company" => "compagnie_assurance",
+            "policy_number" => "numero_police",
+            "insurance_start_date" => "debut_assurance",
+            "insurance_end_date" => "fin_assurance",
+            "user_matricule" => "matricule_conducteur",
+            "user_driver_license" => "permis_conducteur",
+            "has_roll_bars" => "arceaux",
+            "engine_displacement" => "cylindree",
+            "transmission" => "transmission",
+            "special_equipment" => "equipements_speciaux",
+            "temporary_registration" => "immatriculation_provisoire",
+            "code_immo_dfc" => "code_immo_dfc",
+            "code_immo_dbcg" => "code_immo_dbcg",
+            "code_equipement" => "code_equipement",
+            "financing_mode" => "mode_financement",
+            "bank_name" => "banque",
+            "contract_number" => "numero_contrat",
+            "withdrawal_amount" => "montant_prelevement",
+            "withdrawal_duration_months" => "duree_prelevement_mois",
+            "withdrawal_start_date" => "date_debut_prelevement",
+            "withdrawal_end_date" => "date_fin_prelevement",
+            "contract_start_date" => "date_debut_contrat",
+            "provision_date" => "date_mise_disposition",
+        ];
+        return $map[$col] ?? $col;
+    }
+
 }

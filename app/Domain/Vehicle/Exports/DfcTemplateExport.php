@@ -17,10 +17,6 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 
-/**
- * Template Excel pour import des données DFC.
- * Colonnes : immatriculation (clé) + 8 champs DFC.
- */
 class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColumnWidths, WithTitle, WithEvents
 {
     public function title(): string
@@ -45,7 +41,6 @@ class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColu
 
     public function array(): array
     {
-        // Récupère jusqu'à 10 véhicules existants pour pré-remplir la 1ère colonne
         $samples = Vehicle::whereNotNull('registration_number')
             ->orderBy('registration_number')
             ->limit(10)
@@ -81,7 +76,7 @@ class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColu
 
         $sheet->getStyle("A1:{$lastCol}1")->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 10, 'name' => 'Calibri'],
-            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1D4ED8']], // Bleu DFC
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1D4ED8']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
             'borders' => [
                 'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '1E40AF']],
@@ -89,7 +84,6 @@ class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColu
         ]);
         $sheet->getRowDimension(1)->setRowHeight(28);
 
-        // Ligne 2 = exemple (italique, bg léger)
         $sheet->getStyle("A2:{$lastCol}2")->applyFromArray([
             'font' => ['italic' => true, 'color' => ['rgb' => '64748B'], 'size' => 10, 'name' => 'Calibri'],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'EFF6FF']],
@@ -106,9 +100,12 @@ class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColu
                 $spreadsheet = $event->sheet->getParent();
                 $maxRow = 2000;
 
-                $banks = Bank::where('is_active', true)->orderBy('name')->pluck('name')->toArray();
+                try {
+                    $banks = Bank::where('is_active', true)->orderBy('name')->pluck('name')->toArray();
+                } catch (\Exception $e) {
+                    $banks = [];
+                }
 
-                // Feuille cachée pour les banques
                 $refSheet = $spreadsheet->createSheet();
                 $refSheet->setTitle('Referentiels');
                 $refSheet->setCellValue('A1', 'Banques');
@@ -117,7 +114,6 @@ class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColu
                 }
                 $refSheet->setSheetState(Worksheet::SHEETSTATE_HIDDEN);
 
-                // Dropdowns inline
                 $inline = [
                     'C' => ['Leasing', 'Direct'],
                     'I' => ['12', '24', '36', '48', '60'],
@@ -138,7 +134,6 @@ class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColu
                     }
                 }
 
-                // Dropdown banques depuis feuille cachée
                 if (count($banks) > 0) {
                     $lastRow = count($banks) + 1;
                     $formula = "Referentiels!\$A\$2:\$A\${$lastRow}";
@@ -158,7 +153,6 @@ class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColu
                     }
                 }
 
-                // Feuille "Notice" avec les instructions
                 $notice = $spreadsheet->createSheet();
                 $notice->setTitle('Notice');
                 $notice->setCellValue('A1', 'NOTICE D\'IMPORT DFC');
@@ -167,23 +161,19 @@ class DfcTemplateExport implements FromArray, WithHeadings, WithStyles, WithColu
                 ]);
                 $instructions = [
                     '',
-                    '1. La colonne "immatriculation" est la CLÉ UNIQUE : chaque ligne met à jour le véhicule existant portant cette immatriculation.',
-                    '2. Aucun véhicule n\'est créé ni supprimé. Aucune donnée métier (marque, modèle, châssis) n\'est modifiée.',
-                    '3. Si l\'immatriculation ne correspond à aucun véhicule, la ligne est ignorée (signalée dans le rapport).',
+                    '1. La colonne "immatriculation" est la CLE UNIQUE : chaque ligne met a jour le vehicule existant.',
+                    '2. Aucun vehicule n\'est cree ni supprime. Aucune donnee metier (marque, modele, chassis) n\'est modifiee.',
+                    '3. Si l\'immatriculation ne correspond a aucun vehicule, la ligne est ignoree (signalee dans le rapport).',
                     '4. Les cellules vides ne modifient pas le champ existant. Pour effacer une valeur, utilisez le formulaire web.',
                     '',
                     'FORMATS ATTENDUS :',
-                    '  • code_immo_dfc : 1 à 7 chiffres',
-                    '  • mode_financement : "Leasing" ou "Direct"',
-                    '  • banque : voir liste déroulante (uniquement si Leasing)',
-                    '  • numero_contrat : texte libre',
-                    '  • date_debut_prelevement / date_fin_prelevement : format JJ/MM/AAAA',
-                    '  • montant_prelevement : décimal (ex: 250000.00 ou 250000,00)',
-                    '  • duree_prelevement_mois : 12, 24, 36, 48 ou 60',
-                    '',
-                    'CONTRÔLES :',
-                    '  • Si mode_financement = "Leasing" → banque, contrat, dates et montant sont attendus',
-                    '  • Si mode_financement = "Direct" → seuls code_immo_dfc et financing_mode suffisent',
+                    '  - code_immo_dfc : 1 a 7 chiffres',
+                    '  - mode_financement : "Leasing" ou "Direct"',
+                    '  - banque : voir liste deroulante (uniquement si Leasing)',
+                    '  - numero_contrat : texte libre',
+                    '  - date_debut_prelevement / date_fin_prelevement : format JJ/MM/AAAA',
+                    '  - montant_prelevement : decimal (ex: 250000.00)',
+                    '  - duree_prelevement_mois : 12, 24, 36, 48 ou 60',
                 ];
                 foreach ($instructions as $i => $line) {
                     $notice->setCellValue('A' . ($i + 2), $line);

@@ -105,6 +105,7 @@
         </select>
 
         <x-slot name="more">
+            <div class="prima-filtres-ligne">
             <select name="category" aria-label="Catégorie">
                 <option value="">Catégorie : toutes</option>
                 @foreach($categories as $cat)
@@ -123,16 +124,17 @@
                     <option value="{{ $agent->id }}" @selected((string) request('agent') === (string) $agent->id)>{{ $agent->full_name }}</option>
                 @endforeach
             </select>
-            <div class="w-full sm:w-72">
+            <div class="prima-filtres-ligne__structure w-full sm:w-72">
                 <x-structure-multiselect :structures="$structures" :selected="request('structures', [])" />
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="prima-filtres-ligne__dates flex flex-wrap items-center gap-2">
                 <label class="flex items-center gap-2 text-[12px] text-slate-500">Collecté du
                     <input type="date" name="date_from" value="{{ request('date_from') }}" class="filter-input">
                 </label>
                 <label class="flex items-center gap-2 text-[12px] text-slate-500">au
                     <input type="date" name="date_to" value="{{ request('date_to') }}" class="filter-input">
                 </label>
+            </div>
             </div>
         </x-slot>
         <x-slot name="below">

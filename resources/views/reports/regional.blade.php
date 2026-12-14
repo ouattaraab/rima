@@ -17,7 +17,7 @@
             <x-structure-multiselect :structures="$structures" :selected="$selectedStructures ?? []" />
         </div>
 
-        {{-- Filtre direction : appliqué à la fermeture de la liste --}}
+        {{-- Filtre direction : envoyé avec « Appliquer » --}}
         <div x-data="{
             open: false,
             selected: {{ json_encode(is_array($selectedDirections ?? []) ? array_values($selectedDirections ?? []) : []) }},
@@ -33,20 +33,17 @@
                 const i = this.selected.indexOf(id);
                 if (i > -1) this.selected.splice(i, 1);
                 else this.selected.push(id);
+                this.signaler();
             },
             has(id) { return this.selected.includes(id); },
-            clear() { this.selected = []; },
-            apply() {
-                const form = this.$root.closest('form[data-auto-submit]');
-                if (form && JSON.stringify(this.selected.map(String).sort()) !== JSON.stringify(this.initial.map(String).sort())) {
-                    this.$nextTick(() => form.requestSubmit());
-                }
+            clear() { this.selected = []; this.signaler(); },
+            signaler() {
+                this.$nextTick(() => this.$root.dispatchEvent(new CustomEvent('filtres:change', { bubbles: true })));
             },
             close() {
                 if (!this.open) return;
                 this.open = false;
                 this.search = '';
-                this.apply();
             }
         }" class="relative w-full sm:w-64"
            @click.away="close()"
@@ -59,7 +56,7 @@
                        @focus="open = true" @click="open = true"
                        :placeholder="selected.length ? selected.length + ' direction(s)' : 'Direction : toutes'"
                        aria-label="Direction" class="filter-input w-full pr-8" autocomplete="off">
-                <button type="button" x-show="selected.length > 0" x-cloak @click.stop="clear(); if (!open) apply()"
+                <button type="button" x-show="selected.length > 0" x-cloak @click.stop="clear()"
                         class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" title="Effacer" aria-label="Effacer la sélection">
                     <x-icon name="cancel-01" size="sm" />
                 </button>

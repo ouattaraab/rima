@@ -5,17 +5,26 @@ import { afficher } from './loading';
 window.Alpine = Alpine;
 Alpine.start();
 
-// ---- Filtres : la liste se met à jour dès qu'un choix change ----------
-document.addEventListener('change', (e) => {
-    const form = e.target.closest('form[data-auto-submit]');
-    if (form && e.target.matches('select, input[type="date"], input[type="checkbox"][data-submit]')) form.requestSubmit();
-});
+// ---- Filtres : rien ne s'applique avant « Appliquer » (ou Entrée) --------
+// Le bouton passe au vert dès qu'un choix diffère de la liste affichée.
+const etatFiltres = (form) => new URLSearchParams(new FormData(form)).toString();
+const marquerFiltres = (form) => {
+    if (form?.dataset.initial !== undefined) form.toggleAttribute('data-modifie', etatFiltres(form) !== form.dataset.initial);
+};
+['change', 'input', 'filtres:change'].forEach((type) =>
+    document.addEventListener(type, (e) => {
+        const form = e.target.closest?.('form[data-filters]');
+        if (form) setTimeout(() => marquerFiltres(form));
+    }));
+// Après le premier rendu d'Alpine (champs cachés des listes à choix multiple).
+window.addEventListener('load', () => setTimeout(() =>
+    document.querySelectorAll('form[data-filters]').forEach((f) => (f.dataset.initial = etatFiltres(f)))));
 // Les champs vides ne polluent pas l'adresse.
 document.addEventListener('submit', (e) => {
-    if (!e.target.matches('form[data-auto-submit]')) return;
+    if (!e.target.matches('form[data-filters]')) return;
     e.target.querySelectorAll('input, select').forEach((c) => { if (c.name && c.value === '') c.disabled = true; });
 });
-window.addEventListener('pageshow', () => document.querySelectorAll('form[data-auto-submit] :disabled').forEach((c) => (c.disabled = false)));
+window.addEventListener('pageshow', () => document.querySelectorAll('form[data-filters] :disabled').forEach((c) => (c.disabled = false)));
 
 // ---- Modales communes -------------------------------------------------
 document.addEventListener('click', (e) => {

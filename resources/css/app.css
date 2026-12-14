@@ -330,3 +330,20 @@ body:has(dialog.prima-modal[open]) { overflow: hidden; }
 .prima-plus__fleche { transition: transform .15s ease; }
 .prima-plus[aria-expanded="true"] .prima-plus__fleche { transform: rotate(180deg); }
 .prima-plus__panneau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 12px; border-radius: var(--radius); background: var(--surface-card); }
+
+/* « Appliquer » : discret tant que rien n'a changé, vert plein dès qu'un choix attend */
+.prima-appliquer { display: inline-flex; align-items: center; gap: 6px; height: var(--size-control); padding: 0 18px; border-radius: 9999px; cursor: pointer;
+    border: 1.5px solid #CBD5E1; background: #fff; color: #64748B; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+.prima-appliquer:hover { border-color: #009845; color: #007A37; }
+form[data-modifie] .prima-appliquer { background: #009845; border-color: #009845; color: #fff; box-shadow: 0 4px 12px -2px rgba(0, 152, 69, .45); }
+
+/* Filtres avancés des véhicules : une seule ligne dès que l'écran le permet */
+.prima-filtres-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+@media (min-width: 1360px) {
+    .prima-filtres-ligne { flex-wrap: nowrap; }
+    .prima-filtres-ligne > select { flex: 1 1 0; width: 0; min-width: 0; }
+    .prima-filtres-ligne > .prima-filtres-ligne__structure { flex: 1.3 1 0; width: 0; min-width: 0; }
+    .prima-filtres-ligne__dates { flex: none; flex-wrap: nowrap; }
+    .prima-filtres-ligne__dates input[type="date"] { width: 136px; }
+}

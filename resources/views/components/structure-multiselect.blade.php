@@ -8,7 +8,7 @@
     ])->values()->toJson();
 @endphp
 
-{{-- Dans un formulaire à envoi automatique, la sélection est appliquée à la fermeture de la liste. --}}
+{{-- La sélection est envoyée avec le formulaire, au clic sur « Appliquer ». --}}
 <div x-data="{
     open: false,
     selected: {{ json_encode(is_array($selected) ? array_values($selected) : []) }},
@@ -24,20 +24,17 @@
         const i = this.selected.indexOf(code);
         if (i > -1) this.selected.splice(i, 1);
         else this.selected.push(code);
+        this.signaler();
     },
     has(code) { return this.selected.includes(code); },
-    clear() { this.selected = []; },
-    apply() {
-        const form = this.$root.closest('form[data-auto-submit]');
-        if (form && JSON.stringify([...this.selected].sort()) !== JSON.stringify([...this.initial].sort())) {
-            this.$nextTick(() => form.requestSubmit());
-        }
+    clear() { this.selected = []; this.signaler(); },
+    signaler() {
+        this.$nextTick(() => this.$root.dispatchEvent(new CustomEvent('filtres:change', { bubbles: true })));
     },
     close() {
         if (!this.open) return;
         this.open = false;
         this.search = '';
-        this.apply();
     }
 }" class="relative flex-1 min-w-0"
    @click.away="close()"
@@ -53,7 +50,7 @@
                @focus="open = true" @click="open = true"
                :placeholder="selected.length ? selected.length + ' structure(s)' : 'Structure : toutes'"
                aria-label="Structure" class="filter-input w-full pr-8" autocomplete="off">
-        <button type="button" x-show="selected.length > 0" x-cloak @click.stop="clear(); if (!open) apply()"
+        <button type="button" x-show="selected.length > 0" x-cloak @click.stop="clear()"
                 class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                 title="Effacer" aria-label="Effacer la sélection">
             <x-icon name="cancel-01" size="sm" />

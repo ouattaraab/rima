@@ -13,8 +13,8 @@
     $ouvert = $nbPlus > 0;
 @endphp
 
-{{-- La liste se met à jour dès qu'un choix change ; Entrée valide la recherche. --}}
-<form method="GET" action="{{ $action }}" data-auto-submit x-data="{ plus: {{ $ouvert ? 'true' : 'false' }} }"
+{{-- Les choix s'appliquent avec « Appliquer » ; Entrée valide aussi la recherche. --}}
+<form method="GET" action="{{ $action }}" data-filters x-data="{ plus: {{ $ouvert ? 'true' : 'false' }} }"
       {{ $attributes->merge(['class' => 'prima-filters mb-4']) }}>
     <div class="flex flex-wrap items-center gap-2">
         @if($search)
@@ -32,6 +32,9 @@
                 <x-icon name="arrow-down-01" size="sm" class="prima-plus__fleche" />
             </button>
         @endif
+        <button type="submit" class="prima-appliquer">
+            <x-icon name="tick-02" size="sm" /> Appliquer
+        </button>
         @if($actifs)
             <a href="{{ $action }}" class="h-9 inline-flex items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-slate-600 hover:bg-slate-100">
                 <x-icon name="cancel-01" size="sm" /> Réinitialiser

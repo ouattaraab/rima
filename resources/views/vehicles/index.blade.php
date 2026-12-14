@@ -175,7 +175,12 @@
         @if($vehicles->isEmpty())
             <x-empty-state title="Aucun véhicule trouvé" description="Essayez de modifier vos critères de recherche." icon="truck" />
         @else
-            <div class="flex justify-end relative">
+            <div class="flex items-center justify-end gap-4 relative">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+                    <span class="font-semibold">Données DBCG et DFC :</span>
+                    <span class="inline-flex items-center gap-1.5"><x-etat-donnees source="DBCG / DFC" :complet="true" /> saisies</span>
+                    <span class="inline-flex items-center gap-1.5"><x-etat-donnees source="DBCG / DFC" /> à saisir</span>
+                </div>
                 <x-btn size="sm" variant="outline" icon="settings-02" x-on:click.stop="showColMenu = !showColMenu" x-bind:aria-expanded="showColMenu">Colonnes</x-btn>
                 <div x-show="showColMenu" @click.outside="showColMenu = false" x-cloak class="absolute right-0 top-9 z-10 bg-white rounded-md shadow-xl py-1 min-w-[160px]">
                     @foreach(['chassis' => 'N° de châssis', 'category' => 'Catégorie', 'type' => 'Type', 'agent' => 'Agent', 'date' => 'Date', 'dbcg' => 'DBCG', 'dfc' => 'DFC'] as $col => $colLabel)
@@ -250,11 +255,6 @@
                     <x-slot name="footer"><div class="w-full">{{ $vehicles->links() }}</div></x-slot>
                 @endif
             </x-table>
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] text-slate-500">
-                <span class="font-semibold">Données DBCG et DFC :</span>
-                <span class="inline-flex items-center gap-1.5"><x-etat-donnees source="DBCG / DFC" :complet="true" /> saisies</span>
-                <span class="inline-flex items-center gap-1.5"><x-etat-donnees source="DBCG / DFC" /> à saisir</span>
-            </div>
         @endif
     </div>
 

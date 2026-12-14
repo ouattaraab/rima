@@ -2,6 +2,7 @@
 @section('title', 'Nouvelle immatriculation définitive')
 @section('header', 'Immatriculations')
 @section('content')
+<div class="mx-auto max-w-5xl">
 
 <x-page-header title="Immatriculation définitive" description="Nouvelle plaque permanente avec carte grise." :back="route('f08.index')" />
 
@@ -64,4 +65,5 @@
         <x-btn type="submit">Créer l’immatriculation</x-btn>
     </div>
 </form>
+</div>
 @endsection

@@ -4,6 +4,7 @@
 @section('header', 'Modifier le véhicule')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <script>
     window.__vehicleModels = @json($vehicleModels->map(fn($m) => ['name' => $m->name, 'brand' => $m->brand?->name ?? '', 'category' => $m->category])->values());
 
@@ -755,5 +756,6 @@
             <x-btn type="submit">Enregistrer les modifications</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

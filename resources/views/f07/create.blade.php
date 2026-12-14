@@ -2,6 +2,7 @@
 @section('title', 'Nouvelle fiche de réception')
 @section('header', 'Réception conformité')
 @section('content')
+<div class="mx-auto max-w-5xl">
 
 <x-page-header title="Nouvelle fiche de réception" description="Enregistrez la réception d’un véhicule livré par le concessionnaire." :back="route('f07.index')" />
 
@@ -145,5 +146,6 @@
         <x-btn type="submit">Créer la fiche</x-btn>
     </div>
 </form>
+</div>
 </div>
 @endsection

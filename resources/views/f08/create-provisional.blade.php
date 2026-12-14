@@ -2,6 +2,7 @@
 @section('title', 'Nouvelle immatriculation provisoire')
 @section('header', 'Immatriculations')
 @section('content')
+<div class="mx-auto max-w-5xl">
 
 <x-page-header title="Immatriculation provisoire" description="Nouvelle plaque provisoire à durée limitée." :back="route('f08.index')" />
 
@@ -69,4 +70,5 @@
         <x-btn type="submit">Créer l’immatriculation</x-btn>
     </div>
 </form>
+</div>
 @endsection

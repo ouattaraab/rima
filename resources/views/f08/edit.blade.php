@@ -2,6 +2,7 @@
 @section('title', 'Modifier immatriculation')
 @section('header', 'Immatriculations')
 @section('content')
+<div class="mx-auto max-w-5xl">
 
 <x-page-header :title="'Modifier '.$registration->number" description="Mise à jour de l’immatriculation." :back="route('f08.show', $registration)" />
 
@@ -40,4 +41,5 @@
         <x-btn type="submit">Enregistrer</x-btn>
     </div>
 </form>
+</div>
 @endsection

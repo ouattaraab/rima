@@ -4,6 +4,7 @@
 @section('header', 'Données financières')
 
 @section('content')
+<div class="mx-auto max-w-5xl">
 <div class="space-y-4"
      x-data="{
          mode: '{{ old('financing_mode', $vehicle->financing_mode ?? 'Direct') }}',
@@ -161,5 +162,6 @@
             <x-btn type="submit">Enregistrer</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

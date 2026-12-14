@@ -2,6 +2,7 @@
 @section('title', 'Ajouter photos — ' . $vehicle->chassis_number)
 @section('header', 'Dossier photographique')
 @section('content')
+<div class="mx-auto max-w-5xl">
 
 @php
     $vues = ['avant'=>'Avant','arriere'=>'Arrière','cote_gauche'=>'Côté gauche','cote_droit'=>'Côté droit','habitacle'=>'Habitacle','tableau_bord'=>'Tableau de bord','plaque'=>'Plaque','chassis'=>'Châssis','dommage'=>'Dommage / réserve','autre'=>'Autre'];
@@ -144,4 +145,5 @@ function photoUpload(requiredViews, labels) {
     };
 }
 </script>
+</div>
 @endsection

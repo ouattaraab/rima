@@ -2,6 +2,7 @@
 @section('title', 'Nouvelle réserve')
 @section('header', 'Réception conformité')
 @section('content')
+<div class="mx-auto max-w-5xl">
 
 <x-page-header title="Nouvelle réserve" :description="'Réception BL n° '.$delivery->delivery_bl_number" :back="route('f07.show', $delivery)" />
 
@@ -30,4 +31,5 @@
         <x-btn type="submit">Enregistrer la réserve</x-btn>
     </div>
 </form>
+</div>
 @endsection

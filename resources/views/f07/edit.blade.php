@@ -2,6 +2,7 @@
 @section('title', 'Modifier la fiche de réception')
 @section('header', 'Réception conformité')
 @section('content')
+<div class="mx-auto max-w-5xl">
 
 <x-page-header title="Modifier la fiche de réception" :description="'BL n° '.$delivery->delivery_bl_number" :back="route('f07.show', $delivery)" />
 
@@ -118,4 +119,5 @@
         <x-btn type="submit">Enregistrer</x-btn>
     </div>
 </form>
+</div>
 @endsection

@@ -4,7 +4,6 @@
 @section('header', 'Journal d\'audit')
 
 @section('content')
-<div class="mx-auto max-w-5xl">
 @php
     // Action technique → libellé et couleur
     $actionsLibelles = [
@@ -133,7 +132,7 @@
                     <tr x-show="ouvert === '{{ $loop->index }}'" x-cloak>
                         <td colspan="6">
                             <p class="text-micro font-semibold text-slate-500 mb-1.5">Données envoyées</p>
-                            <div class="rounded-md bg-white p-3 overflow-x-auto">
+                            <div class="rounded-md bg-white p-3 max-w-4xl overflow-x-auto">
                                 <pre class="text-[12px] text-slate-600 whitespace-pre-wrap break-words font-mono">{{ json_encode($log->request_body, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
                             </div>
                         </td>
@@ -146,5 +145,4 @@
         @endif
     </x-table>
 @endif
-</div>
 @endsection

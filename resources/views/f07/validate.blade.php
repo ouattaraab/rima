@@ -2,6 +2,7 @@
 @section('title', 'Validation DLA')
 @section('header', 'Réception conformité')
 @section('content')
+<div class="mx-auto max-w-5xl">
 
 <x-page-header title="Validation de la réception" :description="'BL n° '.$delivery->delivery_bl_number" :back="route('f07.show', $delivery)" />
 
@@ -75,5 +76,6 @@
             <x-btn type="submit" icon="checkmark-circle-02" :disabled="! $canValidate">Valider la réception</x-btn>
         </div>
     </form>
+</div>
 </div>
 @endsection

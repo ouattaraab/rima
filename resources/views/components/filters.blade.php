@@ -33,7 +33,7 @@
             </button>
         @endif
         <button type="submit" class="prima-appliquer">
-            <x-icon name="tick-02" size="sm" /> Appliquer
+            Appliquer
         </button>
         @if($actifs)
             <a href="{{ $action }}" class="h-9 inline-flex items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-slate-600 hover:bg-slate-100">

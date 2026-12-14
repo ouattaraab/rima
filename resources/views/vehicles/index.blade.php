@@ -252,7 +252,7 @@
                     @endforeach
                 </tbody>
                 @if($vehicles->hasPages())
-                    <x-slot name="footer"><div class="w-full">{{ $vehicles->links() }}</div></x-slot>
+                    <x-slot name="footer"><div class="w-full py-2">{{ $vehicles->links() }}</div></x-slot>
                 @endif
             </x-table>
         @endif

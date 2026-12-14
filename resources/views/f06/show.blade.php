@@ -87,7 +87,7 @@
                 @else <x-badge tone="brand">Fonds propres</x-badge>@endif
             </dd></div>
             <div><dt>Commande</dt><dd><a class="text-[#009845] font-semibold hover:underline" href="{{ route('f05.show', $financing->order) }}">{{ $financing->order?->order_number }}</a></dd></div>
-            <div><dt>Créé par</dt><dd>{{ $financing->creator?->name ?? '—' }} le {{ $financing->created_at->format('d/m/Y') }}</dd></div>
+            <div><dt>Créé par</dt><dd>{{ $financing->creator?->full_name ?? '—' }} le {{ $financing->created_at->format('d/m/Y') }}</dd></div>
         </dl>
     </x-card>
 

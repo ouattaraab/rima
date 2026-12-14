@@ -81,4 +81,21 @@ class Order extends Model
     {
         return $this->versions()->where('version_number', $this->current_version)->first();
     }
+
+    /**
+     * MVP1 : pas de table dealers; on tente de résoudre le nom via le sourcing
+     * retenu de la première ligne. Fallback sur un identifiant lisible.
+     */
+    public function getDealerNameAttribute(): string
+    {
+        $firstLine = $this->lines()->with('programLine.sourcing.retainedOffer')->first();
+        $offer = $firstLine?->programLine?->sourcing?->retainedOffer;
+        $name = $offer?->options_json['dealer_name'] ?? null;
+
+        if ($name) {
+            return $name;
+        }
+
+        return $this->dealer_id ? 'Concessionnaire ' . substr($this->dealer_id, 0, 8) : '—';
+    }
 }

@@ -352,18 +352,18 @@
                 <div class="space-y-2 text-[13px]">
                     <div>
                         <span class="text-slate-500">Cree par</span>
-                        <p class="font-medium text-slate-900">{{ $order->creator->name ?? '-' }}</p>
+                        <p class="font-medium text-slate-900">{{ $order->creator->full_name ?? '-' }}</p>
                     </div>
                     @if($order->reporter)
                     <div>
                         <span class="text-slate-500">Signale par</span>
-                        <p class="font-medium text-slate-900">{{ $order->reporter->name }}</p>
+                        <p class="font-medium text-slate-900">{{ $order->reporter->full_name }}</p>
                     </div>
                     @endif
                     @if($order->assignee)
                     <div>
                         <span class="text-slate-500">Assigne a</span>
-                        <p class="font-medium text-slate-900">{{ $order->assignee->name }}</p>
+                        <p class="font-medium text-slate-900">{{ $order->assignee->full_name }}</p>
                     </div>
                     @endif
                     <div>
@@ -373,7 +373,7 @@
                     @if($order->validated_at)
                     <div>
                         <span class="text-slate-500">Valide par</span>
-                        <p class="font-medium text-slate-900">{{ $order->validator->name ?? '-' }}</p>
+                        <p class="font-medium text-slate-900">{{ $order->validator->full_name ?? '-' }}</p>
                     </div>
                     <div>
                         <span class="text-slate-500">Date validation</span>
@@ -383,7 +383,7 @@
                     @if($order->completed_at)
                     <div>
                         <span class="text-slate-500">Termine par</span>
-                        <p class="font-medium text-slate-900">{{ $order->completedBy->name ?? '-' }}</p>
+                        <p class="font-medium text-slate-900">{{ $order->completedBy->full_name ?? '-' }}</p>
                     </div>
                     <div>
                         <span class="text-slate-500">Date completion</span>

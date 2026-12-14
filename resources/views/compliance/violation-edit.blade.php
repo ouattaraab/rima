@@ -22,7 +22,7 @@
                 </x-select>
                 <x-select name="driver_id" label="Conducteur" placeholder="— Aucun —">
                     @foreach($users as $u)
-                        <option value="{{ $u->id }}" @selected(old('driver_id', $violation->driver_id) == $u->id)>{{ $u->name }}</option>
+                        <option value="{{ $u->id }}" @selected(old('driver_id', $violation->driver_id) == $u->id)>{{ $u->full_name }}</option>
                     @endforeach
                 </x-select>
             </div>

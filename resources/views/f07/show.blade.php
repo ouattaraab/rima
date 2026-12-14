@@ -68,8 +68,8 @@
         </dd></div>
         <div><dt>Avis de disponibilité</dt><dd>{{ optional($delivery->availability_notified_date)->format('d/m/Y') ?? '—' }}</dd></div>
         <div><dt>Lieu de livraison</dt><dd>{{ $delivery->delivery_place ?? '—' }}</dd></div>
-        <div><dt>Réceptionné par</dt><dd>{{ optional($delivery->receiver)->name ?? '—' }}</dd></div>
-        <div><dt>Validé par</dt><dd>{{ optional($delivery->validator)->name ?? '—' }}</dd></div>
+        <div><dt>Réceptionné par</dt><dd>{{ optional($delivery->receiver)->full_name ?? '—' }}</dd></div>
+        <div><dt>Validé par</dt><dd>{{ optional($delivery->validator)->full_name ?? '—' }}</dd></div>
         <div><dt>Véhicule créé</dt><dd>
             @if($delivery->vehicle)
                 <span class="font-mono">{{ $delivery->vehicle->chassis_number }}</span>

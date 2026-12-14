@@ -175,7 +175,7 @@
                 <div class="space-y-2 text-[13px]">
                     <div>
                         <span class="text-slate-500">Nom</span>
-                        <p class="font-medium text-slate-900">{{ $violation->driver->name }}</p>
+                        <p class="font-medium text-slate-900">{{ $violation->driver->full_name }}</p>
                     </div>
                     @if($violation->driver->email)
                     <div>
@@ -193,7 +193,7 @@
                 <div class="space-y-2 text-[13px]">
                     <div>
                         <span class="text-slate-500">Cree par</span>
-                        <p class="font-medium text-slate-900">{{ $violation->creator->name ?? '-' }}</p>
+                        <p class="font-medium text-slate-900">{{ $violation->creator->full_name ?? '-' }}</p>
                     </div>
                     <div>
                         <span class="text-slate-500">Date de creation</span>

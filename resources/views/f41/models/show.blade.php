@@ -100,7 +100,7 @@
                         <td class="whitespace-nowrap">{{ $v->changed_at->format('d/m/Y H:i') }}</td>
                         <td><x-badge>{{ $types[$v->change_type] ?? ucfirst($v->change_type) }}</x-badge></td>
                         <td>{{ $v->motif ?? '—' }}</td>
-                        <td>{{ optional($v->changer)->name ?? '—' }}</td>
+                        <td>{{ optional($v->changer)->full_name ?? '—' }}</td>
                         <td>
                             @forelse($v->diff ?? [] as $k => $d)
                                 <div>{{ $champs[$k] ?? $k }} : <s class="text-slate-500">{{ is_array($d['before']) ? json_encode($d['before'], JSON_UNESCAPED_UNICODE) : $d['before'] }}</s> → {{ is_array($d['after']) ? json_encode($d['after'], JSON_UNESCAPED_UNICODE) : $d['after'] }}</div>

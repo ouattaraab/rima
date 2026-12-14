@@ -49,7 +49,7 @@
                     <td><x-badge :tone="$ton">{{ $libelle }}</x-badge></td>
                     <td>{{ optional(optional($v->referentialValue)->referential)->code }}</td>
                     <td class="font-mono whitespace-nowrap">{{ optional($v->referentialValue)->code }}</td>
-                    <td>{{ optional($v->changer)->username ?? '—' }}</td>
+                    <td>{{ optional($v->changer)->full_name ?? '—' }}</td>
                     <td class="max-w-[400px] truncate" title="{{ $v->motif }}">{{ $v->motif }}</td>
                 </tr>
             @endforeach

@@ -56,7 +56,7 @@
                 @if($record->rejection_comment)
                     <p class="text-[12px] text-red-700 mt-1">{{ $record->rejection_comment }}</p>
                 @endif
-                <p class="text-[11px] text-red-500 mt-1">Par {{ $record->validator->name ?? '-' }} le {{ $record->validated_at?->format('d/m/Y H:i') }}</p>
+                <p class="text-[11px] text-red-500 mt-1">Par {{ $record->validator->full_name ?? '-' }} le {{ $record->validated_at?->format('d/m/Y H:i') }}</p>
             </div>
         </div>
     </div>
@@ -198,7 +198,7 @@
                 <div class="space-y-2 text-[13px]">
                     <div>
                         <span class="text-slate-500">Saisi par</span>
-                        <p class="font-medium text-slate-900">{{ $record->creator->name ?? '-' }}</p>
+                        <p class="font-medium text-slate-900">{{ $record->creator->full_name ?? '-' }}</p>
                     </div>
                     <div>
                         <span class="text-slate-500">Date de saisie</span>
@@ -207,7 +207,7 @@
                     @if($record->isValidated())
                     <div>
                         <span class="text-slate-500">Valide par</span>
-                        <p class="font-medium text-slate-900">{{ $record->validator->name ?? '-' }}</p>
+                        <p class="font-medium text-slate-900">{{ $record->validator->full_name ?? '-' }}</p>
                     </div>
                     <div>
                         <span class="text-slate-500">Date validation</span>

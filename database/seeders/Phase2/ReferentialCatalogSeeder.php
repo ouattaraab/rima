@@ -62,6 +62,9 @@ class ReferentialCatalogSeeder extends Seeder
             ['code' => 'ORG-05', 'family' => 'ORG', 'label' => 'Sites et lieux', 'owner' => 'DLA', 'description' => "DLA Adjame, CMEAU, garage SIVE, depot carburant d'Adjame"],
             ['code' => 'ORG-06', 'family' => 'ORG', 'label' => 'Profils et roles', 'owner' => 'DTD', 'description' => 'Gestionnaire et Validateur DBCG / DFC / DLA ; DCGFL ; DG ; DL / Achats ; Paie ; DAS GS2E ; Exploitant ; Administrateur', 'system' => true],
             ['code' => 'ORG-07', 'family' => 'ORG', 'label' => "Correspondants d'exploitation", 'owner' => 'DBCG', 'description' => 'Point focal, validateur, responsable des vehicules pool'],
+            // Phase B / Migration legacy -> F42
+            ['code' => 'ORG-08', 'family' => 'ORG', 'label' => 'Directions (legacy)', 'owner' => 'DBCG', 'description' => "Directions SODECI. Source : table legacy 'directions'."],
+            ['code' => 'ORG-09', 'family' => 'ORG', 'label' => 'Structures (legacy)', 'owner' => 'DBCG', 'description' => "Structures / services rattaches a une direction (scope_json.direction_code). Source : table legacy 'structures'."],
         ];
     }
 
@@ -78,6 +81,11 @@ class ReferentialCatalogSeeder extends Seeder
             ['code' => 'VEH-08', 'family' => 'VEH', 'label' => 'Dotation de bord', 'owner' => 'DLA', 'description' => 'Cles, roue de secours, cric, triangle, extincteur, trousse de secours, arceaux, equipements speciaux'],
             ['code' => 'VEH-09', 'family' => 'VEH', 'label' => 'Pieces administratives', 'owner' => 'DLA', 'description' => 'Carte grise, immatriculation provisoire, attestation assurance, visite technique, vignette, certificat conformite, BL, carnet garantie'],
             ['code' => 'VEH-10', 'family' => 'VEH', 'label' => "Format d'immatriculation", 'owner' => 'DLA', 'description' => 'Formats provisoire et definitif'],
+            // Phase B / Migration legacy -> F42 (TACHE 190)
+            ['code' => 'VEH-11', 'family' => 'VEH', 'label' => 'Marques', 'owner' => 'DLA', 'description' => "Marques des vehicules et motos (Toyota, Peugeot, Yamaha...). Source : table legacy 'brands' synchronisee automatiquement."],
+            ['code' => 'VEH-12', 'family' => 'VEH', 'label' => 'Modeles de vehicule', 'owner' => 'DLA', 'description' => "Modeles rattaches a une marque (scope_json.brand_code). Source : table legacy 'vehicle_models'."],
+            ['code' => 'VEH-13', 'family' => 'VEH', 'label' => 'Couleurs', 'owner' => 'DLA', 'description' => "Couleurs des vehicules. Source : table legacy 'colors'."],
+            ['code' => 'VEH-14', 'family' => 'VEH', 'label' => 'Type de vehicule (legacy)', 'owner' => 'DLA', 'description' => "Auto / Moto - distinct de VEH-01 Nature. Source : table legacy 'vehicle_types'."],
         ];
     }
 

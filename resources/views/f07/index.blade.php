@@ -39,7 +39,7 @@
         <tbody>
             @foreach($deliveries as $d)
                 <tr>
-                    <td class="font-mono whitespace-nowrap">{{ optional($d->programLine)->id }}</td>
+                    <td class="font-mono whitespace-nowrap">{{ optional($d->programLine)->equipment_code ?? optional($d->programLine)->equipment_code_provisional ?? '—' }}</td>
                     <td class="whitespace-nowrap">{{ optional($d->delivery_date)->format('d/m/Y') }}</td>
                     <td class="font-mono whitespace-nowrap">{{ $d->delivery_bl_number }}</td>
                     <td class="font-mono whitespace-nowrap">{{ optional($d->vehicle)->chassis_number ?? '—' }}</td>
@@ -88,7 +88,7 @@
                 <tr>
                     <td>{{ $line->category_code }}</td>
                     <td class="font-mono">{{ $line->equipment_code ?? '—' }}</td>
-                    <td>{{ $line->user_direction ?? '—' }}</td>
+                    <td>{{ $line->structure_code ?? $line->user_direction ?? '—' }}</td>
                     <td class="whitespace-nowrap">{{ optional($line->desired_delivery_date)->format('d/m/Y') ?? '—' }}</td>
                     <td class="actions"><x-btn size="sm" variant="outline" icon="truck" :href="route('f07.create', ['program_line_id' => $line->id])">Réceptionner</x-btn></td>
                 </tr>

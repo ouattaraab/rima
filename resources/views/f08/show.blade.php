@@ -68,7 +68,7 @@
 
     <x-card title="Vérification DBCG">
         @if($registration->verified_by_dbcg)
-            <x-alert type="success" :title="'Vérifiée par '.($registration->verifier?->name ?? 'DBCG')">{{ $registration->verified_at?->format('d/m/Y H:i') }}</x-alert>
+            <x-alert type="success" :title="'Vérifiée par '.($registration->verifier?->full_name ?? 'DBCG')">{{ $registration->verified_at?->format('d/m/Y H:i') }}</x-alert>
         @elseif($registration->type === 'definitive')
             <p class="text-[13px] text-slate-600">En attente de vérification DBCG.</p>
         @else

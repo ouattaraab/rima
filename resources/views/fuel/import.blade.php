@@ -90,7 +90,7 @@
                     <div class="flex items-center justify-between text-[12px] py-2 border-b border-slate-100 last:border-0">
                         <div>
                             <p class="font-medium text-slate-800">{{ $imp->filename }}</p>
-                            <p class="text-slate-500">{{ $imp->created_at->format('d/m/Y H:i') }} par {{ $imp->importer->name ?? '-' }}</p>
+                            <p class="text-slate-500">{{ $imp->created_at->format('d/m/Y H:i') }} par {{ $imp->importer->full_name ?? '-' }}</p>
                         </div>
                         <div class="text-right">
                             <span class="text-emerald-600 font-medium">{{ $imp->success_count }}</span>

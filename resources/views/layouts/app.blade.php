@@ -264,17 +264,14 @@
                 </a>
                 @endcan
 
+                {{-- Référentiels unifiés F42 (source de vérité unique).
+                     Le menu legacy "Données de référence" (/referentials) est masqué
+                     mais reste accessible en direct par URL pour admin_sodeci pendant
+                     la phase de transition (sync bidirectionnel legacy ↔ F42). --}}
                 @can('referential.view')
-                <a href="{{ route('f42.index') }}" class="nav-item {{ request()->routeIs('f42.*') ? 'active' : '' }}">
-                    <x-icon name="database-sync" />
-                    Référentiels versionnés
-                </a>
-                @endcan
-
-                @can('referentiel.view')
-                <a href="{{ route('referentials.index') }}" class="nav-item {{ request()->routeIs('referentials.*') ? 'active' : '' }}">
+                <a href="{{ route('f42.index') }}" class="nav-item {{ request()->routeIs('f42.*', 'referentials.*') ? 'active' : '' }}">
                     <x-icon name="database" />
-                    Données de référence
+                    Référentiels
                 </a>
                 @endcan
                 @endif

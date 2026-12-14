@@ -53,7 +53,7 @@
                     <td>{{ optional($r->issue_date)->format('d/m/Y') }}</td>
                     <td>{{ optional($r->posted_date)->format('d/m/Y') ?: '—' }}</td>
                     <td><x-badge :tone="$ton">{{ $libelle }}</x-badge></td>
-                    <td>{{ $r->verifier?->name ?: '—' }}</td>
+                    <td>{{ $r->verifier?->full_name ?: '—' }}</td>
                     <td class="actions"><x-btn size="sm" variant="outline" icon="view" :href="route('f08.show', $r)">Ouvrir</x-btn></td>
                 </tr>
             @endforeach

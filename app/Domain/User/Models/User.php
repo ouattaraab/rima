@@ -165,7 +165,9 @@ class User extends Authenticatable
 
     public function getFullNameAttribute(): string
     {
-        return trim("{$this->first_name} {$this->last_name}");
+        $full = trim("{$this->first_name} {$this->last_name}");
+
+        return $full !== '' ? $full : (string) ($this->username ?? '');
     }
 
     public function getInitialsAttribute(): string

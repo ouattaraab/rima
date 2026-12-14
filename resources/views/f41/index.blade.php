@@ -50,7 +50,7 @@
                     <td><x-badge :tone="$ton">{{ $libelle }}</x-badge></td>
                     <td class="whitespace-nowrap">{{ optional($g->effective_from)->format('d/m/Y') ?? '—' }}</td>
                     <td class="num">{{ $g->models_count }}</td>
-                    <td>{{ optional($g->validator)->name ?? '—' }}</td>
+                    <td>{{ optional($g->validator)->full_name ?? '—' }}</td>
                     <td class="actions">
                         <x-btn size="sm" variant="ghost" icon="download-02" :href="route('f41.export.csv', $g)">CSV</x-btn>
                         <x-btn size="sm" variant="outline" icon="view" :href="route('f41.show', $g)">Ouvrir</x-btn>

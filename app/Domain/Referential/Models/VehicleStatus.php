@@ -2,10 +2,12 @@
 
 namespace App\Domain\Referential\Models;
 
+use App\Domain\Referential\Concerns\SyncsToF42;
+use App\Domain\Referential\Services\LegacyReferentialSyncService;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
-class VehicleStatus extends Model
+class VehicleStatus extends Model implements SyncsToF42
 {
     use HasUuids;
 
@@ -15,4 +17,11 @@ class VehicleStatus extends Model
     {
         return ['is_active' => 'boolean'];
     }
+
+    public function f42ReferentialCode(): string { return 'STA-01'; }
+    public function f42ValueCode(): string { return app(LegacyReferentialSyncService::class)->slugify($this->name); }
+    public function f42Label(): string { return $this->name; }
+    public function f42ValueJson(): array { return ['name' => $this->name, 'legacy_id' => $this->id]; }
+    public function f42ScopeJson(): ?array { return null; }
+    public function f42IsActive(): bool { return (bool) $this->is_active; }
 }

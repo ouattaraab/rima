@@ -136,7 +136,7 @@
         <x-card title="Validation">
             <dl class="prima-dl">
                 <div><dt>Date de la séance</dt><dd>{{ $sourcing->validation_session_date?->format('d/m/Y') ?? '—' }}</dd></div>
-                <div><dt>Validé par</dt><dd>{{ $sourcing->validator?->name ?? '—' }} {{ $sourcing->validated_at ? '· ' . $sourcing->validated_at->format('d/m/Y H:i') : '' }}</dd></div>
+                <div><dt>Validé par</dt><dd>{{ $sourcing->validator?->full_name ?? '—' }} {{ $sourcing->validated_at ? '· ' . $sourcing->validated_at->format('d/m/Y H:i') : '' }}</dd></div>
                 <div><dt>Quantité validée</dt><dd>{{ $sourcing->validated_quantity ?? '—' }} / {{ $sourcing->programLine->quantity ?? '—' }}</dd></div>
                 @foreach ($byDir as $direction => $names)
                     <div><dt>Représentants {{ $direction }}</dt><dd>{{ implode(', ', $names) ?: '—' }}</dd></div>

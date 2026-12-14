@@ -35,7 +35,7 @@
 
 <x-page-header
     :title="$order->order_number"
-    :description="'Concessionnaire : ' . ($order->dealer_id ?? 'non renseigné') . ' · ' . ($creditBail ? 'Crédit-bail' : 'Fonds propres')"
+    :description="'Concessionnaire : ' . ($order->dealer_name ?? 'non renseigné') . ' · ' . ($creditBail ? 'Crédit-bail' : 'Fonds propres')"
     :back="route('f05.index')">
     <x-slot name="actions">
         @if ($annulable)
@@ -100,7 +100,7 @@
             <div><dt>Date d'envoi</dt><dd>{{ optional($order->sent_date)->format('d/m/Y') ?? '—' }}</dd></div>
             <div><dt>Accusé reçu</dt><dd>{{ optional($order->ack_received_date)->format('d/m/Y') ?? '—' }}</dd></div>
             <div><dt>Livraison attendue</dt><dd>{{ optional($order->expected_delivery_date)->format('d/m/Y') ?? '—' }}</dd></div>
-            <div><dt>Créée par</dt><dd>{{ $order->creator?->name ?? '—' }} le {{ $order->created_at->format('d/m/Y') }}</dd></div>
+            <div><dt>Créée par</dt><dd>{{ $order->creator?->full_name ?? '—' }} le {{ $order->created_at->format('d/m/Y') }}</dd></div>
         </dl>
     </x-card>
 
@@ -152,7 +152,7 @@
                         <div class="min-w-0">
                             <div class="text-[13px] font-semibold text-slate-900">v{{ $version->version_number }} <span class="text-slate-500 font-normal">{{ $version->is_modificatrice ? '(modificatrice)' : '(initiale)' }}</span></div>
                             <div class="text-[12px] text-slate-500">Générée le {{ $version->created_at->format('d/m/Y H:i') }}
-                                @if ($version->signed_at) · Signée le {{ $version->signed_at->format('d/m/Y') }} par {{ $version->signed_by }} @endif
+                                @if ($version->signed_at) · Signée le {{ $version->signed_at->format('d/m/Y') }} par {{ $version->signer?->full_name ?? '—' }} @endif
                             </div>
                             @if ($version->modification_motif)
                                 <div class="text-[12px] text-amber-700 mt-1">Motif : {{ $version->modification_motif }}</div>

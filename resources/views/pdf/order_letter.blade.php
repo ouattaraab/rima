@@ -38,7 +38,7 @@
 
     <div class="title">LETTRE DE COMMANDE</div>
 
-    <p><strong>À :</strong> Concessionnaire {{ $order->dealer_id }}</p>
+    <p><strong>À :</strong> {{ $order->dealer_name }}</p>
 
     <p><strong>Objet :</strong> Commande de véhicules — programme {{ now()->format('Y') }}</p>
 

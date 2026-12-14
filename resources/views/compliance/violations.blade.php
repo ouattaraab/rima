@@ -117,7 +117,7 @@
                             <div class="text-[13px] font-medium text-slate-900">{{ $violation->vehicle->registration_number ?? '-' }}</div>
                             <div class="text-[11px] text-slate-500">{{ $violation->vehicle->brand ?? '' }} {{ $violation->vehicle->model ?? '' }}</div>
                         </td>
-                        <td class="px-4 py-3 text-[13px] text-slate-600 whitespace-nowrap">{{ $violation->driver->name ?? '-' }}</td>
+                        <td class="px-4 py-3 text-[13px] text-slate-600 whitespace-nowrap">{{ $violation->driver->full_name ?? '-' }}</td>
                         <td class="px-4 py-3 text-[13px] text-slate-600 whitespace-nowrap">{{ $violation->type_label }}</td>
                         <td class="px-4 py-3 text-[13px] text-slate-700 text-right whitespace-nowrap font-medium">{{ number_format($violation->fine_amount, 0, ',', ' ') }} F</td>
                         <td class="px-4 py-3 text-[13px] text-slate-700 text-right whitespace-nowrap">{{ number_format($violation->paid_amount ?? 0, 0, ',', ' ') }} F</td>

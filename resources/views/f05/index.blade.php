@@ -61,7 +61,7 @@
                 @php [$libelle, $ton] = $statuts[$order->status] ?? [$order->status, 'neutral']; @endphp
                 <tr>
                     <td class="font-semibold whitespace-nowrap">{{ $order->order_number }}</td>
-                    <td>{{ $order->dealer_id ?? '—' }}</td>
+                    <td>{{ $order->dealer_name }}</td>
                     <td>{{ $order->financing_mode === 'credit_bail' ? 'Crédit-bail' : 'Fonds propres' }}</td>
                     <td class="num">{{ $order->lines_count }}</td>
                     <td class="num">{{ number_format((float) ($order->total_amount_ttc ?? 0), 0, ',', ' ') }}</td>

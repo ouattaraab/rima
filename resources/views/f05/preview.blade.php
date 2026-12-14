@@ -25,7 +25,7 @@
         <h2 class="text-center text-xl font-bold text-slate-900 mb-8 tracking-wide">LETTRE DE COMMANDE</h2>
 
         <div class="mb-6 text-[13px] text-slate-700">
-            <div><strong>À :</strong> Concessionnaire {{ $order->dealer_id }}</div>
+            <div><strong>À :</strong> {{ $order->dealer_name }}</div>
         </div>
 
         <div class="mb-6 text-[13px] text-slate-700">

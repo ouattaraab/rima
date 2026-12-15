@@ -103,9 +103,47 @@
     </x-stat-grid>
 
     @if($byDirection->count() > 0)
+    @php
+        $classement = $byDirection->sortByDesc('total')->values();
+        $maxTotal = max(1, (int) $classement->max('total'));
+    @endphp
     <x-card title="Véhicules par direction">
-        <div class="relative" style="height: {{ max(300, $byDirection->count() * 32 + 80) }}px;">
-            <canvas id="directionChart"></canvas>
+        <x-slot name="actions">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-[2px] bg-[#2DB56B]"></i>Validées</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-[2px] bg-[#f59e0b]"></i>En attente</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-[2px] bg-[#ef4444]"></i>Rejetées</span>
+            </div>
+        </x-slot>
+
+        <div>
+            <ol class="divide-y-2 divide-white max-h-[260px] overflow-y-auto pr-2 -mr-2">
+                @foreach($classement as $i => $row)
+                    @php
+                        $t = max(1, (int) $row->total);
+                        $largeur = round(($row->total / $maxTotal) * 100, 1);
+                        $taux = $row->total > 0 ? round(($row->validated / $row->total) * 100) : 0;
+                    @endphp
+                    <li class="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,260px)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2">
+                        <div class="min-w-0">
+                            <div class="text-[13px] font-semibold text-slate-900 truncate">{{ $row->direction_code }}</div>
+                            <div class="text-[12px] text-slate-500 truncate" title="{{ $row->direction_name }}">{{ $row->direction_name }}</div>
+                        </div>
+                        <div class="text-right md:order-3 leading-tight whitespace-nowrap">
+                            <span class="text-[15px] font-bold text-slate-900 tabular-nums">{{ number_format($row->total, 0, ',', ' ') }}</span>
+                            <span class="block text-[11px] text-slate-400 tabular-nums">{{ $taux }} % validé</span>
+                        </div>
+                        <div class="col-span-2 md:col-span-1 md:order-2 h-2.5 rounded-[3px] bg-slate-100">
+                            <div class="flex h-full gap-[2px]" style="width: {{ max($largeur, 1.5) }}%"
+                                 title="{{ $row->direction_code }} : {{ $row->validated }} validées, {{ $row->synchronized }} en attente, {{ $row->rejected }} rejetées">
+                                @if($row->validated > 0)<span class="h-full rounded-[3px] bg-[#2DB56B]" style="flex: {{ $row->validated }}"></span>@endif
+                                @if($row->synchronized > 0)<span class="h-full rounded-[3px] bg-[#f59e0b]" style="flex: {{ $row->synchronized }}"></span>@endif
+                                @if($row->rejected > 0)<span class="h-full rounded-[3px] bg-[#ef4444]" style="flex: {{ $row->rejected }}"></span>@endif
+                            </div>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
         </div>
     </x-card>
     @endif
@@ -204,86 +242,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-@if($byDirection->count() > 0)
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const ctx = document.getElementById('directionChart').getContext('2d');
-    const labels = @json($byDirection->map(fn($r) => $r->direction_code . ' - ' . $r->direction_name)->values());
-    const dataValidated = @json($byDirection->pluck('validated'));
-    const dataSynchronized = @json($byDirection->pluck('synchronized'));
-    const dataRejected = @json($byDirection->pluck('rejected'));
-
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: 'Validées',
-                    data: dataValidated,
-                    backgroundColor: '#2DB56B',
-                    borderColor: '#2AAE64',
-                    borderWidth: 0,
-                    borderRadius: 2,
-                },
-                {
-                    label: 'En attente',
-                    data: dataSynchronized,
-                    backgroundColor: '#f59e0b',
-                    borderColor: '#d97706',
-                    borderWidth: 0,
-                    borderRadius: 2,
-                },
-                {
-                    label: 'Rejetées',
-                    data: dataRejected,
-                    backgroundColor: '#ef4444',
-                    borderColor: '#dc2626',
-                    borderWidth: 0,
-                    borderRadius: 2,
-                },
-            ],
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',
-                    labels: {
-                        font: { size: 12, family: 'Outfit' },
-                        usePointStyle: true,
-                        pointStyle: 'rect',
-                        padding: 16,
-                    },
-                },
-                tooltip: {
-                    callbacks: {
-                        title: function(items) {
-                            return items[0].label;
-                        },
-                    },
-                },
-            },
-            scales: {
-                x: {
-                    stacked: true,
-                    grid: { color: 'rgba(226, 232, 240, 0.5)' },
-                    ticks: { font: { size: 11, family: 'Outfit' }, color: '#94a3b8' },
-                },
-                y: {
-                    stacked: true,
-                    grid: { display: false },
-                    ticks: { font: { size: 12, family: 'Outfit' }, color: '#0f172a' },
-                },
-            },
-        },
-    });
-});
-</script>
-@endif
-@endpush

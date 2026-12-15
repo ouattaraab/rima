@@ -105,51 +105,84 @@
     @if($byDirection->count() > 0)
     @php
         $classement = $byDirection->sortByDesc('total')->values();
-        $maxTotal = max(1, (int) $classement->max('total'));
+        $top = $classement->take(5);
+        $maxTotal = max(1, (int) $top->max('total'));
+        $sommes = [
+            ['Validées', (int) $byDirection->sum('validated'), '#2DB56B'],
+            ['En attente', (int) $byDirection->sum('synchronized'), '#f59e0b'],
+            ['Rejetées', (int) $byDirection->sum('rejected'), '#ef4444'],
+        ];
+        $grandTotal = max(1, array_sum(array_column($sommes, 1)));
+        $decalage = 0;
     @endphp
-    <x-card title="Véhicules par direction">
-        <x-slot name="actions">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
-                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-[2px] bg-[#2DB56B]"></i>Validées</span>
-                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-[2px] bg-[#f59e0b]"></i>En attente</span>
-                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-[2px] bg-[#ef4444]"></i>Rejetées</span>
-            </div>
-        </x-slot>
+    <x-card title="Véhicules par direction" :description="$classement->count() . ' directions · les 5 premières sont affichées'">
+        <div class="grid grid-cols-1 md:grid-cols-[210px_minmax(0,1fr)] gap-6 items-center">
 
-        <div>
-            <ol class="divide-y-2 divide-white max-h-[260px] overflow-y-auto pr-2 -mr-2">
-                @foreach($classement as $i => $row)
-                    @php
-                        $t = max(1, (int) $row->total);
-                        $largeur = round(($row->total / $maxTotal) * 100, 1);
-                        $taux = $row->total > 0 ? round(($row->validated / $row->total) * 100) : 0;
-                    @endphp
-                    <li class="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,260px)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2">
-                        <div class="min-w-0">
-                            <div class="text-[13px] font-semibold text-slate-900 truncate">{{ $row->direction_code }}</div>
-                            <div class="text-[12px] text-slate-500 truncate" title="{{ $row->direction_name }}">{{ $row->direction_name }}</div>
-                        </div>
-                        <div class="text-right md:order-3 leading-tight whitespace-nowrap">
-                            <span class="text-[15px] font-bold text-slate-900 tabular-nums">{{ number_format($row->total, 0, ',', ' ') }}</span>
-                            <span class="block text-[11px] text-slate-400 tabular-nums">{{ $taux }} % validé</span>
-                        </div>
-                        <div class="col-span-2 md:col-span-1 md:order-2 h-2.5 rounded-[3px] bg-slate-100">
-                            <div class="flex h-full gap-[2px]" style="width: {{ max($largeur, 1.5) }}%"
-                                 title="{{ $row->direction_code }} : {{ $row->validated }} validées, {{ $row->synchronized }} en attente, {{ $row->rejected }} rejetées">
-                                @if($row->validated > 0)<span class="h-full rounded-[3px] bg-[#2DB56B]" style="flex: {{ $row->validated }}"></span>@endif
-                                @if($row->synchronized > 0)<span class="h-full rounded-[3px] bg-[#f59e0b]" style="flex: {{ $row->synchronized }}"></span>@endif
-                                @if($row->rejected > 0)<span class="h-full rounded-[3px] bg-[#ef4444]" style="flex: {{ $row->rejected }}"></span>@endif
+            {{-- Répartition globale --}}
+            <div class="flex md:flex-col items-center gap-5 md:gap-3">
+                <div class="relative w-[132px] h-[132px] shrink-0">
+                    <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90" role="img" aria-label="Répartition des véhicules par état">
+                        <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#E8ECF2" stroke-width="4.2"/>
+                        @foreach($sommes as [$nom, $valeur, $couleur])
+                            @if($valeur > 0)
+                                @php $part = $valeur / $grandTotal * 100; @endphp
+                                <circle cx="18" cy="18" r="15.9155" fill="none" stroke="{{ $couleur }}" stroke-width="4.2"
+                                        stroke-dasharray="{{ max($part - 1.2, 0.4) }} {{ 100 - max($part - 1.2, 0.4) }}"
+                                        stroke-dashoffset="{{ -$decalage }}"><title>{{ $nom }} : {{ $valeur }}</title></circle>
+                                @php $decalage += $part; @endphp
+                            @endif
+                        @endforeach
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center leading-tight">
+                        <span class="text-[22px] font-bold text-slate-900 tabular-nums">{{ number_format($total, 0, ',', ' ') }}</span>
+                        <span class="text-[11px] text-slate-500">véhicules</span>
+                    </div>
+                </div>
+                <ul class="space-y-1 text-[12px] text-slate-600 w-full max-w-[190px]">
+                    @foreach($sommes as [$nom, $valeur, $couleur])
+                        <li class="flex items-center justify-between gap-3">
+                            <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-[2px]" style="background: {{ $couleur }}"></i>{{ $nom }}</span>
+                            <span class="font-semibold text-slate-900 tabular-nums">{{ number_format($valeur, 0, ',', ' ') }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            {{-- Les directions les plus chargées --}}
+            <div class="min-w-0">
+                <ol class="divide-y-2 divide-white">
+                    @foreach($top as $row)
+                        @php $largeur = round(($row->total / $maxTotal) * 100, 1); @endphp
+                        <li class="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,200px)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2">
+                            <div class="min-w-0">
+                                <div class="text-[13px] font-semibold text-slate-900 truncate">{{ $row->direction_code }}</div>
+                                <div class="text-[12px] text-slate-500 truncate" title="{{ $row->direction_name }}">{{ $row->direction_name }}</div>
                             </div>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
+                            <span class="md:order-3 text-[15px] font-bold text-slate-900 tabular-nums text-right">{{ number_format($row->total, 0, ',', ' ') }}</span>
+                            <div class="col-span-2 md:col-span-1 md:order-2 h-2 rounded-[3px] bg-slate-100">
+                                <div class="flex h-full gap-[2px]" style="width: {{ max($largeur, 1.5) }}%"
+                                     title="{{ $row->direction_code }} : {{ $row->validated }} validées, {{ $row->synchronized }} en attente, {{ $row->rejected }} rejetées">
+                                    @if($row->validated > 0)<span class="h-full rounded-[3px] bg-[#2DB56B]" style="flex: {{ $row->validated }}"></span>@endif
+                                    @if($row->synchronized > 0)<span class="h-full rounded-[3px] bg-[#f59e0b]" style="flex: {{ $row->synchronized }}"></span>@endif
+                                    @if($row->rejected > 0)<span class="h-full rounded-[3px] bg-[#ef4444]" style="flex: {{ $row->rejected }}"></span>@endif
+                                </div>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+                @if($classement->count() > 5)
+                    <button type="button" class="mt-2 text-[12px] font-bold uppercase tracking-[0.03em] text-[#009845] hover:underline cursor-pointer"
+                            @click="tab = 'direction'; $nextTick(() => document.getElementById('synthese').scrollIntoView({ behavior: 'smooth', block: 'start' }))">
+                        Voir les {{ $classement->count() }} directions dans le tableau
+                    </button>
+                @endif
+            </div>
         </div>
     </x-card>
     @endif
 
     {{-- Onglets direction / structure --}}
-    <div class="flex flex-wrap gap-2" role="tablist">
+    <div id="synthese" class="flex flex-wrap gap-2 scroll-mt-4" role="tablist">
         @foreach(['direction' => ['Synthèse par direction', $byDirection->count()], 'structure' => ['Détail par structure', $byRegion->count()]] as $key => [$label, $count])
             <button type="button" role="tab" @click="tab = '{{ $key }}'" :aria-selected="tab === '{{ $key }}'"
                     :class="tab === '{{ $key }}' ? 'bg-[#2DB56B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"

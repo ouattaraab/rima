@@ -8,6 +8,7 @@ use App\Domain\Incorporation\Requests\F02\EarlyRenewalRequest;
 use App\Domain\Incorporation\Requests\F02\MatchRenewalRequest;
 use App\Domain\Incorporation\Services\PrmResolver;
 use App\Domain\Incorporation\Services\RenewalMatchingService;
+use App\Domain\Referential\Models\Structure;
 use App\Domain\Vehicle\Models\Vehicle;
 use App\Http\Controllers\Controller;
 use Carbon\CarbonImmutable;
@@ -47,10 +48,17 @@ class RenewalController extends Controller
             ->paginate(20, ['*'], 'lines_page')
             ->withQueryString();
 
+        $structureLookup = Structure::where('is_active', true)
+            ->get()
+            ->keyBy('code')
+            ->map(fn ($s) => $s->display_label)
+            ->toArray();
+
         return view('f02.index', [
             'vehiclesDue' => $vehiclesDue,
             'linesAwaiting' => $linesAwaiting,
             'horizonMonths' => $horizonMonths,
+            'structureLookup' => $structureLookup,
             // Note : la duree par defaut (PRM-02 DEFAULT) ; la vraie duree par vehicle est resolue
             // par PrmResolver::theoreticalUsageMonthsFor() dans UpdateRenewalDates.
             'theoreticalUsageMonths' => $this->prm->theoreticalUsageMonths(),

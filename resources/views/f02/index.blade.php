@@ -38,7 +38,12 @@
                         <tr>
                             <td>
                                 <div class="font-semibold text-slate-900">{{ $vehicle->registration_number ?? $vehicle->temporary_registration ?? '—' }}</div>
-                                <div class="text-[12px] text-slate-500">{{ $vehicle->brand }} {{ $vehicle->model }} · {{ $vehicle->user_direction ?? '—' }} · {{ number_format($vehicle->mileage ?? 0, 0, ',', ' ') }} km</div>
+                                @php
+                                    $directionLabel = $structureLookup[$vehicle->structure_ci] ?? $vehicle->structure_ci
+                                        ?? ($structureLookup[$vehicle->user_direction] ?? $vehicle->user_direction)
+                                        ?? '—';
+                                @endphp
+                                <div class="text-[12px] text-slate-500">{{ $vehicle->brand }} {{ $vehicle->model }} · {{ $directionLabel }} · {{ number_format($vehicle->mileage ?? 0, 0, ',', ' ') }} km</div>
                             </td>
                             <td class="whitespace-nowrap">{{ optional($vehicle->theoretical_renewal_date)->format('d/m/Y') ?? '—' }}</td>
                             <td class="actions">

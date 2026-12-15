@@ -353,3 +353,32 @@ form[data-modifie] .prima-appliquer { background: #009845; border-color: #009845
 .prima-kpi__action { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 700; color: #007A37; }
 .prima-card-link:hover .prima-kpi__action { text-decoration: underline; }
 .prima-onglet[aria-pressed="true"] { background: #ECFDF5; outline: 2px solid #009845; outline-offset: -2px; }
+
+/* --- Pagination : barre segmentée --- */
+.pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: #EEF1F6;
+    border-radius: 5px;
+}
+.pager-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+    transition: background-color .15s, color .15s;
+}
+a.pager-item:hover { background: #FFFFFF; color: #0f172a; }
+.pager-item.is-current { background: #FFFFFF; color: #1F9A57; box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+.pager-item.is-gap { min-width: 20px; padding: 0; color: #94a3b8; font-weight: 500; }
+.pager-item.is-disabled { color: #cbd5e1; cursor: not-allowed; }
+.pager-item svg { width: 16px; height: 16px; }

@@ -20,7 +20,7 @@
 
 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
 
-    <section class="min-w-0">
+    <section class="min-w-0 xl:sticky xl:top-0 xl:max-h-[calc(100vh-9rem)] xl:overflow-y-auto">
         <h3 class="text-[15px] font-bold text-slate-900 mb-2">Véhicules à renouveler ({{ $vehiclesDue->total() }})</h3>
         @if ($vehiclesDue->isEmpty())
             <x-empty-state title="Aucun véhicule à renouveler" description="Aucune échéance dans l’horizon choisi." icon="refresh" />
@@ -56,7 +56,7 @@
         @endif
     </section>
 
-    <section class="min-w-0">
+    <section class="min-w-0 xl:sticky xl:top-0 xl:max-h-[calc(100vh-9rem)] xl:overflow-y-auto">
         <h3 class="text-[15px] font-bold text-slate-900 mb-2">Lignes à rapprocher ({{ $linesAwaiting->total() }})</h3>
         @if ($linesAwaiting->isEmpty())
             <x-empty-state title="Aucune ligne à rapprocher" description="Toutes les lignes du programme sont rapprochées." icon="check-list" />

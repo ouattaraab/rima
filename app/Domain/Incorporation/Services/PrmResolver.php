@@ -106,14 +106,18 @@ class PrmResolver
      */
     public function theoreticalUsageMonthsFor(?string $direction, ?string $contractType): int
     {
+        static $loggedCombinations = [];
+
         $direction = $direction !== null && trim($direction) !== '' ? trim($direction) : null;
         $contractType = $contractType !== null && trim($contractType) !== '' ? trim($contractType) : null;
 
         $tried = [];
+        $normalizedDirection = $direction !== null ? self::normalizeKeyPart($direction) : null;
+        $normalizedContract = $contractType !== null ? self::normalizeKeyPart($contractType) : null;
 
         // 1. Clé composite direction × contract_type
-        if ($direction !== null && $contractType !== null) {
-            $key = self::normalizeKeyPart($direction) . '_' . self::normalizeKeyPart($contractType);
+        if ($normalizedDirection !== null && $normalizedContract !== null) {
+            $key = $normalizedDirection . '_' . $normalizedContract;
             $tried[] = $key;
             $value = $this->resolveValueByCode('PRM-02', $key);
             if ($value !== null) {
@@ -122,41 +126,92 @@ class PrmResolver
         }
 
         // 2. Clé direction seule (toutes typologies de contrat)
-        if ($direction !== null) {
-            $key = self::normalizeKeyPart($direction);
-            $tried[] = $key;
-            $value = $this->resolveValueByCode('PRM-02', $key);
+        if ($normalizedDirection !== null) {
+            $tried[] = $normalizedDirection;
+            $value = $this->resolveValueByCode('PRM-02', $normalizedDirection);
             if ($value !== null) {
                 return $value;
             }
         }
 
-        // 3. Clé contract_type seule
-        if ($contractType !== null) {
-            $key = self::normalizeKeyPart($contractType);
-            $tried[] = $key;
-            $value = $this->resolveValueByCode('PRM-02', $key);
+        // 3. Recherche par scope_json (direction + contract_type) - robuste aux variations de code technique
+        if ($normalizedDirection !== null && $normalizedContract !== null) {
+            $value = $this->resolveValueByScope('PRM-02', $normalizedDirection, $normalizedContract);
             if ($value !== null) {
                 return $value;
             }
         }
 
-        // 4. DEFAULT (code explicite 'DEFAULT' puis constante 60)
+        // 4. Clé contract_type seule
+        if ($normalizedContract !== null) {
+            $tried[] = $normalizedContract;
+            $value = $this->resolveValueByCode('PRM-02', $normalizedContract);
+            if ($value !== null) {
+                return $value;
+            }
+        }
+
+        // 5. DEFAULT (code explicite 'DEFAULT' puis constante 60)
         $default = $this->resolveValueByCode('PRM-02', 'DEFAULT') ?? 60;
 
         if ($direction !== null || $contractType !== null) {
-            \Illuminate\Support\Facades\Log::info(
-                '[Lot1 F02] PRM-02 fallback DEFAULT utilise',
-                [
-                    'direction'     => $direction,
-                    'contract_type' => $contractType,
-                    'keys_tried'    => $tried,
-                    'default_value' => $default,
-                ]
-            );
+            $logKey = ($normalizedDirection ?? '~') . '|' . ($normalizedContract ?? '~');
+            if (!isset($loggedCombinations[$logKey])) {
+                $loggedCombinations[$logKey] = true;
+                \Illuminate\Support\Facades\Log::info(
+                    '[Lot1 F02] PRM-02 fallback DEFAULT utilise',
+                    [
+                        'direction'     => $direction,
+                        'contract_type' => $contractType,
+                        'keys_tried'    => $tried,
+                        'default_value' => $default,
+                    ]
+                );
+            }
         }
 
         return $default;
+    }
+
+    /**
+     * Recherche une valeur PRM via scope_json (direction + contract_type).
+     * Robuste aux variations de code technique : utilise JSON_EXTRACT côté SQL
+     * et compare la direction/contrat normalisés (upper + sans accents).
+     */
+    protected function resolveValueByScope(string $referentialCode, string $normalizedDirection, string $normalizedContract): ?int
+    {
+        $referential = \App\Domain\Referential\Models\Referential::where('code', $referentialCode)->first();
+        if (!$referential) {
+            return null;
+        }
+
+        $candidates = \App\Domain\Referential\Models\ReferentialValue::query()
+            ->where('referential_id', $referential->id)
+            ->whereIn('status', ['active', 'scheduled'])
+            ->whereNotNull('scope_json')
+            ->orderByDesc('effective_from')
+            ->get();
+
+        foreach ($candidates as $value) {
+            $scope = is_array($value->scope_json) ? $value->scope_json : json_decode($value->scope_json ?? '', true);
+            if (!is_array($scope)) {
+                continue;
+            }
+            $scopeDir = isset($scope['direction']) ? self::normalizeKeyPart((string) $scope['direction']) : null;
+            $scopeContract = isset($scope['contract_type']) ? self::normalizeKeyPart((string) $scope['contract_type']) : null;
+
+            if ($scopeDir === $normalizedDirection && $scopeContract === $normalizedContract) {
+                $raw = $value->value_json;
+                if (is_array($raw) && isset($raw['value'])) {
+                    return (int) $raw['value'];
+                }
+                if (is_numeric($raw)) {
+                    return (int) $raw;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
